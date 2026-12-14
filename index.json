@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "repository": "https://github.com/Veams/opfold-library.git",
+  "generatedAt": "2026-12-14T12:44:53.244Z",
+  "entries": [
+    {
+      "kind": "bundle",
+      "id": "insights-team",
+      "version": "1.0.0",
+      "name": {
+        "en": "Insights team",
+        "de": "Insights-Team"
+      },
+      "description": {
+        "en": "A team for data analysis, model training, and text editing: the personas Data Analyst, ML Training Expert, and Content Editor, four skills with reference files, and the team Insights.",
+        "de": "Ein Team für Datenanalyse, Modelltraining und Textredaktion: die Personas Data Analyst, ML Training Expert und Content Editor, vier Skills mit Referenzdateien und das Team Insights."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "data analysis",
+        "machine learning",
+        "editing",
+        "personas",
+        "team"
+      ],
+      "permissions": [],
+      "hasCode": false,
+      "folder": "bundles/insights-team",
+      "tag": "bundles/insights-team/v1.0.0",
+      "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+    },
+    {
+      "kind": "plugin",
+      "id": "pages",
+      "version": "1.0.0",
+      "name": {
+        "en": "Interactive pages",
+        "de": "Interaktive Seiten"
+      },
+      "description": {
+        "en": "Shows the interactive pages of the vault, for example a quiz. A page is one HTML file with the marker opfold:page. The phone app lists the same pages and keeps a copy of each page.",
+        "de": "Zeigt die interaktiven Seiten des Vaults, zum Beispiel ein Quiz. Eine Seite ist eine HTML-Datei mit der Markierung opfold:page. Die Telefon-App listet dieselben Seiten und behält von jeder Seite eine Kopie."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "quiz",
+        "learning",
+        "exercise",
+        "html",
+        "phone"
+      ],
+      "permissions": [
+        "pages",
+        "events:pages:changed",
+        "files.open"
+      ],
+      "hasCode": true,
+      "folder": "plugins/pages",
+      "tag": "plugins/pages/v1.0.0",
+      "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+    },
+    {
+      "kind": "plugin",
+      "id": "pr-reviews",
+      "version": "1.0.0",
+      "name": {
+        "en": "PR Reviews",
+        "de": "PR-Reviews"
+      },
+      "description": {
+        "en": "Starts the review of a pull request. The plugin creates the review note first. Then an agent reviews the pull request and writes its findings into that note.",
+        "de": "Startet das Review eines Pull Requests. Das Plugin erstellt zuerst die Review-Notiz. Dann prüft ein Agent den Pull Request und schreibt seine Ergebnisse in diese Notiz."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "github",
+        "pull request",
+        "code review",
+        "review comments"
+      ],
+      "permissions": [],
+      "hasCode": false,
+      "folder": "plugins/pr-reviews",
+      "tag": "plugins/pr-reviews/v1.0.0",
+      "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+    },
+    {
+      "kind": "plugin",
+      "id": "worktrees",
+      "version": "1.0.0",
+      "name": {
+        "en": "Worktrees",
+        "de": "Worktrees"
+      },
+      "description": {
+        "en": "Lists each git worktree of the project repositories with its task, its branch, its size, and its age. One button removes a clean worktree.",
+        "de": "Listet jeden Git-Worktree der Projekt-Repositorys mit seiner Aufgabe, seinem Branch, seiner Größe und seinem Alter auf. Eine Schaltfläche entfernt einen sauberen Worktree."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "git",
+        "worktree",
+        "branch",
+        "disk space",
+        "cleanup"
+      ],
+      "permissions": [
+        "worktrees",
+        "files.open"
+      ],
+      "hasCode": true,
+      "folder": "plugins/worktrees",
+      "tag": "plugins/worktrees/v1.0.0",
+      "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+    }
+  ]
+}
