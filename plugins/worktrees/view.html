@@ -1,0 +1,343 @@
+<style>
+  :root {
+    color-scheme: light;
+    --text: #1f2328;
+    --muted: #656d76;
+    --surface: #ffffff;
+    --raised: #f6f8fa;
+    --border: #d0d7de;
+    --accent: #0969da;
+    --danger: #cf222e;
+    --warning: #9a6700;
+    --success: #1a7f37;
+    --info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --text: #e6edf3;
+    --muted: #8d96a0;
+    --surface: #0d1117;
+    --raised: #161b22;
+    --border: #30363d;
+    --accent: #4493f8;
+    --danger: #f85149;
+    --warning: #d29922;
+    --success: #3fb950;
+    --info: #4493f8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 20px 24px;
+    background: var(--surface);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  h2 { margin: 0; font-size: 15px; }
+  p { margin: 0; }
+
+  .header { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+  .description { color: var(--muted); max-width: 70ch; }
+  .tools { display: flex; gap: 8px; flex-shrink: 0; }
+
+  button {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--raised);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+
+  .notice { margin-bottom: 16px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px; color: var(--danger); }
+  .state { padding: 32px 0; color: var(--muted); text-align: center; }
+  .state strong { display: block; color: var(--text); }
+
+  section { margin-bottom: 24px; }
+  section > h2 { margin-bottom: 8px; }
+
+  ul { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 8px; }
+  li + li { border-top: 1px solid var(--border); }
+
+  .row { display: flex; gap: 12px; align-items: center; padding: 8px 12px; }
+  .row.is-selectable { cursor: pointer; }
+  .row.is-selectable:hover { background: var(--raised); }
+  .row-text { flex: 1; min-width: 0; }
+  .row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .row-subtitle { color: var(--muted); font-size: 12px; }
+
+  .badge { padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  .badge.success { color: var(--success); }
+  .badge.warning { color: var(--warning); }
+  .badge.info { color: var(--info); }
+
+  .confirm { padding: 8px 12px 12px; background: var(--raised); }
+  .confirm p { margin-bottom: 8px; }
+  .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
+</style>
+
+<div class="header">
+  <div>
+    <h1 data-text="Worktrees"></h1>
+    <p class="description" data-text="description"></p>
+  </div>
+  <div class="tools">
+    <button id="measure" type="button"></button>
+    <button id="reload" type="button" data-text="Reload"></button>
+  </div>
+</div>
+<div id="content" aria-live="polite"></div>
+
+<script>
+  (() => {
+    const texts = {
+      en: {
+        Worktrees: 'Worktrees',
+        description: 'The git worktrees of the project repositories. A removal uses git without the force option, so work that is not committed stays.',
+        Reload: 'Reload',
+        reading: 'Reading the worktrees…',
+        empty: 'No project repository of this vault has a worktree.',
+        emptyTitle: 'No worktrees',
+        measureHint: 'Measure the size of each worktree folder. A large folder takes some seconds.',
+        measuring: 'Measuring…',
+        measure: 'Measure the sizes',
+        measured: '{size} measured',
+        listLabel: 'Worktrees of {project}',
+        withoutBranch: 'without a branch',
+        confirm: 'Git removes the folder {path}. The branch stays in the repository. Git refuses the removal when the worktree has a changed file or a new file.',
+        Cancel: 'Cancel',
+        Remove: 'Remove',
+        noTask: 'no task',
+        lastCommit: 'last commit {date}',
+        removeLabel: 'Remove the worktree {branch}',
+        hasChanges: 'The worktree has changed files. Commit or discard them first.',
+        removing: 'removing',
+        changed: '{count} changed',
+        clean: 'clean',
+        openTask: 'Open the task file',
+      },
+      de: {
+        Worktrees: 'Worktrees',
+        description: 'Die Git-Worktrees der Projekt-Repositorys. Das Entfernen nutzt git ohne die Option force, sodass nicht committete Arbeit erhalten bleibt.',
+        Reload: 'Neu laden',
+        reading: 'Worktrees werden gelesen …',
+        empty: 'Kein Projekt-Repository dieses Vaults hat einen Worktree.',
+        emptyTitle: 'Keine Worktrees',
+        measureHint: 'Die Größe jedes Worktree-Ordners messen. Ein großer Ordner dauert einige Sekunden.',
+        measuring: 'Misst …',
+        measure: 'Größen messen',
+        measured: '{size} gemessen',
+        listLabel: 'Worktrees von {project}',
+        withoutBranch: 'ohne Branch',
+        confirm: 'Git entfernt den Ordner {path}. Der Branch bleibt im Repository. Git verweigert das Entfernen, wenn der Worktree eine geänderte oder eine neue Datei hat.',
+        Cancel: 'Abbrechen',
+        Remove: 'Entfernen',
+        noTask: 'keine Aufgabe',
+        lastCommit: 'letzter Commit {date}',
+        removeLabel: 'Worktree {branch} entfernen',
+        hasChanges: 'Der Worktree hat geänderte Dateien. Committe oder verwirf sie zuerst.',
+        removing: 'wird entfernt',
+        changed: '{count} geändert',
+        clean: 'sauber',
+        openTask: 'Die Aufgabendatei öffnen',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+
+    const state = { status: 'loading', worktrees: [], sizes: {}, isMeasuring: false, confirmPath: '', removingPaths: [], error: '' };
+    const content = document.getElementById('content');
+    const measureButton = document.getElementById('measure');
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value === true) element.setAttribute(name, '');
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== ''));
+      return element;
+    };
+
+    const formatSize = (kilobytes) => {
+      const units = ['KB', 'MB', 'GB', 'TB'];
+      let size = kilobytes;
+      let unit = 0;
+      while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit += 1;
+      }
+      return `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(size)} ${units[unit]}`;
+    };
+    const formatDate = (iso) => new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+    const errorText = (error) => (error instanceof Error ? error.message : String(error));
+
+    const setState = (changes) => {
+      Object.assign(state, changes);
+      render();
+    };
+
+    async function load() {
+      setState({ status: 'loading' });
+      try {
+        setState({ worktrees: await window.opfold.call('worktrees.list'), status: 'ready', error: '' });
+      } catch (error) {
+        setState({ status: 'ready', error: errorText(error) });
+      }
+    }
+
+    /** Measures one worktree after the other. The view shows each size when it arrives. */
+    async function measureSizes() {
+      if (state.isMeasuring) return;
+      setState({ isMeasuring: true });
+      for (const worktree of state.worktrees) {
+        try {
+          const sizeKb = await window.opfold.call('worktrees.size', { path: worktree.path });
+          setState({ sizes: { ...state.sizes, [worktree.path]: sizeKb } });
+        } catch {
+          // A worktree that the user removed during the measure has no size.
+        }
+      }
+      setState({ isMeasuring: false });
+    }
+
+    async function remove(path) {
+      // The row shows the removal until git ends. The user can remove another worktree in the meantime.
+      setState({ confirmPath: '', removingPaths: [...state.removingPaths, path] });
+      try {
+        await window.opfold.call('worktrees.remove', { path });
+        state.worktrees = state.worktrees.filter((worktree) => worktree.path !== path);
+        state.error = '';
+      } catch (error) {
+        state.error = errorText(error);
+      }
+      setState({ removingPaths: state.removingPaths.filter((removingPath) => removingPath !== path) });
+    }
+
+    function openTask(taskFile) {
+      window.opfold.call('files.open', { path: taskFile }).catch((error) => setState({ error: errorText(error) }));
+    }
+
+    function renderState(worktree, isRemoving) {
+      if (isRemoving) return h('span', { class: 'badge info', role: 'status' }, t('removing'));
+      return worktree.changedFiles > 0
+        ? h('span', { class: 'badge warning' }, t('changed', { count: worktree.changedFiles }))
+        : h('span', { class: 'badge success' }, t('clean'));
+    }
+
+    function renderRow(worktree) {
+      const isRemoving = state.removingPaths.includes(worktree.path);
+      const sizeKb = state.sizes[worktree.path];
+      const branch = worktree.branch || t('withoutBranch');
+      const subtitle = [
+        worktree.taskId !== '' ? worktree.taskId : t('noTask'),
+        sizeKb !== undefined ? formatSize(sizeKb) : '',
+        worktree.lastCommitAt !== '' ? t('lastCommit', { date: formatDate(worktree.lastCommitAt) }) : '',
+      ]
+        .filter((part) => part !== '')
+        .join(' · ');
+      const canOpen = worktree.taskFile !== '';
+      const row = h(
+        'div',
+        {
+          class: canOpen ? 'row is-selectable' : 'row',
+          role: canOpen ? 'button' : null,
+          tabindex: canOpen ? '0' : null,
+          title: canOpen ? t('openTask') : null,
+          onclick: canOpen ? () => openTask(worktree.taskFile) : null,
+          onkeydown: canOpen
+            ? (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  openTask(worktree.taskFile);
+                }
+              }
+            : null,
+        },
+        h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, worktree.branch || worktree.path), h('div', { class: 'row-subtitle' }, subtitle)),
+        renderState(worktree, isRemoving),
+        h(
+          'button',
+          {
+            type: 'button',
+            'aria-label': t('removeLabel', { branch }),
+            title: worktree.changedFiles > 0 ? t('hasChanges') : t('removeLabel', { branch }),
+            disabled: worktree.changedFiles > 0 || isRemoving,
+            onclick: (event) => {
+              event.stopPropagation();
+              setState({ confirmPath: worktree.path });
+            },
+          },
+          '🗑'
+        )
+      );
+
+      // The confirmation stays in the row. A modal dialog of the browser would block the app.
+      const confirm =
+        state.confirmPath === worktree.path
+          ? h(
+              'div',
+              { class: 'confirm', role: 'group', 'aria-label': t('removeLabel', { branch }) },
+              h('p', {}, t('confirm', { path: worktree.path })),
+              h(
+                'div',
+                { class: 'confirm-actions' },
+                h('button', { type: 'button', onclick: () => setState({ confirmPath: '' }) }, t('Cancel')),
+                h('button', { type: 'button', class: 'danger', onclick: () => remove(worktree.path) }, t('Remove'))
+              )
+            )
+          : null;
+
+      return h('li', {}, row, confirm);
+    }
+
+    function render() {
+      const measuredKb = Object.values(state.sizes).reduce((sum, sizeKb) => sum + sizeKb, 0);
+      measureButton.textContent = state.isMeasuring ? t('measuring') : measuredKb > 0 ? t('measured', { size: formatSize(measuredKb) }) : t('measure');
+      measureButton.title = t('measureHint');
+      measureButton.disabled = state.isMeasuring || state.worktrees.length === 0;
+
+      const hadFocus = document.activeElement?.closest('.confirm') ? null : document.activeElement?.getAttribute('aria-label');
+      const projects = [...new Set(state.worktrees.map((worktree) => worktree.project))];
+      const parts = [];
+
+      if (state.error !== '') parts.push(h('div', { class: 'notice', role: 'alert' }, state.error));
+      if (state.status === 'loading') parts.push(h('p', { class: 'state', role: 'status' }, t('reading')));
+      if (state.status === 'ready' && state.worktrees.length === 0) {
+        parts.push(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t('empty')));
+      }
+      for (const project of projects) {
+        const rows = state.worktrees.filter((worktree) => worktree.project === project).map(renderRow);
+        parts.push(h('section', {}, h('h2', {}, project), h('ul', { 'aria-label': t('listLabel', { project }) }, ...rows)));
+      }
+
+      content.replaceChildren(...parts);
+
+      // A new render replaces the elements, so the focus goes back to the element with the same label.
+      const confirmButton = content.querySelector('.confirm .danger');
+      if (confirmButton) confirmButton.focus();
+      else if (hadFocus) content.querySelector(`[aria-label="${CSS.escape(hadFocus)}"]`)?.focus();
+    }
+
+    for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
+    measureButton.addEventListener('click', measureSizes);
+    document.getElementById('reload').addEventListener('click', load);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.confirmPath !== '') setState({ confirmPath: '' });
+    });
+
+    void load();
+  })();
+</script>

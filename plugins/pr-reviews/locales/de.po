@@ -1,0 +1,88 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "PR Reviews"
+msgstr "PR-Reviews"
+
+msgid "Starts the review of a pull request. The plugin creates the review note first. Then an agent reviews the pull request and writes its findings into that note."
+msgstr "Startet das Review eines Pull Requests. Das Plugin erstellt zuerst die Review-Notiz. Dann prüft ein Agent den Pull Request und schreibt seine Ergebnisse in diese Notiz."
+
+msgid "Review folder"
+msgstr "Review-Ordner"
+
+msgid "File name"
+msgstr "Dateiname"
+
+msgid "Review skill"
+msgstr "Review-Skill"
+
+msgid "The skill of the vault that the agent uses for the review."
+msgstr "Der Skill des Vaults, den der Agent für das Review benutzt."
+
+msgid "Sub agents"
+msgstr "Sub-Agenten"
+
+msgid "A review without sub agents runs each review pass in one session. It is slower and uses fewer tokens."
+msgstr "Ein Review ohne Sub-Agenten führt jeden Review-Durchgang in einer Session aus. Es ist langsamer und verbraucht weniger Tokens."
+
+msgid "No sub agents"
+msgstr "Keine Sub-Agenten"
+
+msgid "Allow sub agents"
+msgstr "Sub-Agenten erlauben"
+
+msgid "PR discussion"
+msgstr "PR-Diskussion"
+
+msgid "Comment"
+msgstr "Kommentar"
+
+msgid "Context"
+msgstr "Kontext"
+
+msgid "Copy comment"
+msgstr "Kommentar kopieren"
+
+msgid "Open PR"
+msgstr "PR öffnen"
+
+msgid "Open comment"
+msgstr "Kommentar öffnen"
+
+msgid "PR actions"
+msgstr "PR-Aktionen"
+
+msgid "Post selected"
+msgstr "Auswahl posten"
+
+msgid "Approve PR"
+msgstr "PR freigeben"
+
+msgid "Address GitHub comments"
+msgstr "GitHub-Kommentare bearbeiten"
+
+msgid "Address review comments"
+msgstr "Review-Kommentare bearbeiten"
+
+msgid "Review a pull request"
+msgstr "Pull Request prüfen"
+
+msgid "Creates the review note and starts a chat session for the review."
+msgstr "Erstellt die Review-Notiz und startet eine Chat-Session für das Review."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Pull request"
+msgstr "Pull Request"
+
+msgid "Select, or type a number or a URL"
+msgstr "Auswählen oder eine Nummer oder URL eingeben"
+
+msgid "Short title"
+msgstr "Kurzer Titel"
+
+msgid "For the file name"
+msgstr "Für den Dateinamen"

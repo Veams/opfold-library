@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Veams/opfold-library/main/schemas/plugin.schema.json",
+  "title": "Opfold plugin manifest",
+  "description": "The file plugin.json of a plugin in the Opfold library. The script scripts/check.mjs checks the same rules and the files of the plugin.",
+  "type": "object",
+  "required": ["id", "name", "version", "description", "author"],
+  "properties": {
+    "id": {
+      "description": "The id of the plugin. It is also the name of the plugin folder.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": { "description": "The name in English. locales/<lang>.po holds the translations.", "type": "string", "minLength": 1 },
+    "version": { "description": "The version. Raise it for each change of the plugin folder.", "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "description": { "description": "One or two sentences about the function of the plugin, in English.", "type": "string", "minLength": 1 },
+    "author": { "description": "The name of the author or the GitHub user.", "type": "string", "minLength": 1 },
+    "keywords": { "description": "The words that the search of the app finds.", "type": "array", "items": { "type": "string" } },
+    "icon": { "description": "The id of an icon of the app.", "type": "string" },
+    "enabledByDefault": { "description": "Library plugins stay off after the install.", "type": "boolean" },
+    "iconHiddenByDefault": { "type": "boolean" },
+    "service": { "description": "The file of the service, a path inside the plugin folder.", "type": "string", "pattern": "^(?![\\\\/])(?![a-zA-Z]:)" },
+    "ui": {
+      "description": "The view of the plugin. The app shows the HTML file in a sandboxed frame.",
+      "type": "object",
+      "required": ["title", "entry"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "entry": { "description": "The HTML file of the view, a path inside the plugin folder.", "type": "string", "pattern": "^(?![\\\\/])(?![a-zA-Z]:)" }
+      }
+    },
+    "permissions": {
+      "description": "The permissions that the user approves before the code runs.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "anyOf": [
+          { "enum": ["notify", "files.open", "pages", "worktrees"] },
+          { "enum": ["events:files:changed", "events:chat:session-changed", "events:inbox:changed", "events:pages:changed"] },
+          { "pattern": "^vault\\.(read|write):(?![\\\\/.])(?![a-zA-Z]:).+" }
+        ]
+      }
+    },
+    "contributes": {
+      "description": "The actions, settings, blocks, prompt templates, and binaries of the plugin. See the plugin development page of the Opfold docs.",
+      "type": "object"
+    }
+  }
+}

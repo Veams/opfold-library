@@ -2,6 +2,8 @@
   "id": "insights-team",
   "version": "1.0.0",
   "kind": "pack",
+  "author": "Opfold",
+  "keywords": ["data analysis", "machine learning", "editing", "personas", "team"],
   "name": {
     "en": "Insights team",
     "de": "Insights-Team"
