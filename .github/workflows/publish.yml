@@ -1,0 +1,46 @@
+name: Publish
+
+# Publishes the library after a merge to main:
+#   1. Creates the tag <kind>s/<id>/v<version> of each new version.
+#   2. Writes index.json to the branch catalog. The app reads the index from that branch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check.mjs
+      - name: Create the version tags and the index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/build-index.mjs --create-tags --out "$RUNNER_TEMP/index.json"
+          git push origin --tags
+      - name: Write the index to the branch catalog
+        run: |
+          git fetch origin catalog || true
+          if git rev-parse --verify --quiet origin/catalog; then
+            git switch -c catalog origin/catalog
+          else
+            git switch --orphan catalog
+          fi
+          cp "$RUNNER_TEMP/index.json" index.json
+          git add index.json
+          git commit -m "Update the library index"
+          git push origin catalog

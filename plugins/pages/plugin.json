@@ -1,0 +1,65 @@
+{
+  "id": "pages",
+  "name": "Interactive pages",
+  "version": "1.0.0",
+  "description": "Shows the interactive pages of the vault, for example a quiz. A page is one HTML file with the marker opfold:page. The phone app lists the same pages and keeps a copy of each page.",
+  "author": "Opfold",
+  "keywords": [
+    "quiz",
+    "learning",
+    "exercise",
+    "html",
+    "phone"
+  ],
+  "icon": "play",
+  "enabledByDefault": false,
+  "ui": {
+    "title": "Interactive pages",
+    "entry": "view.html"
+  },
+  "permissions": [
+    "pages",
+    "events:pages:changed",
+    "files.open"
+  ],
+  "contributes": {
+    "actions": [
+      {
+        "id": "create-page",
+        "title": "Create interactive pages from notes",
+        "description": "Creates one page for each selected note in the folder pages/ of a project. The agent writes a quiz or another exercise from each note.",
+        "inputs": [
+          {
+            "key": "project",
+            "label": "Project",
+            "placeholder": "",
+            "required": true,
+            "kind": "project"
+          },
+          {
+            "key": "sources",
+            "label": "Notes",
+            "placeholder": "Search a note or a wiki article",
+            "required": true,
+            "kind": "files",
+            "extensions": [
+              "md",
+              "txt",
+              "pdf"
+            ]
+          }
+        ],
+        "file": {
+          "folder": "{{projectRoot}}/pages",
+          "name": "{{itemName}}.html",
+          "template": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"opfold:page\" content=\"quiz\">\n<meta name=\"opfold:topic\" content=\"{{project}}\">\n<title>{{itemName}}</title>\n</head>\n<body>\n</body>\n</html>\n",
+          "each": {
+            "input": "sources",
+            "line": "- [[{{file}}]] from the source [[{{item}}]]"
+          }
+        },
+        "prompt": "Write one interactive page into each of these files. Each page uses only its own source:\n{{files}}\nUse the skill interactive-page when the vault has it.\nRules of the page:\n- The page is one HTML file. Write all styles, scripts, and images into the file. Do not load a file from the internet.\n- Keep the elements <meta name=\"opfold:page\">, <meta name=\"opfold:topic\">, <meta name=\"viewport\">, and <title> of the file. Set the content of opfold:page to the kind of the page, for example quiz.\n- The page works on a phone: large touch targets, no hover-only control, and a layout that fits a narrow screen.\n- The page has no localStorage and no cookies. Keep the state in script variables.\n- When the user finishes a round, send the result to the app: parent.postMessage({ type: \"opfold:result\", score: <correct answers>, total: <questions> }, \"*\").\n- Use only facts of the source. Write the texts in the language of the source.\nAt the end, tell the user the kind and the count of questions or exercises of each page."
+      }
+    ]
+  }
+}

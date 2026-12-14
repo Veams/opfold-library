@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Interactive pages"
+msgstr "Interaktive Seiten"
+
+msgid "Shows the interactive pages of the vault, for example a quiz. A page is one HTML file with the marker opfold:page. The phone app lists the same pages and keeps a copy of each page."
+msgstr "Zeigt die interaktiven Seiten des Vaults, zum Beispiel ein Quiz. Eine Seite ist eine HTML-Datei mit der Markierung opfold:page. Die Telefon-App listet dieselben Seiten und behält von jeder Seite eine Kopie."
+
+msgid "Create interactive pages from notes"
+msgstr "Interaktive Seiten aus Notizen erstellen"
+
+msgid "Creates one page for each selected note in the folder pages/ of a project. The agent writes a quiz or another exercise from each note."
+msgstr "Legt für jede gewählte Notiz eine Seite im Ordner pages/ eines Projekts an. Der Agent schreibt aus jeder Notiz ein Quiz oder eine andere Übung."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Notes"
+msgstr "Notizen"
+
+msgid "Search a note or a wiki article"
+msgstr "Notiz oder Wiki-Artikel suchen"

@@ -1,0 +1,215 @@
+{
+  "id": "pr-reviews",
+  "name": "PR Reviews",
+  "version": "1.0.0",
+  "description": "Starts the review of a pull request. The plugin creates the review note first. Then an agent reviews the pull request and writes its findings into that note.",
+  "author": "Opfold",
+  "keywords": [
+    "github",
+    "pull request",
+    "code review",
+    "review comments"
+  ],
+  "icon": "github",
+  "enabledByDefault": false,
+  "contributes": {
+    "binaries": [
+      {
+        "id": "gh",
+        "title": "GitHub CLI",
+        "command": "gh"
+      }
+    ],
+    "settings": [
+      {
+        "key": "folder",
+        "label": "Review folder",
+        "hint": "Vault folder for the review notes. {{reviews}} is the reviews folder of the project. {{project}} and {{projectKey}} are also possible.",
+        "defaultValue": "{{reviews}}"
+      },
+      {
+        "key": "fileName",
+        "label": "File name",
+        "hint": "Name of a review note. Placeholders: {{number}} (pull request number), {{slug}} (title), {{project}}, {{projectKey}}, {{date}}.",
+        "defaultValue": "pr-review-{{number}}__{{slug}}.md"
+      },
+      {
+        "key": "skill",
+        "label": "Review skill",
+        "hint": "The skill of the vault that the agent uses for the review.",
+        "defaultValue": "pr-code-review"
+      },
+      {
+        "key": "subAgents",
+        "label": "Sub agents",
+        "hint": "A review without sub agents runs each review pass in one session. It is slower and uses fewer tokens.",
+        "defaultValue": "no",
+        "choices": [
+          {
+            "value": "no",
+            "label": "No sub agents",
+            "promptText": "Do not start a sub agent. Run each review pass yourself in this session. "
+          },
+          {
+            "value": "yes",
+            "label": "Allow sub agents",
+            "promptText": ""
+          }
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "language": "pr-comment",
+        "titles": [
+          "{{field.path}}:{{field.line}}",
+          "{{field.path}}",
+          "PR discussion"
+        ],
+        "meta": [
+          "{{field.repo}}",
+          "PR #{{field.pr}}",
+          "{{field.kind}}",
+          "{{field.author}}"
+        ],
+        "selectable": true,
+        "sections": [
+          {
+            "label": "Comment",
+            "part": 1,
+            "format": "markdown"
+          },
+          {
+            "label": "Context",
+            "part": 2,
+            "format": "diff"
+          }
+        ],
+        "actions": [
+          {
+            "id": "copy-comment",
+            "label": "Copy comment",
+            "kind": "copy",
+            "value": "{{part.1}}"
+          },
+          {
+            "id": "open-pr",
+            "label": "Open PR",
+            "kind": "open-url",
+            "value": "https://github.com/{{field.repo}}/pull/{{field.pr}}",
+            "requires": [
+              "repo",
+              "pr"
+            ]
+          },
+          {
+            "id": "open-comment",
+            "label": "Open comment",
+            "kind": "open-url",
+            "value": "{{field.url}}",
+            "requires": [
+              "url"
+            ]
+          }
+        ]
+      },
+      {
+        "language": "pr-actions",
+        "titles": [
+          "PR actions"
+        ],
+        "meta": [
+          "{{field.repo}}",
+          "PR #{{field.pr}}"
+        ],
+        "selectable": false,
+        "sections": [
+          {
+            "label": "",
+            "part": 1,
+            "format": "markdown"
+          }
+        ],
+        "actions": [
+          {
+            "id": "open-pr",
+            "label": "Open PR",
+            "kind": "open-url",
+            "value": "https://github.com/{{field.repo}}/pull/{{field.pr}}",
+            "requires": [
+              "repo",
+              "pr"
+            ]
+          },
+          {
+            "id": "post-selected",
+            "label": "Post selected",
+            "kind": "handler",
+            "handler": "github-post-comment",
+            "target": "selected",
+            "confirm": true
+          },
+          {
+            "id": "approve",
+            "label": "Approve PR",
+            "kind": "handler",
+            "handler": "github-approve",
+            "confirm": true,
+            "requires": [
+              "repo",
+              "pr"
+            ]
+          }
+        ]
+      }
+    ],
+    "promptTemplates": [
+      {
+        "name": "Address GitHub comments",
+        "version": "1.0.0",
+        "prompt": "Address the comments of the pull request on GitHub. When a comment needs an important decision, ask me before you change the code, and give your recommendation. When you are done, finalize the task."
+      },
+      {
+        "name": "Address review comments",
+        "version": "1.0.0",
+        "prompt": "Read the findings and the comments in the review file. Address each finding and each comment. When a point is not clear, ask me. When you are done, finalize the task."
+      }
+    ],
+    "actions": [
+      {
+        "id": "review",
+        "title": "Review a pull request",
+        "description": "Creates the review note and starts a chat session for the review.",
+        "inputs": [
+          {
+            "key": "project",
+            "label": "Project",
+            "placeholder": "",
+            "required": true,
+            "kind": "project"
+          },
+          {
+            "key": "pr",
+            "label": "Pull request",
+            "placeholder": "Select, or type a number or a URL",
+            "required": true,
+            "kind": "pull-request"
+          },
+          {
+            "key": "title",
+            "label": "Short title",
+            "placeholder": "For the file name",
+            "required": false,
+            "kind": "text"
+          }
+        ],
+        "file": {
+          "folder": "{{setting.folder}}",
+          "name": "{{setting.fileName}}",
+          "template": "---\ntitle: \"PR Review: {{input.title}} (#{{number}})\"\nstatus: open\ndate: {{date}}\nproject: \"[[{{project}}]]\"\npr_number: {{number}}\npr: \"{{input.pr}}\"\ntags:\n  - pr-review\n---\n\n# PR Review: {{input.title}} (#{{number}})\n"
+        },
+        "prompt": "Review the pull request {{input.pr}} of the project {{project}}. Use the {{setting.skill}} skill. The review note exists already: [[{{file}}]]. Write the review into this file. Keep its frontmatter and add the values that are missing. Do not create another review file. {{settingText.subAgents}}"
+      }
+    ]
+  }
+}

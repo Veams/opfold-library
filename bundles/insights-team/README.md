@@ -33,18 +33,22 @@ The budget is 3 rounds and 6 consults, with no token limit.
 
 ## Install
 
-This bundle is the folder `insights-team/` of the repository `Veams/opfold-bundles`. The tag `insights-team/v1.0.0` marks the version 1.0.0.
+This bundle is the folder `bundles/insights-team/` of the Opfold library `Veams/opfold-library`. The tag `bundles/insights-team/v1.0.0` marks the version 1.0.0.
+
+In the app, open **Bundles**, select **Add a bundle**, and search for **Insights team** in the section **Opfold library**.
+
+With the CLI:
 
 ```sh
-opfold bundle add 'git@github.com:Veams/opfold-bundles.git//insights-team#insights-team/v1.0.0' --dry-run yes
-opfold bundle add 'git@github.com:Veams/opfold-bundles.git//insights-team#insights-team/v1.0.0'
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/insights-team#bundles/insights-team/v1.0.0' --dry-run yes
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/insights-team#bundles/insights-team/v1.0.0'
 ```
 
 The first command shows each resource and each conflict. The second command installs.
 
 Warning: `--dry-run` needs the value `yes`. Without the value, the command installs.
 
-The form `//<folder>` needs an Opfold version with the pull request Veams/opfold#119. For an older version, clone the repository and use the folder as the source: `opfold bundle add opfold-bundles/insights-team`.
+A vault that installed the bundle from the old folder `insights-team/` has no update path to the new folder. Remove the bundle and add it again from the new address.
 
 ## Requirements
 
