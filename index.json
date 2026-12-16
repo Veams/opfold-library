@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-16T08:00:05.453Z",
+  "generatedAt": "2026-12-16T10:38:35.609Z",
   "entries": [
     {
       "kind": "bundle",
@@ -61,7 +61,7 @@
     {
       "kind": "plugin",
       "id": "pages",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": {
         "en": "Interactive pages",
         "de": "Interaktive Seiten"
@@ -85,8 +85,8 @@
       ],
       "hasCode": true,
       "folder": "plugins/pages",
-      "tag": "plugins/pages/v1.0.0",
-      "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+      "tag": "plugins/pages/v1.1.0",
+      "commit": "66051c0e12b09e621e76ead1154238a4d399f401"
     },
     {
       "kind": "plugin",
