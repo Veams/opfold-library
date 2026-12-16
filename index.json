@@ -1,8 +1,37 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-14T12:44:53.244Z",
+  "generatedAt": "2026-12-16T08:00:05.453Z",
   "entries": [
+    {
+      "kind": "bundle",
+      "id": "developers",
+      "version": "1.0.0",
+      "name": {
+        "en": "Developers",
+        "de": "Entwicklung"
+      },
+      "description": {
+        "en": "The personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert, and Testing Expert, and the plugins Git, Worktrees, PR reviews, and Terminal. The bundle installs the plugins Worktrees and PR reviews from the Opfold library.",
+        "de": "Die Personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert und Testing Expert sowie die Plugins Git, Worktrees, PR-Reviews und Terminal. Das Bundle installiert die Plugins Worktrees und PR-Reviews aus der Opfold-Bibliothek."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "development",
+        "backend",
+        "frontend",
+        "devops",
+        "testing",
+        "personas",
+        "git",
+        "terminal"
+      ],
+      "permissions": [],
+      "hasCode": false,
+      "folder": "bundles/developers",
+      "tag": "bundles/developers/v1.0.0",
+      "commit": "ffaef290646c17bf800eb9ddda43f0edfdfebd85"
+    },
     {
       "kind": "bundle",
       "id": "insights-team",
