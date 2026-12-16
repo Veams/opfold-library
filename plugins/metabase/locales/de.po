@@ -9,8 +9,8 @@ msgstr "Hält wiederkehrende Metabase-Abfragen als Notizen im Vault. Ein Agent s
 msgid "MCP server"
 msgstr "MCP-Server"
 
-msgid "The name of the Metabase MCP server in the agent CLI. The agent reads the data with this server."
-msgstr "Der Name des Metabase-MCP-Servers in der Agent-CLI. Der Agent liest die Daten mit diesem Server."
+msgid "The name of the Metabase MCP server. Use the name of an Opfold connection (Settings → Connections) or of a server in the agent CLI. Do not write the address here."
+msgstr "Der Name des Metabase-MCP-Servers. Benutze den Namen einer Opfold-Verbindung (Einstellungen → Verbindungen) oder eines Servers der Agent-CLI. Schreibe hier nicht die Adresse."
 
 msgid "Query folder"
 msgstr "Abfrage-Ordner"

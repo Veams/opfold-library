@@ -6,17 +6,44 @@ The plugin keeps recurring Metabase queries as notes of the vault. An agent answ
 
 1. Open the Plugins view of Opfold and select the tab **Plugin library**.
 2. Search for **Metabase** and select **Install**.
-3. Turn on the plugin.
+3. The plugin has a view with code. Turn on **Allow plugins with code in this vault**.
+4. Turn on the plugin and approve its permissions.
 
-The plugin has no code. It needs no approval of permissions.
+| Permission | Why the view needs it |
+| --- | --- |
+| `vault.read:02 Projects` | The view reads the query notes in the query folder of each project. |
+| `files.open` | **Open the note** shows a note in the file panel. |
+| `actions.open` | The buttons of the view open the form of an action. The action starts only when you select **Start**. |
+| `events:files:changed` | The view reads the notes again after an agent run changes a note. |
+
+The view has no network access. It reads only the notes.
+
+## Connect Metabase
+
+1. Open **Settings → Connections** and add a remote MCP server with the name `metabase` and the address of your server, for example `https://metabase.example.com/api/metabase-mcp`.
+2. Select **Login** and sign in to Metabase in the browser. The keychain of the system stores the tokens.
+3. Keep `metabase` in the setting **MCP server** of the plugin. The setting holds the name, not the address.
+
+An MCP server of your agent CLI with the same name also works. See the [Metabase MCP docs](https://www.metabase.com/docs/latest/ai/mcp).
 
 ## What it needs
 
-- A Metabase instance with the MCP server. See the [Metabase MCP docs](https://www.metabase.com/docs/latest/ai/mcp).
-- The MCP server in your agent CLI, with a sign-in. The default name of the server is `metabase`. The setting **MCP server** changes the name.
-- For the button **Run again**: a version of Opfold with the card button kind `action` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). An older version shows the button, but the button does not work. Each other part works in older versions.
+- A Metabase instance with the MCP server.
+- A version of Opfold with the card button kind `action` and the host method `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In an older version, **Run again** and the buttons of the view do not work.
+- The view finds the projects in the folder `02 Projects`. A vault with another project folder shows no query notes in the view. The actions and the cards still work.
 
 The plugin stores no token and no password. The agent CLI holds the sign-in. Each call runs with the Metabase permissions of the person who signed in.
+
+## The view
+
+The icon of the plugin opens the view in the main area:
+
+- The tiles show the count of the query notes, the count of each status, and the date of the last run.
+- The filters select a project, a cadence, and a status.
+- The table lists each query note with its kind, its cadence, its last run, its status, and its count of rows. Select notes with the checkboxes, then select **Run selected**.
+- A click on a row shows the note on the right. A narrow window shows it below the list. The panel shows the last result as a chart or as a table, the last lines of the run log, and the error of a failed run.
+- **Ask Metabase**, **New query**, and **Check the query notes** open the form of the action. The selected project of the filter fills the form.
+- The view uses the background and the colors of Opfold. It follows a theme change without a reload.
 
 ## Actions
 

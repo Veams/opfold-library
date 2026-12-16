@@ -1,0 +1,624 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the view runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-raised: #f6f8fa;
+    --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
+    --fallback-accent-contrast: #ffffff;
+    --fallback-danger: #cf222e;
+    --fallback-warning: #9a6700;
+    --fallback-success: #1a7f37;
+    --fallback-info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-raised: #161b22;
+    --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
+    --fallback-accent-contrast: #0d1117;
+    --fallback-danger: #f85149;
+    --fallback-warning: #d29922;
+    --fallback-success: #3fb950;
+    --fallback-info: #4493f8;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
+    --accent-contrast: var(--opfold-accent-contrast, var(--fallback-accent-contrast));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --warning: var(--opfold-warning, var(--fallback-warning));
+    --success: var(--opfold-success, var(--fallback-success));
+    --info: var(--opfold-info, var(--fallback-info));
+    --bar: var(--accent);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 20px 24px;
+    background: transparent;
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h1 { margin: 0 0 4px; font-size: 20px; }
+  h2 { margin: 0; font-size: 15px; }
+  h3 { margin: 16px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  p { margin: 0; }
+  code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .header { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+  .description { color: var(--muted); max-width: 70ch; }
+  .server { margin-top: 4px; color: var(--muted); font-size: 12px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  button, select {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--raised);
+    color: var(--text);
+    font: inherit;
+  }
+
+  button { cursor: pointer; }
+  button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
+  button.is-active { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, select:focus-visible, input:focus-visible, .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .notice { margin-bottom: 16px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px; color: var(--danger); }
+  .state { padding: 32px 0; color: var(--muted); text-align: center; }
+  .state strong { display: block; color: var(--text); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .tile { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+  .tile-label { color: var(--muted); font-size: 12px; }
+  .tile-value { font-size: 20px; font-weight: 600; }
+  .tile.danger .tile-value { color: var(--danger); }
+  .tile.success .tile-value { color: var(--success); }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; }
+  .filters label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
+
+  /* The detail panel is beside the list on a wide view and below the list on a narrow view. */
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+
+  .list { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 6px 10px; text-align: left; vertical-align: middle; white-space: nowrap; }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); }
+  tbody tr + tr td { border-top: 1px solid var(--border); }
+  .row { cursor: pointer; }
+  .row:hover, .row.is-selected { background: var(--hover); }
+  .cell-title { max-width: 28ch; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .cell-number { text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+
+  /* A narrow view hides the columns that the detail panel also shows. */
+  @media (max-width: 640px) {
+    body { padding: 16px 12px; }
+    .col-project, .col-cadence, .col-rows { display: none; }
+  }
+
+  .badge { padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  .badge.success { color: var(--success); }
+  .badge.danger { color: var(--danger); }
+  .badge.muted { color: var(--muted); }
+
+  .detail { padding: 12px 16px 16px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+  .detail-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .detail-meta { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .error { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px; color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .switch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .result { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+  .result th, .result td { padding: 4px 8px; font-size: 12px; }
+  .chart { width: 100%; height: auto; display: block; }
+  .chart text { fill: var(--muted); font-size: 10px; }
+  .chart rect { fill: var(--bar); }
+  .log { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+  .address { overflow-wrap: anywhere; user-select: all; }
+</style>
+
+<!-- The page of the app shows the name and the description of the plugin above the view. -->
+<div class="header">
+  <div>
+    <p class="description" data-text="description"></p>
+    <p class="server" id="server"></p>
+  </div>
+  <div class="tools">
+    <button id="ask" type="button" data-text="Ask"></button>
+    <button id="new-query" type="button" data-text="New query"></button>
+    <button id="run" type="button" class="primary"></button>
+    <button id="check" type="button" data-text="Check"></button>
+    <button id="reload" type="button" data-text="Reload"></button>
+  </div>
+</div>
+<div id="content" aria-live="polite"></div>
+
+<script>
+  (() => {
+    const texts = {
+      en: {
+        Metabase: 'Metabase',
+        description: 'The query notes of the projects. Select notes to run them again, or select a note to see its last result.',
+        server: 'MCP server "{name}" of the agent CLI · query folder {folder}',
+        Ask: 'Ask Metabase',
+        'New query': 'New query',
+        run: 'Run selected ({count})',
+        Check: 'Check the query notes',
+        Reload: 'Reload',
+        serverAddress: 'The setting "MCP server" holds an address. The agent needs a name. Add the address in Settings → Connections with the name metabase, sign in, and write metabase in the setting.',
+        reading: 'Reading the query notes…',
+        emptyTitle: 'No query notes',
+        empty: 'No project has a query note in its query folder. Start "New query" or "Ask Metabase" to make the first note.',
+        noMatch: 'No query note matches the filters.',
+        notes: 'Query notes',
+        ok: 'OK',
+        failed: 'Failed',
+        lastRun: 'Last run',
+        never: 'never',
+        Project: 'Project',
+        Cadence: 'Cadence',
+        Status: 'Status',
+        all: 'All',
+        Note: 'Query note',
+        Kind: 'Kind',
+        Rows: 'Rows',
+        notRun: 'not run',
+        selectAll: 'Select each shown note',
+        selectNote: 'Select {name}',
+        selectHint: 'Select a query note to see its last result.',
+        database: 'Database {id}',
+        question: 'Question {id}',
+        lastResult: 'Last result',
+        noResult: 'The note has no result table yet.',
+        Chart: 'Chart',
+        Table: 'Table',
+        runLog: 'Run log',
+        lastError: 'The last run failed',
+        openNote: 'Open the note',
+        runAgain: 'Run again',
+        address: 'Address in Metabase',
+        chartLabel: '{column} per {key}',
+        moreRows: 'The chart shows the first {count} rows.',
+      },
+      de: {
+        Metabase: 'Metabase',
+        description: 'Die Abfrage-Notizen der Projekte. Wähle Notizen, um sie erneut auszuführen, oder wähle eine Notiz, um ihr letztes Ergebnis zu sehen.',
+        server: 'MCP-Server „{name}“ der Agent-CLI · Abfrage-Ordner {folder}',
+        Ask: 'Metabase fragen',
+        'New query': 'Neue Abfrage',
+        run: 'Gewählte ausführen ({count})',
+        Check: 'Abfrage-Notizen prüfen',
+        Reload: 'Neu laden',
+        serverAddress: 'Die Einstellung „MCP-Server“ enthält eine Adresse. Der Agent braucht einen Namen. Füge die Adresse in Einstellungen → Verbindungen mit dem Namen metabase hinzu, melde dich an und schreibe metabase in die Einstellung.',
+        reading: 'Abfrage-Notizen werden gelesen …',
+        emptyTitle: 'Keine Abfrage-Notizen',
+        empty: 'Kein Projekt hat eine Abfrage-Notiz in seinem Abfrage-Ordner. Starte „Neue Abfrage“ oder „Metabase fragen“ für die erste Notiz.',
+        noMatch: 'Keine Abfrage-Notiz passt zu den Filtern.',
+        notes: 'Abfrage-Notizen',
+        ok: 'OK',
+        failed: 'Fehlgeschlagen',
+        lastRun: 'Letzter Lauf',
+        never: 'nie',
+        Project: 'Projekt',
+        Cadence: 'Rhythmus',
+        Status: 'Status',
+        all: 'Alle',
+        Note: 'Abfrage-Notiz',
+        Kind: 'Art',
+        Rows: 'Zeilen',
+        notRun: 'nicht gelaufen',
+        selectAll: 'Jede gezeigte Notiz wählen',
+        selectNote: '{name} wählen',
+        selectHint: 'Wähle eine Abfrage-Notiz, um ihr letztes Ergebnis zu sehen.',
+        database: 'Datenbank {id}',
+        question: 'Frage {id}',
+        lastResult: 'Letztes Ergebnis',
+        noResult: 'Die Notiz hat noch keine Ergebnistabelle.',
+        Chart: 'Diagramm',
+        Table: 'Tabelle',
+        runLog: 'Lauf-Protokoll',
+        lastError: 'Der letzte Lauf ist fehlgeschlagen',
+        openNote: 'Die Notiz öffnen',
+        runAgain: 'Erneut ausführen',
+        address: 'Adresse in Metabase',
+        chartLabel: '{column} pro {key}',
+        moreRows: 'Das Diagramm zeigt die ersten {count} Zeilen.',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+
+    /** The vault folder of the projects. The permission `vault.read:02 Projects` of the manifest covers this folder. */
+    const projectsFolder = '02 Projects';
+    /** The most bars of a chart. A longer result shows its first rows. */
+    const maxBars = 36;
+
+    const state = {
+      status: 'loading',
+      notes: [],
+      settings: {},
+      filters: { project: 'all', cadence: 'all', status: 'all' },
+      checked: [],
+      selected: '',
+      resultView: 'chart',
+      chartColumn: 1,
+      error: '',
+    };
+    const content = document.getElementById('content');
+    const runButton = document.getElementById('run');
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value === true) element.setAttribute(name, '');
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== '' && child !== undefined));
+      return element;
+    };
+    const svg = (tag, attributes = {}, ...children) => {
+      const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+      element.append(...children);
+      return element;
+    };
+    const errorText = (error) => (error instanceof Error ? error.message : String(error));
+    const setState = (changes) => {
+      Object.assign(state, changes);
+      render();
+    };
+
+    // ---------- Read the notes ----------
+
+    /** Fills `{{projectRoot}}` and `{{project}}` of the folder setting for one project. */
+    const toQueryFolder = (project) =>
+      (state.settings.folder || '{{projectRoot}}/queries')
+        .replaceAll('{{projectRoot}}', `${projectsFolder}/${project}`)
+        .replaceAll('{{project}}', project)
+        .replace(/\/+$/, '');
+
+    /** Reads the frontmatter as `key: value` lines. A list value gives the joined items. */
+    function readFrontmatter(text) {
+      const match = /^---\n([\s\S]*?)\n---/.exec(text);
+      const values = {};
+      if (!match) return values;
+      let listKey = '';
+      for (const line of match[1].split('\n')) {
+        const item = /^\s+-\s+(.*)$/.exec(line);
+        if (item && listKey !== '') {
+          values[listKey] = `${values[listKey]} ${item[1]}`.trim();
+          continue;
+        }
+        const separator = line.indexOf(':');
+        if (separator <= 0) continue;
+        listKey = line.slice(0, separator).trim();
+        values[listKey] = line.slice(separator + 1).trim().replace(/^["']|["']$/g, '').replace(/^\[|\]$/g, '');
+      }
+      return values;
+    }
+
+    /** Returns the text of each `## ` section by its heading. */
+    function readSections(text) {
+      const sections = {};
+      const parts = text.split(/^## +/m).slice(1);
+      for (const part of parts) {
+        const newline = part.indexOf('\n');
+        sections[part.slice(0, newline === -1 ? undefined : newline).trim()] = newline === -1 ? '' : part.slice(newline + 1);
+      }
+      return sections;
+    }
+
+    /** Reads the first Markdown table of a text. Returns `null` without a table. */
+    function readTable(text) {
+      const lines = text.split('\n').map((line) => line.trim()).filter((line) => line.startsWith('|'));
+      if (lines.length < 2) return null;
+      const cells = (line) => line.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
+      return { columns: cells(lines[0]), rows: lines.slice(2).map(cells) };
+    }
+
+    function readNote(file, text) {
+      const frontmatter = readFrontmatter(text);
+      const block = /```metabase-query\n([\s\S]*?)\n```/.exec(text);
+      const isQuery = (frontmatter.tags || '').split(/[\s,]+/).includes('metabase-query') || block !== null;
+      if (!isQuery) return null;
+
+      const fields = {};
+      const [header = '', ...queryParts] = (block ? block[1] : '').split('\n---\n');
+      for (const line of header.split('\n')) {
+        const separator = line.indexOf(':');
+        if (separator > 0) fields[line.slice(0, separator).trim()] = line.slice(separator + 1).trim();
+      }
+      const sections = readSections(text);
+      const log = (sections['Run log'] || '').split('\n').map((line) => line.replace(/^[-*]\s+/, '').trim()).filter((line) => line !== '' && !line.startsWith('|'));
+      const status = ['ok', 'failed'].includes(frontmatter.lastStatus) ? frontmatter.lastStatus : 'none';
+
+      return {
+        path: file.path,
+        name: fields.title || file.name.replace(/\.md$/, ''),
+        project: file.project,
+        kind: fields.kind || '',
+        database: fields.database || '',
+        card: fields.card || '',
+        params: fields.params || '',
+        url: fields.url || '',
+        query: queryParts.join('\n---\n').trim(),
+        cadence: frontmatter.cadence || 'none',
+        lastRun: frontmatter.lastRun || '',
+        rows: frontmatter.lastRows || '',
+        status,
+        result: readTable(sections['Last result'] || ''),
+        log,
+      };
+    }
+
+    async function listMarkdownFiles(folder) {
+      try {
+        const entries = await window.opfold.call('vault.list', { folder });
+        return entries.filter((entry) => !entry.isDirectory && entry.name.endsWith('.md'));
+      } catch {
+        // A project without a query folder has no query notes.
+        return [];
+      }
+    }
+
+    async function load() {
+      setState({ status: 'loading' });
+      try {
+        const settings = await window.opfold.call('settings.get');
+        state.settings = settings;
+        const projects = (await window.opfold.call('vault.list', { folder: projectsFolder })).filter((entry) => entry.isDirectory).map((entry) => entry.name);
+        const files = (await Promise.all(projects.map(async (project) => (await listMarkdownFiles(toQueryFolder(project))).map((file) => ({ ...file, project }))))).flat();
+        const notes = (await Promise.all(files.map(async (file) => readNote(file, await window.opfold.call('vault.read', { path: file.path }))))).filter((note) => note !== null);
+        notes.sort((left, right) => left.project.localeCompare(right.project) || left.name.localeCompare(right.name));
+        const paths = notes.map((note) => note.path);
+        setState({
+          notes,
+          status: 'ready',
+          error: '',
+          checked: state.checked.filter((path) => paths.includes(path)),
+          selected: paths.includes(state.selected) ? state.selected : (paths[0] ?? ''),
+        });
+      } catch (error) {
+        setState({ status: 'ready', error: errorText(error) });
+      }
+    }
+
+    // ---------- Actions ----------
+
+    /** Opens the form of an action of this plugin. The user starts the action in the form. */
+    function openAction(action, inputs) {
+      window.opfold.call('actions.open', { action, inputs }).catch((error) => setState({ error: errorText(error) }));
+    }
+
+    const projectInput = () => (state.filters.project === 'all' ? {} : { project: state.filters.project });
+
+    function openNote(path) {
+      window.opfold.call('files.open', { path }).catch((error) => setState({ error: errorText(error) }));
+    }
+
+    // ---------- Render ----------
+
+    const shownNotes = () =>
+      state.notes.filter(
+        (note) =>
+          (state.filters.project === 'all' || note.project === state.filters.project) &&
+          (state.filters.cadence === 'all' || note.cadence === state.filters.cadence) &&
+          (state.filters.status === 'all' || note.status === state.filters.status)
+      );
+
+    const statusBadge = (status) =>
+      status === 'ok'
+        ? h('span', { class: 'badge success' }, t('ok'))
+        : status === 'failed'
+          ? h('span', { class: 'badge danger' }, t('failed'))
+          : h('span', { class: 'badge muted' }, t('notRun'));
+
+    function renderTiles() {
+      const okCount = state.notes.filter((note) => note.status === 'ok').length;
+      const failedCount = state.notes.filter((note) => note.status === 'failed').length;
+      const lastRun = state.notes.map((note) => note.lastRun).filter((date) => date !== '').sort().pop() || t('never');
+      const tile = (label, value, tone = '') => h('div', { class: `tile ${tone}` }, h('div', { class: 'tile-label' }, label), h('div', { class: 'tile-value' }, String(value)));
+      return h('div', { class: 'tiles' }, tile(t('notes'), state.notes.length), tile(t('ok'), okCount, 'success'), tile(t('failed'), failedCount, failedCount > 0 ? 'danger' : ''), tile(t('lastRun'), lastRun));
+    }
+
+    function renderFilter(key, label, values) {
+      const select = h(
+        'select',
+        { onchange: (event) => setState({ filters: { ...state.filters, [key]: event.target.value } }) },
+        h('option', { value: 'all' }, t('all')),
+        ...values.map((value) => h('option', { value }, value))
+      );
+      select.value = state.filters[key];
+      return h('label', {}, label, select);
+    }
+
+    function renderFilters() {
+      const projects = [...new Set(state.notes.map((note) => note.project))];
+      const cadences = [...new Set(state.notes.map((note) => note.cadence))].sort();
+      return h('div', { class: 'filters' }, renderFilter('project', t('Project'), projects), renderFilter('cadence', t('Cadence'), cadences), renderFilter('status', t('Status'), ['ok', 'failed', 'none']));
+    }
+
+    function toggleChecked(path) {
+      setState({ checked: state.checked.includes(path) ? state.checked.filter((candidate) => candidate !== path) : [...state.checked, path] });
+    }
+
+    function renderList(notes) {
+      const allChecked = notes.length > 0 && notes.every((note) => state.checked.includes(note.path));
+      const head = h(
+        'tr',
+        {},
+        h('th', {}, h('input', { type: 'checkbox', 'aria-label': t('selectAll'), checked: allChecked, onchange: () => setState({ checked: allChecked ? [] : notes.map((note) => note.path) }) })),
+        h('th', {}, t('Note')),
+        h('th', { class: 'col-project' }, t('Project')),
+        h('th', {}, t('Kind')),
+        h('th', { class: 'col-cadence' }, t('Cadence')),
+        h('th', {}, t('lastRun')),
+        h('th', {}, t('Status')),
+        h('th', { class: 'col-rows cell-number' }, t('Rows'))
+      );
+      const rows = notes.map((note) =>
+        h(
+          'tr',
+          {
+            class: note.path === state.selected ? 'row is-selected' : 'row',
+            tabindex: '0',
+            'aria-selected': note.path === state.selected ? 'true' : 'false',
+            onclick: () => setState({ selected: note.path, chartColumn: 1 }),
+            onkeydown: (event) => {
+              if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+              event.preventDefault();
+              setState({ selected: note.path, chartColumn: 1 });
+            },
+          },
+          h('td', {}, h('input', { type: 'checkbox', 'aria-label': t('selectNote', { name: note.name }), checked: state.checked.includes(note.path), onclick: (event) => event.stopPropagation(), onchange: () => toggleChecked(note.path) })),
+          h('td', { class: 'cell-title', title: note.path }, note.name),
+          h('td', { class: 'col-project muted' }, note.project),
+          h('td', {}, note.kind),
+          h('td', { class: 'col-cadence muted' }, note.cadence),
+          h('td', { class: 'muted' }, note.lastRun || t('never')),
+          h('td', {}, statusBadge(note.status)),
+          h('td', { class: 'col-rows cell-number' }, note.rows)
+        )
+      );
+      return h('div', { class: 'list' }, h('table', { 'aria-label': t('notes') }, h('thead', {}, head), h('tbody', {}, ...rows)));
+    }
+
+    const toNumber = (value) => {
+      const number = Number(String(value).replace(/[\s,]/g, ''));
+      return value !== '' && Number.isFinite(number) ? number : null;
+    };
+
+    /** A column chart of one number column. The first column gives the labels. */
+    function renderChart(result, columnIndex) {
+      const rows = result.rows.slice(0, maxBars);
+      const values = rows.map((row) => toNumber(row[columnIndex]) ?? 0);
+      const max = Math.max(...values, 0) || 1;
+      const width = 600;
+      const height = 180;
+      const top = 16;
+      const bottom = 28;
+      const slot = width / Math.max(rows.length, 1);
+      const bars = rows.map((row, index) => {
+        const barHeight = (values[index] / max) * (height - top - bottom);
+        const x = index * slot + slot * 0.15;
+        const y = height - bottom - barHeight;
+        return svg('g', {}, svg('rect', { x, y, width: slot * 0.7, height: Math.max(barHeight, 0), rx: 2 }, svg('title', {}, document.createTextNode(`${row[0]}: ${row[columnIndex]}`))), svg('text', { x: x + slot * 0.35, y: y - 4, 'text-anchor': 'middle' }, document.createTextNode(rows.length <= 14 ? row[columnIndex] : '')), svg('text', { x: x + slot * 0.35, y: height - 10, 'text-anchor': 'middle' }, document.createTextNode(rows.length <= 14 || index % Math.ceil(rows.length / 12) === 0 ? String(row[0]).slice(0, 10) : '')));
+      });
+      const label = t('chartLabel', { column: result.columns[columnIndex], key: result.columns[0] });
+      return h('div', {}, svg('svg', { class: 'chart', viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': label }, ...bars), result.rows.length > maxBars ? h('p', { class: 'muted' }, t('moreRows', { count: maxBars })) : null);
+    }
+
+    function renderResultTable(result) {
+      return h(
+        'div',
+        { class: 'result' },
+        h('table', {}, h('thead', {}, h('tr', {}, ...result.columns.map((column) => h('th', {}, column)))), h('tbody', {}, ...result.rows.map((row) => h('tr', {}, ...row.map((cell) => h('td', { class: toNumber(cell) !== null ? 'cell-number' : '' }, cell))))))
+      );
+    }
+
+    function renderResult(note) {
+      if (!note.result || note.result.rows.length === 0) return h('p', { class: 'muted' }, t('noResult'));
+      const numberColumns = note.result.columns.map((_column, index) => index).filter((index) => index > 0 && note.result.rows.some((row) => toNumber(row[index]) !== null));
+      const canChart = numberColumns.length > 0;
+      const view = canChart ? state.resultView : 'table';
+      const column = numberColumns.includes(state.chartColumn) ? state.chartColumn : numberColumns[0];
+      const switchButtons = canChart
+        ? h(
+            'div',
+            { class: 'switch', role: 'group', 'aria-label': t('lastResult') },
+            h('button', { type: 'button', class: view === 'chart' ? 'is-active' : '', 'aria-pressed': String(view === 'chart'), onclick: () => setState({ resultView: 'chart' }) }, t('Chart')),
+            h('button', { type: 'button', class: view === 'table' ? 'is-active' : '', 'aria-pressed': String(view === 'table'), onclick: () => setState({ resultView: 'table' }) }, t('Table')),
+            ...(view === 'chart' && numberColumns.length > 1
+              ? numberColumns.map((index) => h('button', { type: 'button', class: index === column ? 'is-active' : '', 'aria-pressed': String(index === column), onclick: () => setState({ chartColumn: index }) }, note.result.columns[index]))
+              : [])
+          )
+        : null;
+      return h('div', {}, switchButtons, view === 'chart' ? renderChart(note.result, column) : renderResultTable(note.result));
+    }
+
+    function renderDetail() {
+      const note = state.notes.find((candidate) => candidate.path === state.selected);
+      if (!note) return h('div', { class: 'detail' }, h('p', { class: 'muted' }, t('selectHint')));
+      const meta = [note.kind, note.database ? t('database', { id: note.database }) : '', note.card ? t('question', { id: note.card }) : '', note.params, note.project].filter((part) => part !== '').join(' · ');
+      const lastLog = note.log[note.log.length - 1] || '';
+      return h(
+        'div',
+        { class: 'detail', 'aria-label': note.name },
+        h('div', { class: 'detail-head' }, h('h2', {}, note.name), statusBadge(note.status)),
+        h('p', { class: 'detail-meta' }, meta),
+        note.status === 'failed' && lastLog !== '' ? h('div', { class: 'error', role: 'status' }, h('strong', {}, t('lastError')), '\n', lastLog) : null,
+        h('div', { class: 'detail-actions' }, h('button', { type: 'button', class: 'primary', onclick: () => openAction('run', { queries: note.path }) }, t('runAgain')), h('button', { type: 'button', onclick: () => openNote(note.path) }, t('openNote'))),
+        h('h3', {}, t('lastResult')),
+        renderResult(note),
+        note.log.length > 0 ? h('h3', {}, t('runLog')) : null,
+        note.log.length > 0 ? h('ul', { class: 'log' }, ...note.log.slice(-5).reverse().map((line) => h('li', {}, line))) : null,
+        note.url ? h('h3', {}, t('address')) : null,
+        note.url ? h('p', { class: 'address muted' }, note.url) : null
+      );
+    }
+
+    function render() {
+      runButton.textContent = t('run', { count: state.checked.length });
+      runButton.disabled = state.checked.length === 0;
+      document.getElementById('server').textContent = t('server', { name: state.settings.mcpServer || 'metabase', folder: state.settings.folder || '{{projectRoot}}/queries' });
+
+      const parts = [];
+      // A common mistake: the setting holds the address of the server. The agent finds the tools only by a name.
+      if (/^https?:\/\//.test(state.settings.mcpServer || '')) parts.push(h('div', { class: 'notice', role: 'alert' }, t('serverAddress')));
+      if (state.error !== '') parts.push(h('div', { class: 'notice', role: 'alert' }, state.error));
+      if (state.status === 'loading' && state.notes.length === 0) parts.push(h('p', { class: 'state', role: 'status' }, t('reading')));
+      if (state.status === 'ready' && state.notes.length === 0 && state.error === '') parts.push(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t('empty')));
+      if (state.notes.length > 0) {
+        const notes = shownNotes();
+        parts.push(renderTiles(), renderFilters());
+        parts.push(h('div', { class: 'layout' }, notes.length > 0 ? renderList(notes) : h('p', { class: 'state' }, t('noMatch')), renderDetail()));
+      }
+
+      // A new render replaces the elements, so the focus goes back to the element with the same label.
+      const focusLabel = document.activeElement?.getAttribute('aria-label');
+      content.replaceChildren(...parts);
+      if (focusLabel) content.querySelector(`[aria-label="${CSS.escape(focusLabel)}"]`)?.focus();
+    }
+
+    for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
+    document.getElementById('ask').addEventListener('click', () => openAction('ask', projectInput()));
+    document.getElementById('new-query').addEventListener('click', () => openAction('new-query', projectInput()));
+    document.getElementById('check').addEventListener('click', () => openAction('check', projectInput()));
+    runButton.addEventListener('click', () => openAction('run', { queries: state.checked.join('\n') }));
+    document.getElementById('reload').addEventListener('click', load);
+
+    // An agent run changes a query note. The view then reads the notes again, so the status stays current.
+    let reloadTimer = 0;
+    window.opfold.onEvent((name) => {
+      if (name !== 'files:changed') return;
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(load, 500);
+    });
+
+    void load();
+  })();
+</script>

@@ -6,17 +6,44 @@ Das Plugin hält wiederkehrende Metabase-Abfragen als Notizen im Vault. Ein Agen
 
 1. Öffne in Opfold die Ansicht Plugins und wähle den Tab **Plugin-Bibliothek**.
 2. Suche **Metabase** und wähle **Installieren**.
-3. Schalte das Plugin ein.
+3. Das Plugin hat eine Ansicht mit Code. Schalte **Plugins mit Code in diesem Vault erlauben** ein.
+4. Schalte das Plugin ein und bestätige seine Berechtigungen.
 
-Das Plugin hat keinen Code. Es braucht keine Freigabe von Berechtigungen.
+| Berechtigung | Wozu die Ansicht sie braucht |
+| --- | --- |
+| `vault.read:02 Projects` | Die Ansicht liest die Abfrage-Notizen im Abfrage-Ordner jedes Projekts. |
+| `files.open` | **Die Notiz öffnen** zeigt eine Notiz im Dateibereich. |
+| `actions.open` | Die Buttons der Ansicht öffnen das Formular einer Aktion. Die Aktion startet erst, wenn du **Starten** wählst. |
+| `events:files:changed` | Die Ansicht liest die Notizen neu, wenn ein Agentenlauf eine Notiz ändert. |
+
+Die Ansicht hat keinen Netzwerkzugriff. Sie liest nur die Notizen.
+
+## Metabase verbinden
+
+1. Öffne **Einstellungen → Verbindungen** und füge einen Remote-MCP-Server mit dem Namen `metabase` und der Adresse deines Servers hinzu, zum Beispiel `https://metabase.example.com/api/metabase-mcp`.
+2. Wähle **Anmelden** und melde dich im Browser bei Metabase an. Der Schlüsselbund des Systems speichert die Tokens.
+3. Behalte `metabase` in der Einstellung **MCP-Server** des Plugins. Die Einstellung enthält den Namen, nicht die Adresse.
+
+Ein MCP-Server deiner Agent-CLI mit demselben Namen funktioniert auch. Siehe die [Metabase-MCP-Doku](https://www.metabase.com/docs/latest/ai/mcp).
 
 ## Was es braucht
 
-- Eine Metabase-Instanz mit dem MCP-Server. Siehe die [Metabase-MCP-Doku](https://www.metabase.com/docs/latest/ai/mcp).
-- Den MCP-Server in deiner Agent-CLI, mit einer Anmeldung. Der Standardname des Servers ist `metabase`. Die Einstellung **MCP-Server** ändert den Namen.
-- Für den Button **Erneut ausführen**: eine Opfold-Version mit der Kartenbutton-Art `action` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). Eine ältere Version zeigt den Button, aber der Button funktioniert nicht. Alle anderen Teile funktionieren auch in älteren Versionen.
+- Eine Metabase-Instanz mit dem MCP-Server.
+- Eine Opfold-Version mit der Kartenbutton-Art `action` und der Host-Methode `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In einer älteren Version funktionieren **Erneut ausführen** und die Buttons der Ansicht nicht.
+- Die Ansicht findet die Projekte im Ordner `02 Projects`. Ein Vault mit einem anderen Projektordner zeigt keine Abfrage-Notizen in der Ansicht. Die Aktionen und die Karten funktionieren trotzdem.
 
 Das Plugin speichert kein Token und kein Passwort. Die Agent-CLI hält die Anmeldung. Jeder Aufruf läuft mit den Metabase-Rechten der Person, die sich angemeldet hat.
+
+## Die Ansicht
+
+Das Icon des Plugins öffnet die Ansicht im Hauptbereich:
+
+- Die Kacheln zeigen die Anzahl der Abfrage-Notizen, die Anzahl je Status und das Datum des letzten Laufs.
+- Die Filter wählen ein Projekt, einen Rhythmus und einen Status.
+- Die Tabelle listet jede Abfrage-Notiz mit Art, Rhythmus, letztem Lauf, Status und Anzahl der Zeilen. Wähle Notizen mit den Kästchen und dann **Gewählte ausführen**.
+- Ein Klick auf eine Zeile zeigt die Notiz rechts. Ein schmales Fenster zeigt sie unter der Liste. Der Bereich zeigt das letzte Ergebnis als Diagramm oder Tabelle, die letzten Zeilen des Lauf-Protokolls und den Fehler eines fehlgeschlagenen Laufs.
+- **Metabase fragen**, **Neue Abfrage** und **Abfrage-Notizen prüfen** öffnen das Formular der Aktion. Das gewählte Projekt des Filters füllt das Formular.
+- Die Ansicht nutzt den Hintergrund und die Farben von Opfold. Sie folgt einem Wechsel des Designs ohne Neuladen.
 
 ## Aktionen
 
