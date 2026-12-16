@@ -1,0 +1,19 @@
+{
+  "id": "metabase",
+  "version": "1.0.0",
+  "kind": "pack",
+  "author": "Opfold",
+  "keywords": ["metabase", "sql", "mbql", "queries", "analytics", "bi", "mcp"],
+  "name": {
+    "en": "Metabase",
+    "de": "Metabase"
+  },
+  "description": {
+    "en": "The plugin Metabase and the skill metabase-query. The plugin keeps recurring Metabase queries as notes of the vault. The skill holds the rules for a query note: the SQL style, the definitions, the result, and the run log. The bundle installs the plugin from the Opfold library.",
+    "de": "Das Plugin Metabase und der Skill metabase-query. Das Plugin speichert wiederkehrende Metabase-Abfragen als Notizen im Vault. Der Skill enthält die Regeln für eine Abfrage-Notiz: den SQL-Stil, die Definitionen, das Ergebnis und das Lauf-Protokoll. Das Bundle installiert das Plugin aus der Opfold-Bibliothek."
+  },
+  "languages": ["en", "de"],
+  "plugins": {
+    "metabase": true
+  }
+}
