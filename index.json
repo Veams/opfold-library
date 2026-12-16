@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-16T10:38:35.609Z",
+  "generatedAt": "2026-12-16T12:25:26.703Z",
   "entries": [
     {
       "kind": "bundle",
@@ -57,6 +57,38 @@
       "folder": "bundles/insights-team",
       "tag": "bundles/insights-team/v1.0.0",
       "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+    },
+    {
+      "kind": "plugin",
+      "id": "metabase",
+      "version": "0.1.0",
+      "name": {
+        "en": "Metabase"
+      },
+      "description": {
+        "en": "Keeps recurring Metabase queries as notes of the vault. An agent asks questions, runs the queries, and checks the query notes with the Metabase MCP server.",
+        "de": "Hält wiederkehrende Metabase-Abfragen als Notizen im Vault. Ein Agent stellt Fragen, führt die Abfragen aus und prüft die Abfrage-Notizen mit dem Metabase-MCP-Server."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "metabase",
+        "sql",
+        "mbql",
+        "queries",
+        "analytics",
+        "bi",
+        "mcp"
+      ],
+      "permissions": [
+        "vault.read:02 Projects",
+        "files.open",
+        "actions.open",
+        "events:files:changed"
+      ],
+      "hasCode": true,
+      "folder": "plugins/metabase",
+      "tag": "plugins/metabase/v0.1.0",
+      "commit": "a053920a7e247b02f08dac8e92235ec902b5e6c8"
     },
     {
       "kind": "plugin",
