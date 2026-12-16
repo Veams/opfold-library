@@ -62,11 +62,14 @@
   .empty p { color: var(--muted); }
   .empty code { font: 11px/16px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
-  .tools input { width: 220px; max-width: 100%; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+  /* The first row has the search field and the order. The topic filters have their own row, so a narrow view keeps this layout. */
+  .tools { display: grid; gap: 10px; margin-bottom: 16px; }
+  .tools__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .tools__topics { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tools input { flex: 1 1 200px; max-width: 320px; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
 
   /* The order is a row of three buttons. A native list has the look of the system and not of the app. */
-  .order { display: flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--hover); }
+  .order { display: flex; flex-shrink: 0; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--hover); }
   .order button { height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; }
   .order button:hover { color: var(--text); }
   .order button[aria-pressed='true'] { background: var(--raised); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px var(--shadow); }
@@ -120,6 +123,7 @@
         empty: 'A page is one HTML file that you can use, for example a quiz, a calculator, or a checklist. Use the action "Create interactive pages from notes" in the chat.',
         emptyMarker: 'You can also add this element to the head of an HTML file of the vault:',
         search: 'Search a page',
+        topics: 'Topics',
         allTopics: 'All topics',
         withoutTopic: 'Without a topic',
         order: 'Order of the pages',
@@ -138,6 +142,7 @@
         empty: 'Eine Seite ist eine HTML-Datei, die du benutzen kannst, zum Beispiel ein Quiz, ein Rechner oder eine Checkliste. Nutze die Aktion „Interaktive Seiten aus Notizen erstellen“ im Chat.',
         emptyMarker: 'Du kannst auch dieses Element in den Head einer HTML-Datei des Vaults einfügen:',
         search: 'Seite suchen',
+        topics: 'Themen',
         allTopics: 'Alle Themen',
         withoutTopic: 'Ohne Thema',
         order: 'Reihenfolge der Seiten',
@@ -278,10 +283,16 @@
       return h(
         'div',
         { class: 'tools' },
-        search,
+        h(
+          'div',
+          { class: 'tools__row' },
+          search,
+          h('div', { class: 'order', role: 'group', 'aria-label': t('order') }, order('changed', 'orderChanged'), order('kind', 'orderKind'), order('name', 'orderName'))
+        ),
         // One topic needs no filter.
-        ...(topics.length > 1 ? [chip(null, t('allTopics')), ...topics.map((topic) => chip(topic, topic === '' ? t('withoutTopic') : topic))] : []),
-        h('div', { class: 'order', role: 'group', 'aria-label': t('order') }, order('changed', 'orderChanged'), order('kind', 'orderKind'), order('name', 'orderName'))
+        topics.length > 1
+          ? h('div', { class: 'tools__topics', role: 'group', 'aria-label': t('topics') }, chip(null, t('allTopics')), ...topics.map((topic) => chip(topic, topic === '' ? t('withoutTopic') : topic)))
+          : null
       );
     }
 
