@@ -40,7 +40,7 @@ The app writes the result into `<page>.state.json` beside the page. The file kee
 - The view shows each page as a tile with its kind, its title, and its topic.
 - A page with results shows its best result in percent and the count of its rounds. Each other page, for example a calculator, shows the date of its last change.
 - The search field finds a page by its title, its kind, or its topic. The topic filters show the pages of one topic.
-- The list at the right sets the order: the last change, the kind, or the name.
+- The buttons at the right set the order: the last change, the kind, or the name.
 - A click on a tile shows the page in the file panel.
 - The view loads the list again when a page or a state file changes.
 

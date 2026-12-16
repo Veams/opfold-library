@@ -40,7 +40,7 @@ Die App schreibt das Ergebnis in `<Seite>.state.json` neben der Seite. Die Datei
 - Die Ansicht zeigt jede Seite als Kachel mit Art, Titel und Thema.
 - Eine Seite mit Ergebnissen zeigt ihr bestes Ergebnis in Prozent und die Anzahl ihrer Runden. Jede andere Seite, zum Beispiel ein Rechner, zeigt das Datum ihrer letzten Änderung.
 - Das Suchfeld findet eine Seite über Titel, Art oder Thema. Die Themenfilter zeigen die Seiten eines Themas.
-- Die Liste rechts legt die Reihenfolge fest: letzte Änderung, Art oder Name.
+- Die Schaltflächen rechts legen die Reihenfolge fest: letzte Änderung, Art oder Name.
 - Ein Klick auf eine Kachel zeigt die Seite im Dateibereich.
 - Die Ansicht lädt die Liste neu, wenn sich eine Seite oder eine Zustandsdatei ändert.
 

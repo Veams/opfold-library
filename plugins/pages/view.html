@@ -50,7 +50,7 @@
 
   h2, p, ul { margin: 0; padding: 0; }
   ul { list-style: none; }
-  button, input, select { color: inherit; font: inherit; }
+  button, input { color: inherit; font: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .notice { margin-bottom: 16px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 8px; color: var(--danger); }
@@ -63,9 +63,13 @@
   .empty code { font: 11px/16px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 
   .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
-  .tools input, .tools select { height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
-  .tools input { width: 220px; max-width: 100%; }
-  .tools select { margin-left: auto; }
+  .tools input { width: 220px; max-width: 100%; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+
+  /* The order is a row of three buttons. A native list has the look of the system and not of the app. */
+  .order { display: flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--hover); }
+  .order button { height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .order button:hover { color: var(--text); }
+  .order button[aria-pressed='true'] { background: var(--raised); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px var(--shadow); }
   .chip { height: 28px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: none; color: var(--muted); cursor: pointer; }
   .chip:hover { background: var(--hover); }
   .chip[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text); }
@@ -265,11 +269,8 @@
       const topics = getTopics();
       const chip = (topic, label) =>
         h('button', { type: 'button', class: 'chip', 'aria-pressed': state.topic === topic, onclick: () => update({ topic }) }, label);
-      const option = (order, label) => {
-        const element = h('option', { value: order }, t(label));
-        element.selected = state.order === order;
-        return element;
-      };
+      const order = (id, label) =>
+        h('button', { type: 'button', 'aria-pressed': state.order === id, onclick: () => update({ order: id }) }, t(label));
       const search = h('input', { type: 'search', id: 'search', placeholder: t('search'), 'aria-label': t('search') });
       search.value = state.query;
       search.addEventListener('input', () => update({ query: search.value }));
@@ -280,13 +281,7 @@
         search,
         // One topic needs no filter.
         ...(topics.length > 1 ? [chip(null, t('allTopics')), ...topics.map((topic) => chip(topic, topic === '' ? t('withoutTopic') : topic))] : []),
-        h(
-          'select',
-          { 'aria-label': t('order'), onchange: (event) => update({ order: event.target.value }) },
-          option('changed', 'orderChanged'),
-          option('kind', 'orderKind'),
-          option('name', 'orderName')
-        )
+        h('div', { class: 'order', role: 'group', 'aria-label': t('order') }, order('changed', 'orderChanged'), order('kind', 'orderKind'), order('name', 'orderName'))
       );
     }
 
