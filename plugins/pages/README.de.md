@@ -19,8 +19,8 @@ Eine Seite ist eine HTML-Datei mit einer Markierung im `<head>`. Die Datei kann 
 <title>Europa-Quiz</title>
 ```
 
-- `opfold:page` macht die Datei zu einer Seite. Der Inhalt ist die Art der Seite, zum Beispiel `quiz`.
-- `opfold:topic` ist optional. Die Ansicht gruppiert die Seiten nach diesem Text.
+- `opfold:page` macht die Datei zu einer Seite. Der Inhalt ist die Art der Seite. Die Art ist freier Text, zum Beispiel `quiz`, `calculator` oder `checklist`.
+- `opfold:topic` ist optional. Die Ansicht hat für jedes Thema einen Filter.
 - `<title>` liefert den Titel. Ohne Titel gilt der Dateiname.
 
 Die Seite enthält alle Styles, Skripte und Bilder selbst. Sie läuft in einem Frame ohne Zugriff auf die App, auf `localStorage` und auf Cookies.
@@ -37,8 +37,11 @@ Die App schreibt das Ergebnis in `<Seite>.state.json` neben der Seite. Die Datei
 
 ## Die Ansicht
 
-- Die Ansicht listet die Seiten nach Thema, mit Art, Größe und letztem Ergebnis jeder Seite.
-- **Öffnen** zeigt die Seite im Dateibereich.
+- Die Ansicht zeigt jede Seite als Kachel mit Art, Titel und Thema.
+- Eine Seite mit Ergebnissen zeigt ihr bestes Ergebnis in Prozent und die Anzahl ihrer Runden. Jede andere Seite, zum Beispiel ein Rechner, zeigt das Datum ihrer letzten Änderung.
+- Das Suchfeld findet eine Seite über Titel, Art oder Thema. Die Themenfilter zeigen die Seiten eines Themas.
+- Die Liste rechts legt die Reihenfolge fest: letzte Änderung, Art oder Name.
+- Ein Klick auf eine Kachel zeigt die Seite im Dateibereich.
 - Die Ansicht lädt die Liste neu, wenn sich eine Seite oder eine Zustandsdatei ändert.
 
 ## Aktion
