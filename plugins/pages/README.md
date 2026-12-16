@@ -19,8 +19,8 @@ A page is one HTML file with a marker in its `<head>`. The file can be in each f
 <title>Europe quiz</title>
 ```
 
-- `opfold:page` makes the file a page. Its content is the kind of the page, for example `quiz`.
-- `opfold:topic` is optional. The view groups the pages by this text.
+- `opfold:page` makes the file a page. Its content is the kind of the page. The kind is free text, for example `quiz`, `calculator`, or `checklist`.
+- `opfold:topic` is optional. The view has one filter for each topic.
 - `<title>` gives the title. Without it, the file name is the title.
 
 The page holds all its styles, scripts, and images. It runs in a frame without access to the app, to `localStorage`, and to cookies.
@@ -37,8 +37,11 @@ The app writes the result into `<page>.state.json` beside the page. The file kee
 
 ## The view
 
-- The view lists the pages by topic, with the kind, the size, and the last result of each page.
-- **Open** shows the page in the file panel.
+- The view shows each page as a tile with its kind, its title, and its topic.
+- A page with results shows its best result in percent and the count of its rounds. Each other page, for example a calculator, shows the date of its last change.
+- The search field finds a page by its title, its kind, or its topic. The topic filters show the pages of one topic.
+- The buttons at the right set the order: the last change, the kind, or the name.
+- A click on a tile shows the page in the file panel.
 - The view loads the list again when a page or a state file changes.
 
 ## Action

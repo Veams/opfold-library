@@ -8,7 +8,7 @@ Each person can add an entry with a pull request. You do not need an account for
 
 | Folder | Plugin | Version | Function |
 | --- | --- | --- | --- |
-| [`plugins/pages/`](plugins/pages/README.md) | Interactive pages | 1.0.0 | Lists the interactive pages of the vault, for example a quiz, with their results. |
+| [`plugins/pages/`](plugins/pages/README.md) | Interactive pages | 1.1.0 | Shows the interactive pages of the vault as tiles, for example a quiz or a calculator, with a search and a topic filter. |
 | [`plugins/pr-reviews/`](plugins/pr-reviews/README.md) | PR Reviews | 1.0.0 | Starts the review of a pull request and shows the findings as cards. |
 | [`plugins/worktrees/`](plugins/worktrees/README.md) | Worktrees | 1.0.0 | Lists the git worktrees of the project repositories and removes a clean worktree. |
 
