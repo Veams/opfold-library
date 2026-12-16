@@ -1,0 +1,121 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Keeps recurring Metabase queries as notes of the vault. An agent asks questions, runs the queries, and checks the query notes with the Metabase MCP server."
+msgstr "Hält wiederkehrende Metabase-Abfragen als Notizen im Vault. Ein Agent stellt Fragen, führt die Abfragen aus und prüft die Abfrage-Notizen mit dem Metabase-MCP-Server."
+
+msgid "MCP server"
+msgstr "MCP-Server"
+
+msgid "The name of the Metabase MCP server in the agent CLI. The agent reads the data with this server."
+msgstr "Der Name des Metabase-MCP-Servers in der Agent-CLI. Der Agent liest die Daten mit diesem Server."
+
+msgid "Query folder"
+msgstr "Abfrage-Ordner"
+
+msgid "The vault folder for the query notes. {{projectRoot}} is the folder of the project."
+msgstr "Der Vault-Ordner für die Abfrage-Notizen. {{projectRoot}} ist der Ordner des Projekts."
+
+msgid "Query skill"
+msgstr "Abfrage-Skill"
+
+msgid "An optional skill of the vault with your own rules for queries. The agent uses it when the vault has it."
+msgstr "Ein optionaler Skill des Vaults mit deinen eigenen Regeln für Abfragen. Der Agent benutzt ihn, wenn der Vault ihn hat."
+
+msgid "Rows in a note"
+msgstr "Zeilen in einer Notiz"
+
+msgid "The maximum count of result rows that a query note keeps."
+msgstr "Die höchste Anzahl an Ergebniszeilen, die eine Abfrage-Notiz behält."
+
+msgid "Metabase query"
+msgstr "Metabase-Abfrage"
+
+msgid "Database {{field.database}}"
+msgstr "Datenbank {{field.database}}"
+
+msgid "Question {{field.card}}"
+msgstr "Frage {{field.card}}"
+
+msgid "Query"
+msgstr "Abfrage"
+
+msgid "Run again"
+msgstr "Erneut ausführen"
+
+msgid "Copy query"
+msgstr "Abfrage kopieren"
+
+msgid "Open in Metabase"
+msgstr "In Metabase öffnen"
+
+msgid "Save the last Metabase query"
+msgstr "Letzte Metabase-Abfrage speichern"
+
+msgid "Explain this Metabase query"
+msgstr "Diese Metabase-Abfrage erklären"
+
+msgid "Ask Metabase"
+msgstr "Metabase fragen"
+
+msgid "Starts a chat session. The agent answers a question from the data of Metabase and offers to save the query."
+msgstr "Startet eine Chat-Session. Der Agent beantwortet eine Frage aus den Daten von Metabase und bietet an, die Abfrage zu speichern."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Question"
+msgstr "Frage"
+
+msgid "For example: orders per month in 2026"
+msgstr "Zum Beispiel: Bestellungen pro Monat in 2026"
+
+msgid "New Metabase query"
+msgstr "Neue Metabase-Abfrage"
+
+msgid "Creates a query note and starts a chat session. The agent writes the query from your request, runs it, and writes the result into the note."
+msgstr "Erstellt eine Abfrage-Notiz und startet eine Chat-Session. Der Agent schreibt die Abfrage nach deiner Anfrage, führt sie aus und schreibt das Ergebnis in die Notiz."
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "For example: Orders per month"
+msgstr "Zum Beispiel: Bestellungen pro Monat"
+
+msgid "Request"
+msgstr "Anfrage"
+
+msgid "What the query counts"
+msgstr "Was die Abfrage zählt"
+
+msgid "Run saved Metabase queries"
+msgstr "Gespeicherte Metabase-Abfragen ausführen"
+
+msgid "Starts a chat session. The agent runs each selected query note, compares the result with the last result, and updates the note."
+msgstr "Startet eine Chat-Session. Der Agent führt jede gewählte Abfrage-Notiz aus, vergleicht das Ergebnis mit dem letzten Ergebnis und aktualisiert die Notiz."
+
+msgid "Query notes"
+msgstr "Abfrage-Notizen"
+
+msgid "Search a query note"
+msgstr "Abfrage-Notiz suchen"
+
+msgid "Import a Metabase question"
+msgstr "Metabase-Frage importieren"
+
+msgid "Creates a query note for a saved question of Metabase and starts a chat session. The agent reads the question and runs it one time."
+msgstr "Erstellt eine Abfrage-Notiz für eine gespeicherte Frage von Metabase und startet eine Chat-Session. Der Agent liest die Frage und führt sie einmal aus."
+
+msgid "The address or the id of the question"
+msgstr "Die Adresse oder die ID der Frage"
+
+msgid "For example: the name of the question"
+msgstr "Zum Beispiel: der Name der Frage"
+
+msgid "Check the query notes"
+msgstr "Abfrage-Notizen prüfen"
+
+msgid "Starts a chat session. The agent runs each query note of a project with one row and writes a report with each failed query."
+msgstr "Startet eine Chat-Session. Der Agent führt jede Abfrage-Notiz eines Projekts mit einer Zeile aus und schreibt einen Bericht mit jeder fehlgeschlagenen Abfrage."
