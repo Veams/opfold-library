@@ -1,0 +1,136 @@
+# Metabase
+
+The plugin keeps recurring Metabase queries as notes of the vault. An agent answers questions from the data, runs the saved queries, and checks the query notes. The agent uses the Metabase MCP server of your agent CLI.
+
+## Install
+
+1. Open the Plugins view of Opfold and select the tab **Plugin library**.
+2. Search for **Metabase** and select **Install**.
+3. The plugin has a view with code. Turn on **Allow plugins with code in this vault**.
+4. Turn on the plugin and approve its permissions.
+
+| Permission | Why the view needs it |
+| --- | --- |
+| `vault.read:02 Projects` | The view reads the query notes in the query folder of each project. |
+| `files.open` | **Open the note** shows a note in the file panel. |
+| `actions.open` | The buttons of the view open the form of an action. The action starts only when you select **Start**. |
+| `events:files:changed` | The view reads the notes again after an agent run changes a note. |
+
+The view has no network access. It reads only the notes.
+
+## Connect Metabase
+
+1. Open **Settings → Connections** and add a remote MCP server with the name `metabase` and the address of your server, for example `https://metabase.example.com/api/metabase-mcp`.
+2. Select **Login** and sign in to Metabase in the browser. The keychain of the system stores the tokens.
+3. Keep `metabase` in the setting **MCP server** of the plugin. The setting holds the name, not the address.
+
+An MCP server of your agent CLI with the same name also works. See the [Metabase MCP docs](https://www.metabase.com/docs/latest/ai/mcp).
+
+## What it needs
+
+- A Metabase instance with the MCP server.
+- A version of Opfold with the card button kind `action` and the host method `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In an older version, **Run again** and the buttons of the view do not work.
+- The view finds the projects in the folder `02 Projects`. A vault with another project folder shows no query notes in the view. The actions and the cards still work.
+
+The plugin stores no token and no password. The agent CLI holds the sign-in. Each call runs with the Metabase permissions of the person who signed in.
+
+## The view
+
+The icon of the plugin opens the view in the main area:
+
+- The tiles show the count of the query notes, the count of each status, and the date of the last run.
+- The filters select a project, a cadence, and a status.
+- The table lists each query note with its kind, its cadence, its last run, its status, and its count of rows. Select notes with the checkboxes, then select **Run selected**.
+- A click on a row shows the note on the right. A narrow window shows it below the list. The panel shows the last result as a chart or as a table, the last lines of the run log, and the error of a failed run.
+- **Ask Metabase**, **New query**, and **Check the query notes** open the form of the action. The selected project of the filter fills the form.
+- The view uses the background and the colors of Opfold. It follows a theme change without a reload.
+
+## Actions
+
+| Action | Inputs | What the agent does |
+| --- | --- | --- |
+| Ask Metabase | Project, question | Answers the question from the data. Shows the query and the result. Then asks whether to save the query as a note. |
+| New Metabase query | Project, title, request | Creates the query note. Writes the query, runs it, and writes the result into the note. |
+| Run saved Metabase queries | One or more query notes | Runs each query, compares the result with the last result, and updates the note. |
+| Import a Metabase question | Project, address or id, title | Creates a query note for a saved question and runs the question one time. |
+| Check the query notes | Project | Runs each query note of the project with one row. Writes a report with each failed query. |
+
+Each action opens a chat session with the prompt. Read the prompt, then send it.
+
+## Rules of the agent
+
+Each prompt gives the agent these rules:
+
+- Use only the read tools of the MCP server. Never call a tool that writes.
+- Send only `SELECT` statements and `WITH … SELECT` statements.
+- Put each value into a template tag of the SQL, for example `{{from_date}}`. Never write a value into the SQL text.
+- Read the glossary of Metabase first. A glossary term overrides the reading of the agent.
+- Write only aggregated results into the vault. Never write a row with personal data.
+
+A prompt cannot enforce these rules. Use a Metabase account with read access only, and limit its data permissions in Metabase. For a scheduled session, also deny the write tools in the settings of your agent CLI.
+
+## The query note
+
+Each recurring query is one note in the query folder of a project. The default folder is `queries` in the project folder.
+
+| Part | Content |
+| --- | --- |
+| Frontmatter | `tags: [metabase-query]`, `project`, `cadence`, `lastRun`, `lastStatus`, `lastRows` |
+| `## Query` | One `metabase-query` block |
+| `## Definitions` | The meaning of each column and each assumption |
+| `## Last result` | The result of the last run as a table |
+| `## Run log` | One line for each run: the date, the status, the count of rows, and the changes |
+
+The block has fields in its first part. A line with only `---` follows. Then the query follows.
+
+````markdown
+```metabase-query
+title: Orders per month
+database: 1
+kind: sql
+params: from_date=2026-01-01
+---
+SELECT date_trunc('month', created_at) AS month, count(*) AS orders
+FROM orders
+WHERE created_at >= {{from_date}}
+GROUP BY 1
+ORDER BY 1
+```
+````
+
+| Field | Meaning |
+| --- | --- |
+| `title` | The title of the card. |
+| `database` | The id of the Metabase database. Necessary for `sql` and `mbql`. |
+| `kind` | `sql` runs with `execute_sql`. `mbql` runs with `execute_query`. `card` runs a saved question with `run_saved_question`. |
+| `card` | The id of a saved question. Necessary for `card`. |
+| `params` | The values of the template tags as `name=value`. A comma separates two values. |
+| `url` | Optional. The address of the question in Metabase. |
+
+A block of the kind `card` has no query part.
+
+## The card
+
+The note shows the block as a card with the title, the kind, the database, and the parameters. The card shows the query below them.
+
+| Button | Result |
+| --- | --- |
+| Run again | Opens the form of **Run saved Metabase queries** with this note. You can change the selection or close the form. The action starts only when you select **Start**. |
+| Copy query | Copies the query. |
+| Open in Metabase | Opens the question in the browser. The button shows only when the block has `url`. |
+
+## Prompt templates
+
+While the plugin is enabled, the plugin **Prompt templates** lists two templates of this plugin:
+
+- **Save the last Metabase query**: the agent saves the last query of the session as a query note.
+- **Explain this Metabase query**: the agent explains the query of the open note. It does not run the query.
+
+## Settings
+
+| Setting | Meaning |
+| --- | --- |
+| MCP server | The name of the Metabase MCP server in the agent CLI. |
+| Query folder | The vault folder for the query notes. `{{projectRoot}}` is the folder of the project. |
+| Query skill | An optional skill of the vault with your own rules for queries. The agent uses it when the vault has it. |
+| Rows in a note | The maximum count of result rows that a query note keeps. |
