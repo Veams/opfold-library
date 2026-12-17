@@ -1,7 +1,7 @@
 {
   "id": "metabase",
   "name": "Metabase",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Keeps recurring Metabase queries as notes of the vault. An agent asks questions, runs the queries, and checks the query notes with the Metabase MCP server.",
   "author": "Opfold",
   "keywords": [
@@ -30,6 +30,7 @@
     "vault.write:02 Kurse",
     "files.open",
     "actions.open",
+    "actions.start",
     "events:files:changed"
   ],
   "contributes": {
@@ -104,9 +105,16 @@
         "selectable": false,
         "sections": [
           {
+            "label": "Last result",
+            "format": "chart",
+            "heading": "Last result",
+            "typeProperty": "chart"
+          },
+          {
             "label": "Query",
             "part": 1,
-            "format": "text"
+            "format": "code",
+            "language": "sql"
           }
         ],
         "actions": [
@@ -245,7 +253,7 @@
           }
         ],
         "file": null,
-        "prompt": "Run these Metabase query notes:\n{{input.queries}}\nRules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. {{settingText.personalData}} When the vault has the skill {{setting.skill}}, use it. For each note, run the query of its metabase-query block with the tool of its kind: execute_sql for sql, execute_query for mbql, run_saved_question for card. Use the values of params. The input Values is \"{{input.values}}\". When it is not empty, it holds values of template tags as name=value, and a comma separates two values. A value of the input replaces the value of params with the same name, in each note that has this template tag. When a template tag of the query has no value, stop and ask the user for the value. A template tag inside an optional clause [[ ... ]] can stay without a value. After the run, write the used values into the field params of the block, so that the next run offers them as the default. The rule about personal data also applies to these values. Compare the new result with the section Last result and name each changed value. Replace the section Last result with at most {{setting.maxRows}} rows. Add one line to the section Run log with the date, the status, the count of rows, and the changes. Set lastRun, lastStatus (ok or failed), and lastRows in the frontmatter. When a run fails, write the error into the run log, set lastStatus to failed, and keep the section Last result. At the end, list each changed value.",
+        "prompt": "Run these Metabase query notes:\n{{input.queries}}\nRules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. {{settingText.personalData}} When the vault has the skill {{setting.skill}}, use it. For each note, run the query of its metabase-query block with the tool of its kind: execute_sql for sql, execute_query for mbql, run_saved_question for card. Use the values of params. The input Values is \"{{input.values}}\". When it is not empty, it holds values of template tags as name=value, and a comma separates two values. A value of the input replaces the value of params with the same name, in each note that has this template tag. When a template tag of the query has no value, stop and ask the user for the value. A template tag inside an optional clause [[ ... ]] can stay without a value. After the run, write the used values into the field params of the block, so that the next run offers them as the default. The rule about personal data also applies to these values. Compare the new result with the section Last result and name each changed value. Replace the section Last result with at most {{setting.maxRows}} rows. Add one line to the section Run log with the date, the status, the count of rows, and the changes. Set lastRun, lastStatus (ok or failed), and lastRows in the frontmatter. Keep each other field of the frontmatter, for example pinned and chart. When a run fails, write the error into the run log, set lastStatus to failed, and keep the section Last result. At the end, list each changed value.",
         "background": "hidden"
       },
       {

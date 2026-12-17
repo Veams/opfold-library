@@ -65,6 +65,8 @@ Assumptions:
 | `lastRun` | The date of the last run, in the form `YYYY-MM-DD`. |
 | `lastStatus` | `ok` or `failed`. |
 | `lastRows` | The count of rows of the last run. `0` for a failed run. |
+| `pinned` | Optional. `true` shows the chart of the note on the board of the plugin view. The view writes the field. Keep it when you update the note. |
+| `chart` | Optional. The chart type of the note: `bar`, `line`, `area`, or `doughnut`. The view and the card use it. The view writes the field. Keep it when you update the note. |
 
 ## Block
 

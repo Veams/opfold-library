@@ -31,6 +31,7 @@ An MCP server of your agent CLI with the same name also works. See the [Metabase
 - A Metabase instance with the MCP server.
 - A version of Opfold with the card button kind `action` and the host method `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In an older version, **Run again** and the buttons of the view do not work.
 - For background runs and the running mark: a version of Opfold with the action field `background` and the host method `actions.runs` ([Veams/opfold#204](https://github.com/Veams/opfold/pull/204)). In an older version, each action opens the chat as before, and the view shows no running mark.
+- For the composer and the card chart: a version of Opfold with the permission `actions.start` and the card section formats `code` and `chart` ([Veams/opfold#205](https://github.com/Veams/opfold/pull/205)). An older version cannot load this version of the plugin, because it does not know the permission `actions.start`.
 - For the button **Delete**: a version of Opfold with the host method `vault.delete` ([Veams/opfold#201](https://github.com/Veams/opfold/pull/201)). An older version shows a message. Delete the note in the file panel instead.
 - The view finds the projects in the project folder of the vault starter, for example `02 Projects`, `02 Initiatives`, `02 Areas`, or `02 Courses`, in English or in German. The setting **Projects folder** names one folder. When the setting is empty, the view reads each starter project folder that the vault has. The plugin has a permission only for these folders. A vault with another project folder shows a message in the view. The actions and the cards still work.
 
@@ -40,18 +41,19 @@ The plugin stores no token and no password. The agent CLI holds the sign-in. Eac
 
 The icon of the plugin opens the view in the main area:
 
-- The tiles show the count of the query notes, the count of each status, and the date of the last run.
-- The filters select a project, a cadence, and a status.
-- The table lists each query note with its kind, its cadence, its last run, its status, and its count of rows. Select notes with the checkboxes, then select **Run selected**.
-- A click on a row shows the note on the right. A narrow window shows it below the list. The panel shows the last result as a chart or as a table, the last lines of the run log, and the error of a failed run.
-- The chart has four types: bar, line, area, and doughnut. The type switch is above the chart. The view keeps the type of each note until the view closes. The x-axis hides the labels that do not fit, so the labels never overlap. A doughnut shows at most eight slices. The rows after the seventh row go into the slice "Other".
+- The chips at the top show the count of the query notes, the failed notes, the runs that run now, the date of the last run, and the MCP server. A click on the chip of the failed notes shows them. A click on the chip of the runs opens the tab **Runs**. The tooltip of the server chip names the query folder.
+- The composer below the chips starts an action of the plugin: **Ask**, **New query**, **Import**, and **Check**. A click on the field or on a mode opens the form of the mode in the view. A question and a request get a text area over the full width. **Cmd+Enter** or **Ctrl+Enter** starts the action. **Esc** closes the form.
+- **Ask** opens the chat, because the answer is in the chat. **New query** and **Import** run in the background, and the view shows the new note. **Check** runs hidden and writes a report into the outputs folder of the project.
+- Three tabs follow: **Board**, **Queries**, and **Runs**.
+- **Board** shows the chart of each pinned query note. The pin button of a note adds the note to the board or removes it. The board shows at most eight charts. Each chart has its own type switch.
+- **Queries** has a search, the filters for the project, the cadence, and the status, and the table of the query notes. Select notes with the checkboxes, then select **Run selected**. A click on a row shows the note on the right: the last result as a chart or as a table, the query with SQL colors, the last lines of the run log, and the error of a failed run.
+- **Runs** shows the runs that run now with a spinner, and the lines of the run logs of all notes. The newest run is first. A click on a query opens it in the tab **Queries**.
+- The chart has four types: bar, line, area, and doughnut. The note keeps its pin in the frontmatter field `pinned: true` and its chart type in the field `chart`. So the board and the card of the note show the same chart on each computer. The x-axis hides the labels that do not fit, so the labels never overlap. A doughnut shows at most eight slices. The rows after the seventh row go into the slice "Other".
 - **Run again** on a note with template tags, for example `{{email}}`, shows a field for each tag. Each field holds the value of the last run. Change a value, then select **Run with these values**. The note keeps the template tags, so you do not change the note for a new value.
-- **Run**, **Check the query notes**, **New query**, and **Import** run in the background. The form of the action still opens. After **Start**, you stay in the view. A spinner marks each note that a run works on, and the header shows the count of runs. **Run again** waits until the run of the note ends.
+- The view starts each action itself. The form of the app opens only when a start fails, for example without an agent in the chat. The form then shows the error and the values of the view.
 - A run and a check are hidden: when the run ends without an error, Opfold moves the session into the archive. A failed run stays in the session list and shows a notice. The Storage settings restore an archived session. A new query and an import stay in the session group **Metabase**.
-- **Ask Metabase** opens the chat, because the answer is in the chat.
 - A background run uses the agent of the chat. Select an agent in the chat before the first run.
 - **Delete** asks for a confirmation. Then the app deletes the note file. You cannot undo this in Opfold.
-- **Ask Metabase**, **New query**, and **Check the query notes** open the form of the action. The selected project of the filter fills the form.
 - The view draws the charts with [Chart.js](https://www.chartjs.org) 4.6.3 (MIT License). The view holds the library, because a plugin view cannot load a file.
 - The view uses the background and the colors of Opfold. It follows a theme change without a reload.
 
@@ -65,7 +67,7 @@ The icon of the plugin opens the view in the main area:
 | Import a Metabase question | Project, address or id, title | Creates a query note for a saved question and runs the question one time. |
 | Check the query notes | Project | Runs each query note of the project with one row. Writes a report with each failed query. |
 
-Each action opens a chat session with the prompt. Read the prompt, then send it.
+Ask opens a chat session with the prompt. The other actions run in a background session.
 
 ## Rules of the agent
 
@@ -85,7 +87,7 @@ Each recurring query is one note in the query folder of a project. The default f
 
 | Part | Content |
 | --- | --- |
-| Frontmatter | `tags: [metabase-query]`, `project`, `cadence`, `lastRun`, `lastStatus`, `lastRows` |
+| Frontmatter | `tags: [metabase-query]`, `project`, `cadence`, `lastRun`, `lastStatus`, `lastRows`, and optional `pinned` and `chart` |
 | `## Query` | One `metabase-query` block |
 | `## Definitions` | The meaning of each column and each assumption |
 | `## Last result` | The result of the last run as a table |
@@ -121,7 +123,7 @@ A block of the kind `card` has no query part.
 
 ## The card
 
-The note shows the block as a card with the title, the kind, the database, and the parameters. The card shows the query below them.
+The note shows the block as a card with the title, the kind, the database, and the parameters. Below them, the card shows the chart of the table in `## Last result`, with the type of the field `chart`. Then the card shows the query with SQL colors. A card in a chat answer has no note, so it shows no chart.
 
 | Button | Result |
 | --- | --- |
