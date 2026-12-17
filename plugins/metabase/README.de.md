@@ -44,11 +44,11 @@ Das Symbol des Plugins öffnet die Ansicht im Hauptbereich:
 - Die Chips oben zeigen die Anzahl der Abfrage-Notizen, die fehlgeschlagenen Notizen, die laufenden Läufe, das Datum des letzten Laufs und den MCP-Server. Ein Klick auf den Chip der fehlgeschlagenen Notizen zeigt sie. Ein Klick auf den Chip der Läufe öffnet den Tab **Läufe**. Der Tooltip des Server-Chips nennt den Abfrage-Ordner.
 - Der Composer unter den Chips startet eine Aktion des Plugins: **Fragen**, **Neue Abfrage**, **Importieren** und **Prüfen**. Ein Klick auf das Feld oder auf einen Modus öffnet das Formular des Modus in der Ansicht. Eine Frage und eine Anfrage bekommen ein Textfeld über die ganze Breite. **Cmd+Enter** oder **Strg+Enter** startet die Aktion. **Esc** schließt das Formular.
 - **Fragen** öffnet den Chat, weil die Antwort im Chat steht. **Neue Abfrage** und **Importieren** laufen im Hintergrund, und die Ansicht zeigt die neue Notiz. **Prüfen** läuft verborgen und schreibt einen Bericht in den Ausgabe-Ordner des Projekts.
-- Darunter folgen drei Tabs: **Board**, **Abfragen** und **Läufe**.
-- **Board** zeigt das Diagramm jeder angehefteten Abfrage-Notiz. Der Anheften-Button einer Notiz fügt die Notiz dem Board hinzu oder entfernt sie. Das Board zeigt höchstens acht Diagramme. Jedes Diagramm hat seinen eigenen Typ-Schalter.
-- **Abfragen** hat eine Suche, die Filter für das Projekt, den Rhythmus und den Status und die Tabelle der Abfrage-Notizen. Wähle Notizen mit den Checkboxen und dann **Gewählte ausführen**. Ein Klick auf eine Zeile zeigt die Notiz rechts: das letzte Ergebnis als Diagramm oder als Tabelle, die Abfrage mit SQL-Farben, die letzten Zeilen des Lauf-Protokolls und den Fehler eines fehlgeschlagenen Laufs.
+- Darunter folgen drei Tabs: **Abfragen**, **Board** und **Läufe**. Die Ansicht öffnet mit **Abfragen**.
+- **Abfragen** hat eine Suche, die Filter für das Projekt, den Rhythmus und den Status und die Tabelle der Abfrage-Notizen. Wähle Notizen mit den Checkboxen und dann **Gewählte ausführen**. Ein Klick auf eine Zeile zeigt die Notiz rechts: das letzte Ergebnis als Diagramm oder als Tabelle, die Abfrage mit SQL-Farben (zuerst eingeklappt), die letzten Zeilen des Lauf-Protokolls und den Fehler eines fehlgeschlagenen Laufs. Das Feld **Projekt** verschiebt die Notiz nach einer Bestätigung in den Abfrage-Ordner eines anderen Projekts. Die Ansicht schreibt die neue Datei und löscht die alte Datei. Sie lehnt das Verschieben ab, wenn das andere Projekt eine Datei mit demselben Namen hat.
+- **Board** zeigt das Diagramm jeder angehefteten Abfrage-Notiz. Der Anheften-Button einer Notiz fügt die Notiz dem Board hinzu oder entfernt sie. Der Papierkorb-Button daneben löscht die Notiz nach einer Bestätigung. Das Board zeigt höchstens acht Diagramme. Jedes Diagramm hat seinen eigenen Typ-Schalter.
 - **Läufe** zeigt die laufenden Läufe mit einem Spinner und die Zeilen der Lauf-Protokolle aller Notizen. Der neueste Lauf steht oben. Ein Klick auf eine Abfrage öffnet sie im Tab **Abfragen**.
-- Das Diagramm hat vier Typen: Balken, Linie, Fläche und Ring. Die Notiz speichert ihre Anheftung im Frontmatter-Feld `pinned: true` und ihren Diagrammtyp im Feld `chart`. So zeigen das Board und die Karte der Notiz auf jedem Computer dasselbe Diagramm. Die x-Achse blendet Beschriftungen aus, die nicht passen. So überlappen die Beschriftungen nie. Ein Ring zeigt höchstens acht Segmente. Die Zeilen nach der siebten Zeile kommen in das Segment „Andere“.
+- Das Diagramm hat vier Typen: Balken, Linie, Fläche und Ring. Die Notiz speichert ihre Anheftung im Frontmatter-Feld `pinned: true`. Der Block speichert seinen Diagrammtyp in seinem Feld `chartType`. So zeigen das Board und die Karte der Notiz auf jedem Computer dasselbe Diagramm. Die x-Achse blendet Beschriftungen aus, die nicht passen. So überlappen die Beschriftungen nie. Ein Ring zeigt höchstens acht Segmente. Die Zeilen nach der siebten Zeile kommen in das Segment „Andere“.
 - **Erneut ausführen** bei einer Notiz mit Template-Tags, zum Beispiel `{{email}}`, zeigt ein Feld für jeden Tag. Jedes Feld enthält den Wert des letzten Laufs. Ändere einen Wert und wähle dann **Mit diesen Werten ausführen**. Die Notiz behält die Template-Tags. Du änderst die Notiz also nicht für einen neuen Wert.
 - Die Ansicht startet jede Aktion selbst. Das Formular der App öffnet sich nur, wenn ein Start scheitert, zum Beispiel ohne Agent im Chat. Das Formular zeigt dann den Fehler und die Werte der Ansicht.
 - Ein Lauf und eine Prüfung sind verborgen: Wenn der Lauf ohne Fehler endet, verschiebt Opfold die Session ins Archiv. Ein fehlgeschlagener Lauf bleibt in der Session-Liste und zeigt einen Hinweis. Die Speicher-Einstellungen stellen eine archivierte Session wieder her. Eine neue Abfrage und ein Import bleiben in der Session-Gruppe **Metabase**.
@@ -87,7 +87,7 @@ Jede wiederkehrende Abfrage ist eine Notiz im Abfrage-Ordner eines Projekts. Der
 
 | Teil | Inhalt |
 | --- | --- |
-| Frontmatter | `tags: [metabase-query]`, `project`, `cadence`, `lastRun`, `lastStatus`, `lastRows` und optional `pinned` und `chart` |
+| Frontmatter | `tags: [metabase-query]`, `project`, `cadence`, `lastRun`, `lastStatus`, `lastRows` und optional `pinned` |
 | `## Query` | Ein `metabase-query`-Block |
 | `## Definitions` | Die Bedeutung jeder Spalte und jede Annahme |
 | `## Last result` | Das Ergebnis des letzten Laufs als Tabelle |
@@ -101,6 +101,7 @@ title: Orders per month
 database: 1
 kind: sql
 params: from_date=2026-01-01
+chartType: line
 ---
 SELECT date_trunc('month', created_at) AS month, count(*) AS orders
 FROM orders
@@ -118,12 +119,13 @@ ORDER BY 1
 | `card` | Die ID einer gespeicherten Frage. Nötig für `card`. |
 | `params` | Die Werte der Template-Tags als `name=value`. Ein Komma trennt zwei Werte. |
 | `url` | Optional. Die Adresse der Frage in Metabase. |
+| `chartType` | Optional. Der Diagrammtyp der Karte: `bar`, `line`, `area` oder `doughnut`. Ohne das Feld bekommt ein Ergebnis mit Datumswerten ein Liniendiagramm und jedes andere Ergebnis ein Balkendiagramm. |
 
 Ein Block der Art `card` hat keinen Abfrageteil.
 
 ## Die Karte
 
-Die Notiz zeigt den Block als Karte mit dem Titel, der Art, der Datenbank und den Parametern. Darunter zeigt die Karte das Diagramm der Tabelle in `## Last result` mit dem Typ aus dem Feld `chart`. Dann zeigt die Karte die Abfrage mit SQL-Farben. Eine Karte in einer Chat-Antwort hat keine Notiz und zeigt daher kein Diagramm.
+Die Notiz zeigt den Block als Karte mit dem Titel, der Art, der Datenbank und den Parametern. Darunter zeigt die Karte das Diagramm der ersten Tabelle mit Zahlen nach dem Block, mit dem Typ aus dem Feld `chartType`. Eine Tabelle ohne Zahlen, zum Beispiel die Tabelle in `## Definitions`, zählt nicht. Die Suche endet am nächsten `metabase-query`-Block. So zeigt jeder Block einer Notiz seine eigene Tabelle. Dann zeigt die Karte die Abfrage mit SQL-Farben. Eine Karte in einer Chat-Antwort hat keine Notiz und zeigt daher kein Diagramm.
 
 | Button | Ergebnis |
 | --- | --- |

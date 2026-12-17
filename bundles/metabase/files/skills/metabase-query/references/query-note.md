@@ -66,7 +66,6 @@ Assumptions:
 | `lastStatus` | `ok` or `failed`. |
 | `lastRows` | The count of rows of the last run. `0` for a failed run. |
 | `pinned` | Optional. `true` shows the chart of the note on the board of the plugin view. The view writes the field. Keep it when you update the note. |
-| `chart` | Optional. The chart type of the note: `bar`, `line`, `area`, or `doughnut`. The view and the card use it. The view writes the field. Keep it when you update the note. |
 
 ## Block
 
@@ -78,6 +77,7 @@ Assumptions:
 | `card` | The id of a saved question. Necessary for `card`. |
 | `params` | The values of the template tags as `name=value`. A comma separates two values. A run with other values writes the used values here, so the next run offers them as the default. |
 | `url` | Optional. The address of the question in Metabase. |
+| `chartType` | Optional. The chart type of the card: `bar`, `line`, `area`, or `doughnut`. The view writes the field. Keep it when you update the note. |
 
 A block of the kind `card` has no line `---` and no query. The saved question in Metabase is the source of the run.
 

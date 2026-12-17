@@ -44,11 +44,11 @@ The icon of the plugin opens the view in the main area:
 - The chips at the top show the count of the query notes, the failed notes, the runs that run now, the date of the last run, and the MCP server. A click on the chip of the failed notes shows them. A click on the chip of the runs opens the tab **Runs**. The tooltip of the server chip names the query folder.
 - The composer below the chips starts an action of the plugin: **Ask**, **New query**, **Import**, and **Check**. A click on the field or on a mode opens the form of the mode in the view. A question and a request get a text area over the full width. **Cmd+Enter** or **Ctrl+Enter** starts the action. **Esc** closes the form.
 - **Ask** opens the chat, because the answer is in the chat. **New query** and **Import** run in the background, and the view shows the new note. **Check** runs hidden and writes a report into the outputs folder of the project.
-- Three tabs follow: **Board**, **Queries**, and **Runs**.
-- **Board** shows the chart of each pinned query note. The pin button of a note adds the note to the board or removes it. The board shows at most eight charts. Each chart has its own type switch.
-- **Queries** has a search, the filters for the project, the cadence, and the status, and the table of the query notes. Select notes with the checkboxes, then select **Run selected**. A click on a row shows the note on the right: the last result as a chart or as a table, the query with SQL colors, the last lines of the run log, and the error of a failed run.
+- Three tabs follow: **Queries**, **Board**, and **Runs**. The view opens with **Queries**.
+- **Queries** has a search, the filters for the project, the cadence, and the status, and the table of the query notes. Select notes with the checkboxes, then select **Run selected**. A click on a row shows the note on the right: the last result as a chart or as a table, the query with SQL colors (collapsed first), the last lines of the run log, and the error of a failed run. The field **Project** moves the note into the query folder of another project after a confirmation. The view writes the new file and deletes the old file. It refuses the move when the other project has a file with the same name.
+- **Board** shows the chart of each pinned query note. The pin button of a note adds the note to the board or removes it. The trash button next to it deletes the note after a confirmation. The board shows at most eight charts. Each chart has its own type switch.
 - **Runs** shows the runs that run now with a spinner, and the lines of the run logs of all notes. The newest run is first. A click on a query opens it in the tab **Queries**.
-- The chart has four types: bar, line, area, and doughnut. The note keeps its pin in the frontmatter field `pinned: true` and its chart type in the field `chart`. So the board and the card of the note show the same chart on each computer. The x-axis hides the labels that do not fit, so the labels never overlap. A doughnut shows at most eight slices. The rows after the seventh row go into the slice "Other".
+- The chart has four types: bar, line, area, and doughnut. The note keeps its pin in the frontmatter field `pinned: true`. The block keeps its chart type in its field `chartType`. So the board and the card of the note show the same chart on each computer. The x-axis hides the labels that do not fit, so the labels never overlap. A doughnut shows at most eight slices. The rows after the seventh row go into the slice "Other".
 - **Run again** on a note with template tags, for example `{{email}}`, shows a field for each tag. Each field holds the value of the last run. Change a value, then select **Run with these values**. The note keeps the template tags, so you do not change the note for a new value.
 - The view starts each action itself. The form of the app opens only when a start fails, for example without an agent in the chat. The form then shows the error and the values of the view.
 - A run and a check are hidden: when the run ends without an error, Opfold moves the session into the archive. A failed run stays in the session list and shows a notice. The Storage settings restore an archived session. A new query and an import stay in the session group **Metabase**.
@@ -87,7 +87,7 @@ Each recurring query is one note in the query folder of a project. The default f
 
 | Part | Content |
 | --- | --- |
-| Frontmatter | `tags: [metabase-query]`, `project`, `cadence`, `lastRun`, `lastStatus`, `lastRows`, and optional `pinned` and `chart` |
+| Frontmatter | `tags: [metabase-query]`, `project`, `cadence`, `lastRun`, `lastStatus`, `lastRows`, and optional `pinned` |
 | `## Query` | One `metabase-query` block |
 | `## Definitions` | The meaning of each column and each assumption |
 | `## Last result` | The result of the last run as a table |
@@ -101,6 +101,7 @@ title: Orders per month
 database: 1
 kind: sql
 params: from_date=2026-01-01
+chartType: line
 ---
 SELECT date_trunc('month', created_at) AS month, count(*) AS orders
 FROM orders
@@ -118,12 +119,13 @@ ORDER BY 1
 | `card` | The id of a saved question. Necessary for `card`. |
 | `params` | The values of the template tags as `name=value`. A comma separates two values. |
 | `url` | Optional. The address of the question in Metabase. |
+| `chartType` | Optional. The chart type of the card: `bar`, `line`, `area`, or `doughnut`. Without it, a result with dates gets a line chart, and another result gets a bar chart. |
 
 A block of the kind `card` has no query part.
 
 ## The card
 
-The note shows the block as a card with the title, the kind, the database, and the parameters. Below them, the card shows the chart of the table in `## Last result`, with the type of the field `chart`. Then the card shows the query with SQL colors. A card in a chat answer has no note, so it shows no chart.
+The note shows the block as a card with the title, the kind, the database, and the parameters. Below them, the card shows the chart of the first table with numbers after the block, with the type of the field `chartType`. A table without numbers, for example the table in `## Definitions`, does not count. The search stops at the next `metabase-query` block, so each block of a note shows its own table. Then the card shows the query with SQL colors. A card in a chat answer has no note, so it shows no chart.
 
 | Button | Result |
 | --- | --- |
