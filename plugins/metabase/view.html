@@ -134,6 +134,10 @@
   .switch-group { display: flex; flex-wrap: wrap; gap: 6px; }
   /* Chart.js fills the box. The box gives the height, so the chart does not grow with each resize. */
   .chart-box { position: relative; height: 240px; }
+  .run-form { display: grid; gap: 8px; margin-top: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }
+  .run-form label { display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); gap: 8px; align-items: center; }
+  .run-form input { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--raised); color: var(--text); font: inherit; }
+  .run-form .detail-actions { margin-top: 0; }
   .confirm { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px; }
   .confirm .detail-actions { margin-top: 8px; }
   button.danger { border-color: var(--danger); color: var(--danger); }
@@ -226,6 +230,10 @@
         address: 'Address in Metabase',
         chartLabel: '{column} per {key}',
         moreRows: 'The chart shows the first {count} rows.',
+        values: 'Values of this run',
+        valuesHint: 'The fields hold the values of the last run. Change a value for this run. The run writes the used values into the note.',
+        valueOf: 'Value of {name}',
+        startRun: 'Run with these values',
         noFolder: 'The vault has no folder "{folder}". Correct the setting "Projects folder" of the plugin.',
         noStarterFolder: 'The vault has none of the project folders {folders}. Write the project folder of your vault in the setting "Projects folder" of the plugin.',
         noPermission: 'The plugin has no permission for the folder "{folder}". It can read only the project folders of the vault starters. Rename the folder, or open an issue in the Opfold library.',
@@ -284,6 +292,10 @@
         address: 'Adresse in Metabase',
         chartLabel: '{column} pro {key}',
         moreRows: 'Das Diagramm zeigt die ersten {count} Zeilen.',
+        values: 'Werte dieses Laufs',
+        valuesHint: 'Die Felder enthalten die Werte des letzten Laufs. Ändere einen Wert für diesen Lauf. Der Lauf schreibt die benutzten Werte in die Notiz.',
+        valueOf: 'Wert von {name}',
+        startRun: 'Mit diesen Werten ausführen',
         noFolder: 'Der Vault hat keinen Ordner „{folder}“. Korrigiere die Einstellung „Projekt-Ordner“ des Plugins.',
         noStarterFolder: 'Der Vault hat keinen der Projekt-Ordner {folders}. Schreibe den Projekt-Ordner deines Vaults in die Einstellung „Projekt-Ordner“ des Plugins.',
         noPermission: 'Das Plugin hat keine Berechtigung für den Ordner „{folder}“. Es liest nur die Projekt-Ordner der Vault-Starter. Benenne den Ordner um oder öffne ein Issue in der Opfold-Bibliothek.',
@@ -336,6 +348,8 @@
       chartTypes: {},
       /** The path of the note that waits for the confirmation of the delete. */
       confirmDelete: '',
+      /** The values form of one note: `{ path, values }`. The view writes each typed value into `values` without a render. */
+      runForm: null,
       error: '',
     };
     const content = document.getElementById('content');
@@ -406,6 +420,22 @@
       return { columns: cells(lines[0]), rows: lines.slice(2).map(cells) };
     }
 
+    /** Reads the field `params` of a block: `name=value` pairs, and a comma separates two pairs. */
+    function readParams(text) {
+      const values = {};
+      for (const pair of text.split(',')) {
+        const separator = pair.indexOf('=');
+        if (separator > 0) values[pair.slice(0, separator).trim()] = pair.slice(separator + 1).trim();
+      }
+      return values;
+    }
+
+    /** Returns the names of the template tags of a query, for example `email` for `{{email}}`, and the names of `params`. */
+    function readVariables(query, params) {
+      const names = [...query.matchAll(/\{\{\s*([A-Za-z_]\w*)\s*\}\}/g)].map((match) => match[1]);
+      return [...new Set([...names, ...Object.keys(params)])];
+    }
+
     function readNote(file, text) {
       const frontmatter = readFrontmatter(text);
       const block = /```metabase-query\n([\s\S]*?)\n```/.exec(text);
@@ -432,6 +462,7 @@
         params: fields.params || '',
         url: fields.url || '',
         query: queryParts.join('\n---\n').trim(),
+        variables: readVariables(queryParts.join('\n---\n'), readParams(fields.params || '')),
         cadence: frontmatter.cadence || 'none',
         lastRun: frontmatter.lastRun || '',
         rows: frontmatter.lastRows || '',
@@ -499,6 +530,23 @@
 
     function openNote(path) {
       window.opfold.call('files.open', { path }).catch((error) => setState({ error: errorText(error) }));
+    }
+
+    /** Runs one note. A note with template tags first shows the values form, so the user can change a value for this run. */
+    function runNote(note) {
+      if (note.variables.length === 0) {
+        openAction('run', { queries: note.path });
+        return;
+      }
+      const params = readParams(note.params);
+      setState({ confirmDelete: '', runForm: { path: note.path, values: Object.fromEntries(note.variables.map((name) => [name, params[name] ?? ''])) } });
+    }
+
+    function startRunForm() {
+      const { path, values } = state.runForm;
+      const text = Object.entries(values).filter(([, value]) => value.trim() !== '').map(([name, value]) => `${name}=${value.trim()}`).join(', ');
+      setState({ runForm: null });
+      openAction('run', { queries: path, values: text });
     }
 
     async function deleteNote(note) {
@@ -580,11 +628,11 @@
             class: note.path === state.selected ? 'row is-selected' : 'row',
             tabindex: '0',
             'aria-selected': note.path === state.selected ? 'true' : 'false',
-            onclick: () => setState({ selected: note.path, chartColumn: 1, confirmDelete: '' }),
+            onclick: () => setState({ selected: note.path, chartColumn: 1, confirmDelete: '', runForm: null }),
             onkeydown: (event) => {
               if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
               event.preventDefault();
-              setState({ selected: note.path, chartColumn: 1, confirmDelete: '' });
+              setState({ selected: note.path, chartColumn: 1, confirmDelete: '', runForm: null });
             },
           },
           h('td', {}, h('input', { type: 'checkbox', 'aria-label': t('selectNote', { name: note.name }), checked: state.checked.includes(note.path), onclick: (event) => event.stopPropagation(), onchange: () => toggleChecked(note.path) })),
@@ -763,6 +811,20 @@
       return h('div', {}, switchButtons, view === 'chart' ? renderChart(note, column, chartType) : renderResultTable(note.result));
     }
 
+    function renderRunForm() {
+      const { values } = state.runForm;
+      return h(
+        // A div and no form: the frame of the view has no permission to submit a form. Enter in a field starts the run.
+        'div',
+        { class: 'run-form', role: 'group', 'aria-label': t('values') },
+        h('p', { class: 'muted' }, t('valuesHint')),
+        ...Object.keys(values).map((name) =>
+          h('label', {}, h('code', {}, name), h('input', { type: 'text', value: values[name], 'aria-label': t('valueOf', { name }), oninput: (event) => { values[name] = event.target.value; }, onkeydown: (event) => { if (event.key === 'Enter') startRunForm(); } }))
+        ),
+        h('div', { class: 'detail-actions' }, h('button', { type: 'button', class: 'primary', onclick: startRunForm }, t('startRun')), h('button', { type: 'button', onclick: () => setState({ runForm: null }) }, t('cancel')))
+      );
+    }
+
     function renderDetail() {
       const note = state.notes.find((candidate) => candidate.path === state.selected);
       if (!note) return h('div', { class: 'detail' }, h('p', { class: 'muted' }, t('selectHint')));
@@ -777,10 +839,11 @@
         h(
           'div',
           { class: 'detail-actions' },
-          h('button', { type: 'button', class: 'primary', onclick: () => openAction('run', { queries: note.path }) }, t('runAgain')),
+          h('button', { type: 'button', class: 'primary', 'aria-expanded': note.variables.length > 0 ? String(state.runForm?.path === note.path) : null, onclick: () => runNote(note) }, t('runAgain')),
           h('button', { type: 'button', onclick: () => openNote(note.path) }, t('openNote')),
-          h('button', { type: 'button', class: 'danger', 'aria-expanded': String(state.confirmDelete === note.path), onclick: () => setState({ confirmDelete: note.path }) }, t('deleteNote'))
+          h('button', { type: 'button', class: 'danger', 'aria-expanded': String(state.confirmDelete === note.path), onclick: () => setState({ confirmDelete: note.path, runForm: null }) }, t('deleteNote'))
         ),
+        state.runForm?.path === note.path ? renderRunForm() : null,
         // The frame of the view cannot show a browser dialog, so the view asks in a box of its own.
         state.confirmDelete === note.path
           ? h(

@@ -44,6 +44,7 @@ Das Icon des Plugins öffnet die Ansicht im Hauptbereich:
 - Die Tabelle listet jede Abfrage-Notiz mit Art, Rhythmus, letztem Lauf, Status und Anzahl der Zeilen. Wähle Notizen mit den Kästchen und dann **Gewählte ausführen**.
 - Ein Klick auf eine Zeile zeigt die Notiz rechts. Ein schmales Fenster zeigt sie unter der Liste. Der Bereich zeigt das letzte Ergebnis als Diagramm oder Tabelle, die letzten Zeilen des Lauf-Protokolls und den Fehler eines fehlgeschlagenen Laufs.
 - Das Diagramm hat vier Arten: Balken, Linie, Fläche und Ring. Der Umschalter steht über dem Diagramm. Die Ansicht behält die Art jeder Notiz, bis die Ansicht schließt. Die x-Achse blendet Beschriftungen aus, die nicht passen. So überlappen die Beschriftungen nie. Ein Ring zeigt höchstens acht Teile. Die Zeilen nach der siebten Zeile bilden den Teil „Andere“.
+- **Erneut ausführen** zeigt bei einer Notiz mit Template-Tags, zum Beispiel `{{email}}`, ein Feld je Tag. Jedes Feld enthält den Wert des letzten Laufs. Ändere einen Wert und wähle **Mit diesen Werten ausführen**. Die Notiz behält die Template-Tags, du änderst die Notiz also nicht für einen neuen Wert.
 - **Löschen** fragt nach einer Bestätigung. Dann löscht die App die Notiz-Datei. Du kannst das in Opfold nicht rückgängig machen.
 - **Metabase fragen**, **Neue Abfrage** und **Abfrage-Notizen prüfen** öffnen das Formular der Aktion. Das gewählte Projekt des Filters füllt das Formular.
 - Die Ansicht zeichnet die Diagramme mit [Chart.js](https://www.chartjs.org) 4.6.3 (MIT-Lizenz). Die Ansicht enthält die Bibliothek, weil eine Plugin-Ansicht keine Datei laden kann.
@@ -55,7 +56,7 @@ Das Icon des Plugins öffnet die Ansicht im Hauptbereich:
 | --- | --- | --- |
 | Metabase fragen | Projekt, Frage | Beantwortet die Frage aus den Daten. Zeigt die Abfrage und das Ergebnis. Fragt dann, ob er die Abfrage als Notiz speichert. |
 | Neue Metabase-Abfrage | Projekt, Titel, Anfrage | Erstellt die Abfrage-Notiz. Schreibt die Abfrage, führt sie aus und schreibt das Ergebnis in die Notiz. |
-| Gespeicherte Metabase-Abfragen ausführen | Eine oder mehrere Abfrage-Notizen | Führt jede Abfrage aus, vergleicht das Ergebnis mit dem letzten Ergebnis und aktualisiert die Notiz. |
+| Gespeicherte Metabase-Abfragen ausführen | Eine oder mehrere Abfrage-Notizen und optionale Werte | Führt jede Abfrage aus, vergleicht das Ergebnis mit dem letzten Ergebnis und aktualisiert die Notiz. Die Werte ersetzen `params` für diesen Lauf, zum Beispiel `email=anna@example.com`. Der Lauf schreibt die benutzten Werte in `params`. |
 | Metabase-Frage importieren | Projekt, Adresse oder ID, Titel | Erstellt eine Abfrage-Notiz für eine gespeicherte Frage und führt die Frage einmal aus. |
 | Abfrage-Notizen prüfen | Projekt | Führt jede Abfrage-Notiz des Projekts mit einer Zeile aus. Schreibt einen Bericht mit jeder fehlgeschlagenen Abfrage. |
 
@@ -69,7 +70,7 @@ Jeder Prompt gibt dem Agenten diese Regeln:
 - Sende nur `SELECT`-Anweisungen und `WITH … SELECT`-Anweisungen.
 - Setze jeden Wert in einen Template-Tag des SQL, zum Beispiel `{{from_date}}`. Schreibe nie einen Wert in den SQL-Text.
 - Lies zuerst das Glossar von Metabase. Ein Glossarbegriff gilt vor der Lesart des Agenten.
-- Schreibe nur aggregierte Ergebnisse in den Vault. Schreibe nie eine Zeile mit personenbezogenen Daten.
+- Folge der Einstellung **Personenbezogene Daten**. Der Standard ist **Nie**: Der Agent schreibt nur aggregierte Ergebnisse in den Vault und keine Zeile mit personenbezogenen Daten.
 
 Ein Prompt kann diese Regeln nicht erzwingen. Benutze ein Metabase-Konto nur mit Lesezugriff und begrenze seine Datenrechte in Metabase. Verbiete für eine geplante Session auch die schreibenden Tools in den Einstellungen deiner Agent-CLI.
 
@@ -120,6 +121,7 @@ Die Notiz zeigt den Block als Karte mit dem Titel, der Art, der Datenbank und de
 | Button | Ergebnis |
 | --- | --- |
 | Erneut ausführen | Öffnet das Formular von **Gespeicherte Metabase-Abfragen ausführen** mit dieser Notiz. Du kannst die Auswahl ändern oder das Formular schließen. Die Aktion startet erst, wenn du **Starten** wählst. |
+| Mit anderen Werten ausführen | Öffnet dasselbe Formular mit dem Feld **Werte**. Das Feld enthält die Werte von `params`. Ändere einen Wert für diesen Lauf. Der Button erscheint nur, wenn der Block `params` hat. |
 | Abfrage kopieren | Kopiert die Abfrage. |
 | In Metabase öffnen | Öffnet die Frage im Browser. Der Button erscheint nur, wenn der Block `url` hat. |
 
@@ -139,3 +141,4 @@ Solange das Plugin eingeschaltet ist, listet das Plugin **Prompt-Vorlagen** zwei
 | Abfrage-Ordner | Der Vault-Ordner für die Abfrage-Notizen. `{{projectRoot}}` ist der Ordner des Projekts. |
 | Abfrage-Skill | Ein optionaler Skill des Vaults mit deinen eigenen Regeln für Abfragen. Der Agent benutzt ihn, wenn der Vault ihn hat. |
 | Zeilen in einer Notiz | Die höchste Anzahl an Ergebniszeilen, die eine Abfrage-Notiz behält. |
+| Personenbezogene Daten | Wo der Agent Zeilen mit personenbezogenen Daten zeigen darf, zum Beispiel einen Namen oder eine E-Mail-Adresse. **Nie** (Standard): nur aggregierte Ergebnisse. **Nur im Chat**: Der Chat zeigt die Zeilen, der Vault bekommt nur aggregierte Ergebnisse. **Auch in den Notizen**: Die Notizen und `params` dürfen personenbezogene Daten enthalten. Wähle es nur für einen privaten Vault. |

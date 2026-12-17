@@ -18,6 +18,21 @@ msgstr "Projekt-Ordner"
 msgid "The vault folder with one folder for each project, for example 02 Projects. Leave it empty: the view then reads each project folder of the vault starters that the vault has."
 msgstr "Der Vault-Ordner mit einem Ordner je Projekt, zum Beispiel 02 Projekte. Lass ihn leer: Die Ansicht liest dann jeden Projekt-Ordner der Vault-Starter, den der Vault hat."
 
+msgid "Personal data"
+msgstr "Personenbezogene Daten"
+
+msgid "Where the agent can show rows with personal data, for example a name or an email address. Select \"Also in the notes\" only for a private vault."
+msgstr "Wo der Agent Zeilen mit personenbezogenen Daten zeigen darf, zum Beispiel einen Namen oder eine E-Mail-Adresse. Wähle „Auch in den Notizen“ nur für einen privaten Vault."
+
+msgid "Never"
+msgstr "Nie"
+
+msgid "Only in the chat"
+msgstr "Nur im Chat"
+
+msgid "Also in the notes"
+msgstr "Auch in den Notizen"
+
 msgid "Query folder"
 msgstr "Abfrage-Ordner"
 
@@ -50,6 +65,9 @@ msgstr "Abfrage"
 
 msgid "Run again"
 msgstr "Erneut ausführen"
+
+msgid "Run with other values"
+msgstr "Mit anderen Werten ausführen"
 
 msgid "Copy query"
 msgstr "Abfrage kopieren"
@@ -107,6 +125,12 @@ msgstr "Abfrage-Notizen"
 
 msgid "Search a query note"
 msgstr "Abfrage-Notiz suchen"
+
+msgid "Values"
+msgstr "Werte"
+
+msgid "For example: email=anna@example.com, from_date=2026-01-01"
+msgstr "Zum Beispiel: email=anna@example.com, from_date=2026-01-01"
 
 msgid "Import a Metabase question"
 msgstr "Metabase-Frage importieren"
