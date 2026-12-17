@@ -30,6 +30,7 @@ An MCP server of your agent CLI with the same name also works. See the [Metabase
 
 - A Metabase instance with the MCP server.
 - A version of Opfold with the card button kind `action` and the host method `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In an older version, **Run again** and the buttons of the view do not work.
+- For background runs and the running mark: a version of Opfold with the action field `background` and the host method `actions.runs` ([Veams/opfold#204](https://github.com/Veams/opfold/pull/204)). In an older version, each action opens the chat as before, and the view shows no running mark.
 - For the button **Delete**: a version of Opfold with the host method `vault.delete` ([Veams/opfold#201](https://github.com/Veams/opfold/pull/201)). An older version shows a message. Delete the note in the file panel instead.
 - The view finds the projects in the project folder of the vault starter, for example `02 Projects`, `02 Initiatives`, `02 Areas`, or `02 Courses`, in English or in German. The setting **Projects folder** names one folder. When the setting is empty, the view reads each starter project folder that the vault has. The plugin has a permission only for these folders. A vault with another project folder shows a message in the view. The actions and the cards still work.
 
@@ -45,6 +46,10 @@ The icon of the plugin opens the view in the main area:
 - A click on a row shows the note on the right. A narrow window shows it below the list. The panel shows the last result as a chart or as a table, the last lines of the run log, and the error of a failed run.
 - The chart has four types: bar, line, area, and doughnut. The type switch is above the chart. The view keeps the type of each note until the view closes. The x-axis hides the labels that do not fit, so the labels never overlap. A doughnut shows at most eight slices. The rows after the seventh row go into the slice "Other".
 - **Run again** on a note with template tags, for example `{{email}}`, shows a field for each tag. Each field holds the value of the last run. Change a value, then select **Run with these values**. The note keeps the template tags, so you do not change the note for a new value.
+- **Run**, **Check the query notes**, **New query**, and **Import** run in the background. The form of the action still opens. After **Start**, you stay in the view. A spinner marks each note that a run works on, and the header shows the count of runs. **Run again** waits until the run of the note ends.
+- A run and a check are hidden: when the run ends without an error, Opfold moves the session into the archive. A failed run stays in the session list and shows a notice. The Storage settings restore an archived session. A new query and an import stay in the session group **Metabase**.
+- **Ask Metabase** opens the chat, because the answer is in the chat.
+- A background run uses the agent of the chat. Select an agent in the chat before the first run.
 - **Delete** asks for a confirmation. Then the app deletes the note file. You cannot undo this in Opfold.
 - **Ask Metabase**, **New query**, and **Check the query notes** open the form of the action. The selected project of the filter fills the form.
 - The view draws the charts with [Chart.js](https://www.chartjs.org) 4.6.3 (MIT License). The view holds the library, because a plugin view cannot load a file.

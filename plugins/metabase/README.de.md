@@ -30,6 +30,7 @@ Ein MCP-Server deiner Agent-CLI mit demselben Namen funktioniert auch. Siehe die
 
 - Eine Metabase-Instanz mit dem MCP-Server.
 - Eine Opfold-Version mit der Kartenbutton-Art `action` und der Host-Methode `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In einer älteren Version funktionieren **Erneut ausführen** und die Buttons der Ansicht nicht.
+- Für Hintergrundläufe und die Laufanzeige: eine Opfold-Version mit dem Aktionsfeld `background` und der Host-Methode `actions.runs` ([Veams/opfold#204](https://github.com/Veams/opfold/pull/204)). In einer älteren Version öffnet jede Aktion wie bisher den Chat, und die Ansicht zeigt keine Laufanzeige.
 - Für den Button **Löschen**: eine Opfold-Version mit der Host-Methode `vault.delete` ([Veams/opfold#201](https://github.com/Veams/opfold/pull/201)). Eine ältere Version zeigt eine Meldung. Lösche die Notiz dann im Datei-Panel.
 - Die Ansicht findet die Projekte im Projekt-Ordner des Vault-Starters, zum Beispiel `02 Projekte`, `02 Initiativen`, `02 Bereiche` oder `02 Kurse`, auf Englisch oder Deutsch. Die Einstellung **Projekt-Ordner** nennt einen Ordner. Ist die Einstellung leer, liest die Ansicht jeden Starter-Projekt-Ordner, den der Vault hat. Das Plugin hat nur für diese Ordner eine Berechtigung. Ein Vault mit einem anderen Projekt-Ordner zeigt eine Meldung in der Ansicht. Die Aktionen und die Karten funktionieren trotzdem.
 
@@ -45,6 +46,10 @@ Das Icon des Plugins öffnet die Ansicht im Hauptbereich:
 - Ein Klick auf eine Zeile zeigt die Notiz rechts. Ein schmales Fenster zeigt sie unter der Liste. Der Bereich zeigt das letzte Ergebnis als Diagramm oder Tabelle, die letzten Zeilen des Lauf-Protokolls und den Fehler eines fehlgeschlagenen Laufs.
 - Das Diagramm hat vier Arten: Balken, Linie, Fläche und Ring. Der Umschalter steht über dem Diagramm. Die Ansicht behält die Art jeder Notiz, bis die Ansicht schließt. Die x-Achse blendet Beschriftungen aus, die nicht passen. So überlappen die Beschriftungen nie. Ein Ring zeigt höchstens acht Teile. Die Zeilen nach der siebten Zeile bilden den Teil „Andere“.
 - **Erneut ausführen** zeigt bei einer Notiz mit Template-Tags, zum Beispiel `{{email}}`, ein Feld je Tag. Jedes Feld enthält den Wert des letzten Laufs. Ändere einen Wert und wähle **Mit diesen Werten ausführen**. Die Notiz behält die Template-Tags, du änderst die Notiz also nicht für einen neuen Wert.
+- **Ausführen**, **Abfrage-Notizen prüfen**, **Neue Abfrage** und **Importieren** laufen im Hintergrund. Das Formular der Aktion öffnet sich weiterhin. Nach **Starten** bleibst du in der Ansicht. Ein Spinner markiert jede Notiz, an der ein Lauf arbeitet, und der Kopf zeigt die Anzahl der Läufe. **Erneut ausführen** wartet, bis der Lauf der Notiz endet.
+- Ein Lauf und eine Prüfung sind versteckt: Endet der Lauf ohne Fehler, verschiebt Opfold die Session ins Archiv. Ein fehlgeschlagener Lauf bleibt in der Session-Liste und zeigt eine Meldung. Die Speicher-Einstellungen stellen eine archivierte Session wieder her. Eine neue Abfrage und ein Import bleiben in der Session-Gruppe **Metabase**.
+- **Metabase fragen** öffnet den Chat, weil die Antwort im Chat steht.
+- Ein Hintergrundlauf nutzt den Agenten des Chats. Wähle vor dem ersten Lauf einen Agenten im Chat.
 - **Löschen** fragt nach einer Bestätigung. Dann löscht die App die Notiz-Datei. Du kannst das in Opfold nicht rückgängig machen.
 - **Metabase fragen**, **Neue Abfrage** und **Abfrage-Notizen prüfen** öffnen das Formular der Aktion. Das gewählte Projekt des Filters füllt das Formular.
 - Die Ansicht zeichnet die Diagramme mit [Chart.js](https://www.chartjs.org) 4.6.3 (MIT-Lizenz). Die Ansicht enthält die Bibliothek, weil eine Plugin-Ansicht keine Datei laden kann.
