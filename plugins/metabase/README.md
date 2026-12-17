@@ -44,6 +44,7 @@ The icon of the plugin opens the view in the main area:
 - The table lists each query note with its kind, its cadence, its last run, its status, and its count of rows. Select notes with the checkboxes, then select **Run selected**.
 - A click on a row shows the note on the right. A narrow window shows it below the list. The panel shows the last result as a chart or as a table, the last lines of the run log, and the error of a failed run.
 - The chart has four types: bar, line, area, and doughnut. The type switch is above the chart. The view keeps the type of each note until the view closes. The x-axis hides the labels that do not fit, so the labels never overlap. A doughnut shows at most eight slices. The rows after the seventh row go into the slice "Other".
+- **Run again** on a note with template tags, for example `{{email}}`, shows a field for each tag. Each field holds the value of the last run. Change a value, then select **Run with these values**. The note keeps the template tags, so you do not change the note for a new value.
 - **Delete** asks for a confirmation. Then the app deletes the note file. You cannot undo this in Opfold.
 - **Ask Metabase**, **New query**, and **Check the query notes** open the form of the action. The selected project of the filter fills the form.
 - The view draws the charts with [Chart.js](https://www.chartjs.org) 4.6.3 (MIT License). The view holds the library, because a plugin view cannot load a file.
@@ -55,7 +56,7 @@ The icon of the plugin opens the view in the main area:
 | --- | --- | --- |
 | Ask Metabase | Project, question | Answers the question from the data. Shows the query and the result. Then asks whether to save the query as a note. |
 | New Metabase query | Project, title, request | Creates the query note. Writes the query, runs it, and writes the result into the note. |
-| Run saved Metabase queries | One or more query notes | Runs each query, compares the result with the last result, and updates the note. |
+| Run saved Metabase queries | One or more query notes, and optional values | Runs each query, compares the result with the last result, and updates the note. The values replace `params` for this run, for example `email=anna@example.com`. The run writes the used values into `params`. |
 | Import a Metabase question | Project, address or id, title | Creates a query note for a saved question and runs the question one time. |
 | Check the query notes | Project | Runs each query note of the project with one row. Writes a report with each failed query. |
 
@@ -69,7 +70,7 @@ Each prompt gives the agent these rules:
 - Send only `SELECT` statements and `WITH … SELECT` statements.
 - Put each value into a template tag of the SQL, for example `{{from_date}}`. Never write a value into the SQL text.
 - Read the glossary of Metabase first. A glossary term overrides the reading of the agent.
-- Write only aggregated results into the vault. Never write a row with personal data.
+- Follow the setting **Personal data**. The default is **Never**: the agent writes only aggregated results into the vault and no row with personal data.
 
 A prompt cannot enforce these rules. Use a Metabase account with read access only, and limit its data permissions in Metabase. For a scheduled session, also deny the write tools in the settings of your agent CLI.
 
@@ -120,6 +121,7 @@ The note shows the block as a card with the title, the kind, the database, and t
 | Button | Result |
 | --- | --- |
 | Run again | Opens the form of **Run saved Metabase queries** with this note. You can change the selection or close the form. The action starts only when you select **Start**. |
+| Run with other values | Opens the same form with the field **Values**. The field holds the values of `params`. Change a value for this run. The button shows only when the block has `params`. |
 | Copy query | Copies the query. |
 | Open in Metabase | Opens the question in the browser. The button shows only when the block has `url`. |
 
@@ -139,3 +141,4 @@ While the plugin is enabled, the plugin **Prompt templates** lists two templates
 | Query folder | The vault folder for the query notes. `{{projectRoot}}` is the folder of the project. |
 | Query skill | An optional skill of the vault with your own rules for queries. The agent uses it when the vault has it. |
 | Rows in a note | The maximum count of result rows that a query note keeps. |
+| Personal data | Where the agent can show rows with personal data, for example a name or an email address. **Never** (default): only aggregated results. **Only in the chat**: the chat shows the rows, and the vault gets only aggregated results. **Also in the notes**: the notes and `params` can hold personal data. Select it only for a private vault. |

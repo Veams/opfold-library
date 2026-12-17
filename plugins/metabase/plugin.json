@@ -1,7 +1,7 @@
 {
   "id": "metabase",
   "name": "Metabase",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Keeps recurring Metabase queries as notes of the vault. An agent asks questions, runs the queries, and checks the query notes with the Metabase MCP server.",
   "author": "Opfold",
   "keywords": [
@@ -59,6 +59,29 @@
         "defaultValue": "metabase-query"
       },
       {
+        "key": "personalData",
+        "label": "Personal data",
+        "hint": "Where the agent can show rows with personal data, for example a name or an email address. Select \"Also in the notes\" only for a private vault.",
+        "defaultValue": "never",
+        "choices": [
+          {
+            "value": "never",
+            "label": "Never",
+            "promptText": "Personal data: never. Write only aggregated results into the vault. Never write a row with personal data, for example a name, an email address, or a street address. Never write a value with personal data into the field params. You can use such a value for one run, but then keep the old value of params."
+          },
+          {
+            "value": "chat",
+            "label": "Only in the chat",
+            "promptText": "Personal data: only in the chat. You can read rows with personal data, for example a name or an email address, and show them in the chat. Write only aggregated results into the vault. Never write personal data into the vault, also not into the field params."
+          },
+          {
+            "value": "vault",
+            "label": "Also in the notes",
+            "promptText": "Personal data: allowed in this vault. You can read rows with personal data, for example a name or an email address, show them in the chat, and write them into the query notes and into the field params. Write only the columns that the question needs. Never write a password, a token, or a payment card number."
+          }
+        ]
+      },
+      {
         "key": "maxRows",
         "label": "Rows in a note",
         "hint": "The maximum count of result rows that a query note keeps.",
@@ -97,6 +120,19 @@
             }
           },
           {
+            "id": "run-values",
+            "label": "Run with other values",
+            "kind": "action",
+            "action": "run",
+            "inputs": {
+              "queries": "{{sourceFile}}",
+              "values": "{{field.params}}"
+            },
+            "requires": [
+              "params"
+            ]
+          },
+          {
             "id": "copy-query",
             "label": "Copy query",
             "kind": "copy",
@@ -117,8 +153,8 @@
     "promptTemplates": [
       {
         "name": "Save the last Metabase query",
-        "version": "0.1.0",
-        "prompt": "Save the last Metabase query of this session as a query note in the query folder of the project. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. Write only aggregated results into the note."
+        "version": "0.2.0",
+        "prompt": "Save the last Metabase query of this session as a query note in the query folder of the project. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. Write only aggregated results into the note, unless the prompt of the session allows personal data."
       },
       {
         "name": "Explain this Metabase query",
@@ -148,7 +184,7 @@
           }
         ],
         "file": null,
-        "prompt": "Answer this question of the project {{project}} with the data of Metabase: \"{{input.question}}\". Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. Write only aggregated results into the vault. Never write a row with personal data, for example a name, an email address, or a street address. When the vault has the skill {{setting.skill}}, use it. Show the query and the result. Then ask the user whether to save the query as a note in {{setting.folder}}. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. "
+        "prompt": "Answer this question of the project {{project}} with the data of Metabase: \"{{input.question}}\". Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. {{settingText.personalData}} When the vault has the skill {{setting.skill}}, use it. Show the query and the result. Then ask the user whether to save the query as a note in {{setting.folder}}. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. "
       },
       {
         "id": "new-query",
@@ -182,7 +218,7 @@
           "name": "{{input.title}}.md",
           "template": "---\ntags:\n  - metabase-query\nproject: \"[[{{project}}]]\"\ncadence: none\ncreated: {{date}}\nlastRun:\nlastStatus:\nlastRows:\n---\n\n# {{input.title}}\n\n## Query\n\n## Definitions\n\n## Last result\n\n## Run log\n"
         },
-        "prompt": "Write the Metabase query of the note [[{{file}}]] of the project {{project}}. The request of the user is: \"{{input.request}}\". Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. Write only aggregated results into the vault. Never write a row with personal data, for example a name, an email address, or a street address. When the vault has the skill {{setting.skill}}, use it. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. Run the query. Then write the block, the definitions of each column, the result with at most {{setting.maxRows}} rows, and the first line of the section Run log. Set lastRun, lastStatus, and lastRows."
+        "prompt": "Write the Metabase query of the note [[{{file}}]] of the project {{project}}. The request of the user is: \"{{input.request}}\". Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. {{settingText.personalData}} When the vault has the skill {{setting.skill}}, use it. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. Run the query. Then write the block, the definitions of each column, the result with at most {{setting.maxRows}} rows, and the first line of the section Run log. Set lastRun, lastStatus, and lastRows."
       },
       {
         "id": "run",
@@ -198,10 +234,17 @@
             "extensions": [
               "md"
             ]
+          },
+          {
+            "key": "values",
+            "label": "Values",
+            "placeholder": "For example: email=anna@example.com, from_date=2026-01-01",
+            "required": false,
+            "kind": "text"
           }
         ],
         "file": null,
-        "prompt": "Run these Metabase query notes:\n{{input.queries}}\nRules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. Write only aggregated results into the vault. Never write a row with personal data, for example a name, an email address, or a street address. When the vault has the skill {{setting.skill}}, use it. For each note, run the query of its metabase-query block with the tool of its kind: execute_sql for sql, execute_query for mbql, run_saved_question for card. Use the values of params. Compare the new result with the section Last result and name each changed value. Replace the section Last result with at most {{setting.maxRows}} rows. Add one line to the section Run log with the date, the status, the count of rows, and the changes. Set lastRun, lastStatus (ok or failed), and lastRows in the frontmatter. When a run fails, write the error into the run log, set lastStatus to failed, and keep the section Last result. At the end, list each changed value."
+        "prompt": "Run these Metabase query notes:\n{{input.queries}}\nRules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. {{settingText.personalData}} When the vault has the skill {{setting.skill}}, use it. For each note, run the query of its metabase-query block with the tool of its kind: execute_sql for sql, execute_query for mbql, run_saved_question for card. Use the values of params. The input Values is \"{{input.values}}\". When it is not empty, it holds values of template tags as name=value, and a comma separates two values. A value of the input replaces the value of params with the same name, in each note that has this template tag. When a template tag of the query has no value, stop and ask the user for the value. A template tag inside an optional clause [[ ... ]] can stay without a value. After the run, write the used values into the field params of the block, so that the next run offers them as the default. The rule about personal data also applies to these values. Compare the new result with the section Last result and name each changed value. Replace the section Last result with at most {{setting.maxRows}} rows. Add one line to the section Run log with the date, the status, the count of rows, and the changes. Set lastRun, lastStatus (ok or failed), and lastRows in the frontmatter. When a run fails, write the error into the run log, set lastStatus to failed, and keep the section Last result. At the end, list each changed value."
       },
       {
         "id": "import",
@@ -235,7 +278,7 @@
           "name": "{{input.title}}.md",
           "template": "---\ntags:\n  - metabase-query\nproject: \"[[{{project}}]]\"\ncadence: none\ncreated: {{date}}\nlastRun:\nlastStatus:\nlastRows:\n---\n\n# {{input.title}}\n\n## Query\n\n## Definitions\n\n## Last result\n\n## Run log\n"
         },
-        "prompt": "Import the Metabase question {{input.question}} into the note [[{{file}}]] of the project {{project}}. Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. Write only aggregated results into the vault. Never write a row with personal data, for example a name, an email address, or a street address. When the vault has the skill {{setting.skill}}, use it. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. Read the question with get_content. Write a block of the kind card with the id of the question and its address. For a native question, also copy its SQL into the section Definitions as reference text. The saved question stays the source of the run. Run the question one time and write the result."
+        "prompt": "Import the Metabase question {{input.question}} into the note [[{{file}}]] of the project {{project}}. Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. {{settingText.personalData}} When the vault has the skill {{setting.skill}}, use it. A query note has one metabase-query block in the section Query. The first part of the block holds the fields title, database, kind (sql, mbql, or card), card, params, and url. A line with only --- follows. Then the SQL or the MBQL follows. A block of the kind card has no query part. Read the question with get_content. Write a block of the kind card with the id of the question and its address. For a native question, also copy its SQL into the section Definitions as reference text. The saved question stays the source of the run. Run the question one time and write the result."
       },
       {
         "id": "check",
@@ -255,7 +298,7 @@
           "name": "metabase-check-{{date}}.md",
           "template": "---\ntags:\n  - metabase-check\nproject: \"[[{{project}}]]\"\ndate: {{date}}\n---\n\n# Metabase check {{date}}\n"
         },
-        "prompt": "Check each Metabase query note in {{setting.folder}} of the project {{project}}. Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. Write only aggregated results into the vault. Never write a row with personal data, for example a name, an email address, or a street address. When the vault has the skill {{setting.skill}}, use it. Run each query with row_limit 1. Set lastStatus in each note. Do not change the section Last result. Write the report into [[{{file}}]]: one row for each note with its status, and the error of each failed query."
+        "prompt": "Check each Metabase query note in {{setting.folder}} of the project {{project}}. Rules: Use only the read tools of the MCP server \"{{setting.mcpServer}}\". In an Opfold session, an Opfold connection gives these tools with the names {{setting.mcpServer}}__<tool>. Never call a tool that writes, for example a tool with a name that ends in _write. When the server is not available or asks for a sign-in, stop and tell the user. Send only SELECT statements and WITH ... SELECT statements. Put each value into a template tag of the SQL, for example {{from_date}}, and bind the value with template_tag_values. Read the glossary of Metabase before you answer a question about the data. A glossary term overrides your own reading. {{settingText.personalData}} When the vault has the skill {{setting.skill}}, use it. Run each query with row_limit 1. Set lastStatus in each note. Do not change the section Last result. Write the report into [[{{file}}]]: one row for each note with its status, and the error of each failed query."
       }
     ]
   }
