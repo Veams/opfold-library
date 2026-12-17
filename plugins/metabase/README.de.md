@@ -11,7 +11,7 @@ Das Plugin hält wiederkehrende Metabase-Abfragen als Notizen im Vault. Ein Agen
 
 | Berechtigung | Wozu die Ansicht sie braucht |
 | --- | --- |
-| `vault.write:02 Projects` | Die Ansicht liest die Abfrage-Notizen im Abfrage-Ordner jedes Projekts. Der Button **Löschen** löscht eine Abfrage-Notiz. Die Ansicht ändert keine andere Datei. |
+| `vault.write:` für jeden Projekt-Ordner der Vault-Starter: `02 Projects`, `02 Projekte`, `02 Initiatives`, `02 Initiativen`, `02 Areas`, `02 Bereiche`, `02 Courses`, `02 Kurse` | Die Ansicht liest die Abfrage-Notizen im Abfrage-Ordner jedes Projekts. Der Button **Löschen** löscht eine Abfrage-Notiz. Die Ansicht ändert keine andere Datei. |
 | `files.open` | **Die Notiz öffnen** zeigt eine Notiz im Dateibereich. |
 | `actions.open` | Die Buttons der Ansicht öffnen das Formular einer Aktion. Die Aktion startet erst, wenn du **Starten** wählst. |
 | `events:files:changed` | Die Ansicht liest die Notizen neu, wenn ein Agentenlauf eine Notiz ändert. |
@@ -31,7 +31,7 @@ Ein MCP-Server deiner Agent-CLI mit demselben Namen funktioniert auch. Siehe die
 - Eine Metabase-Instanz mit dem MCP-Server.
 - Eine Opfold-Version mit der Kartenbutton-Art `action` und der Host-Methode `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In einer älteren Version funktionieren **Erneut ausführen** und die Buttons der Ansicht nicht.
 - Für den Button **Löschen**: eine Opfold-Version mit der Host-Methode `vault.delete` ([Veams/opfold#201](https://github.com/Veams/opfold/pull/201)). Eine ältere Version zeigt eine Meldung. Lösche die Notiz dann im Datei-Panel.
-- Die Ansicht findet die Projekte im Ordner `02 Projects`. Ein Vault mit einem anderen Projektordner zeigt keine Abfrage-Notizen in der Ansicht. Die Aktionen und die Karten funktionieren trotzdem.
+- Die Ansicht findet die Projekte im Projekt-Ordner des Vault-Starters, zum Beispiel `02 Projekte`, `02 Initiativen`, `02 Bereiche` oder `02 Kurse`, auf Englisch oder Deutsch. Die Einstellung **Projekt-Ordner** nennt einen Ordner. Ist die Einstellung leer, liest die Ansicht jeden Starter-Projekt-Ordner, den der Vault hat. Das Plugin hat nur für diese Ordner eine Berechtigung. Ein Vault mit einem anderen Projekt-Ordner zeigt eine Meldung in der Ansicht. Die Aktionen und die Karten funktionieren trotzdem.
 
 Das Plugin speichert kein Token und kein Passwort. Die Agent-CLI hält die Anmeldung. Jeder Aufruf läuft mit den Metabase-Rechten der Person, die sich angemeldet hat.
 
@@ -135,6 +135,7 @@ Solange das Plugin eingeschaltet ist, listet das Plugin **Prompt-Vorlagen** zwei
 | Einstellung | Bedeutung |
 | --- | --- |
 | MCP-Server | Der Name des Metabase-MCP-Servers in der Agent-CLI. |
+| Projekt-Ordner | Der Vault-Ordner mit einem Ordner je Projekt, zum Beispiel `02 Projekte`. Ist er leer, liest die Ansicht jeden Projekt-Ordner der Vault-Starter, den der Vault hat. |
 | Abfrage-Ordner | Der Vault-Ordner für die Abfrage-Notizen. `{{projectRoot}}` ist der Ordner des Projekts. |
 | Abfrage-Skill | Ein optionaler Skill des Vaults mit deinen eigenen Regeln für Abfragen. Der Agent benutzt ihn, wenn der Vault ihn hat. |
 | Zeilen in einer Notiz | Die höchste Anzahl an Ergebniszeilen, die eine Abfrage-Notiz behält. |
