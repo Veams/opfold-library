@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-17T08:21:53.683Z",
+  "generatedAt": "2026-12-17T11:42:42.851Z",
   "entries": [
     {
       "kind": "bundle",
@@ -89,7 +89,7 @@
     {
       "kind": "plugin",
       "id": "metabase",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "name": {
         "en": "Metabase"
       },
@@ -109,14 +109,21 @@
       ],
       "permissions": [
         "vault.write:02 Projects",
+        "vault.write:02 Projekte",
+        "vault.write:02 Initiatives",
+        "vault.write:02 Initiativen",
+        "vault.write:02 Areas",
+        "vault.write:02 Bereiche",
+        "vault.write:02 Courses",
+        "vault.write:02 Kurse",
         "files.open",
         "actions.open",
         "events:files:changed"
       ],
       "hasCode": true,
       "folder": "plugins/metabase",
-      "tag": "plugins/metabase/v0.2.0",
-      "commit": "8c5f46f3ae37172045ea2ab1b15a8b553ee2d352"
+      "tag": "plugins/metabase/v0.3.0",
+      "commit": "08bfca5539e61c10266d51b325f275b007207e4e"
     },
     {
       "kind": "plugin",
