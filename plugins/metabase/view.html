@@ -226,6 +226,9 @@
         address: 'Address in Metabase',
         chartLabel: '{column} per {key}',
         moreRows: 'The chart shows the first {count} rows.',
+        noFolder: 'The vault has no folder "{folder}". Correct the setting "Projects folder" of the plugin.',
+        noStarterFolder: 'The vault has none of the project folders {folders}. Write the project folder of your vault in the setting "Projects folder" of the plugin.',
+        noPermission: 'The plugin has no permission for the folder "{folder}". It can read only the project folders of the vault starters. Rename the folder, or open an issue in the Opfold library.',
         chartType: 'Chart type',
         bar: 'Bar',
         line: 'Line',
@@ -281,6 +284,9 @@
         address: 'Adresse in Metabase',
         chartLabel: '{column} pro {key}',
         moreRows: 'Das Diagramm zeigt die ersten {count} Zeilen.',
+        noFolder: 'Der Vault hat keinen Ordner „{folder}“. Korrigiere die Einstellung „Projekt-Ordner“ des Plugins.',
+        noStarterFolder: 'Der Vault hat keinen der Projekt-Ordner {folders}. Schreibe den Projekt-Ordner deines Vaults in die Einstellung „Projekt-Ordner“ des Plugins.',
+        noPermission: 'Das Plugin hat keine Berechtigung für den Ordner „{folder}“. Es liest nur die Projekt-Ordner der Vault-Starter. Benenne den Ordner um oder öffne ein Issue in der Opfold-Bibliothek.',
         chartType: 'Diagrammart',
         bar: 'Balken',
         line: 'Linie',
@@ -297,8 +303,11 @@
     const language = document.documentElement.lang === 'de' ? 'de' : 'en';
     const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
 
-    /** The vault folder of the projects. The permission `vault.read:02 Projects` of the manifest covers this folder. */
-    const projectsFolder = '02 Projects';
+    /**
+     * The project folders of the vault starters, in English and in German. The view reads each folder that the vault has,
+     * when the setting "Projects folder" is empty. A permission `vault.write:<folder>` of the manifest covers each folder.
+     */
+    const starterProjectFolders = ['02 Projects', '02 Projekte', '02 Initiatives', '02 Initiativen', '02 Areas', '02 Bereiche', '02 Courses', '02 Kurse'];
     /** The most rows of a chart. A longer result shows its first rows. */
     const maxBars = 36;
     /** A chart with this count of rows or fewer shows the value above each bar. */
@@ -352,9 +361,9 @@
     // ---------- Read the notes ----------
 
     /** Fills `{{projectRoot}}` and `{{project}}` of the folder setting for one project. */
-    const toQueryFolder = (project) =>
+    const toQueryFolder = (root, project) =>
       (state.settings.folder || '{{projectRoot}}/queries')
-        .replaceAll('{{projectRoot}}', `${projectsFolder}/${project}`)
+        .replaceAll('{{projectRoot}}', `${root}/${project}`)
         .replaceAll('{{project}}', project)
         .replace(/\/+$/, '');
 
@@ -442,13 +451,28 @@
       }
     }
 
+    /**
+     * Returns the projects of the vault as `{ root, name }`. A filled setting names the one project folder. An empty setting
+     * gives each starter project folder that the vault has. A vault without such a folder fails with a hint.
+     */
+    async function listProjects(setting) {
+      const roots = setting !== '' ? [setting] : starterProjectFolders;
+      const results = await Promise.allSettled(roots.map(async (root) => (await window.opfold.call('vault.list', { folder: root })).filter((entry) => entry.isDirectory).map((entry) => ({ root, name: entry.name }))));
+      const found = results.filter((result) => result.status === 'fulfilled');
+      if (found.length > 0) return found.flatMap((result) => result.value);
+      const reason = errorText(results[0].reason);
+      // The manifest gives a permission only for the starter project folders. A vault with another folder needs a new permission.
+      if (reason.includes('permission')) throw new Error(t('noPermission', { folder: setting }));
+      throw new Error(setting !== '' ? t('noFolder', { folder: setting }) : t('noStarterFolder', { folders: starterProjectFolders.join(', ') }));
+    }
+
     async function load() {
       setState({ status: 'loading' });
       try {
         const settings = await window.opfold.call('settings.get');
         state.settings = settings;
-        const projects = (await window.opfold.call('vault.list', { folder: projectsFolder })).filter((entry) => entry.isDirectory).map((entry) => entry.name);
-        const files = (await Promise.all(projects.map(async (project) => (await listMarkdownFiles(toQueryFolder(project))).map((file) => ({ ...file, project }))))).flat();
+        const projects = await listProjects((settings.projectsFolder || '').trim().replace(/\/+$/, ''));
+        const files = (await Promise.all(projects.map(async ({ root, name }) => (await listMarkdownFiles(toQueryFolder(root, name))).map((file) => ({ ...file, project: name }))))).flat();
         const notes = (await Promise.all(files.map(async (file) => readNote(file, await window.opfold.call('vault.read', { path: file.path }))))).filter((note) => note !== null);
         notes.sort((left, right) => left.project.localeCompare(right.project) || left.name.localeCompare(right.name));
         const paths = notes.map((note) => note.path);

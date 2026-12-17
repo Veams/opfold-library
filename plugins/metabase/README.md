@@ -11,7 +11,7 @@ The plugin keeps recurring Metabase queries as notes of the vault. An agent answ
 
 | Permission | Why the view needs it |
 | --- | --- |
-| `vault.write:02 Projects` | The view reads the query notes in the query folder of each project. The button **Delete** deletes a query note. The view changes no other file. |
+| `vault.write:` for each project folder of the vault starters: `02 Projects`, `02 Projekte`, `02 Initiatives`, `02 Initiativen`, `02 Areas`, `02 Bereiche`, `02 Courses`, `02 Kurse` | The view reads the query notes in the query folder of each project. The button **Delete** deletes a query note. The view changes no other file. |
 | `files.open` | **Open the note** shows a note in the file panel. |
 | `actions.open` | The buttons of the view open the form of an action. The action starts only when you select **Start**. |
 | `events:files:changed` | The view reads the notes again after an agent run changes a note. |
@@ -31,7 +31,7 @@ An MCP server of your agent CLI with the same name also works. See the [Metabase
 - A Metabase instance with the MCP server.
 - A version of Opfold with the card button kind `action` and the host method `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In an older version, **Run again** and the buttons of the view do not work.
 - For the button **Delete**: a version of Opfold with the host method `vault.delete` ([Veams/opfold#201](https://github.com/Veams/opfold/pull/201)). An older version shows a message. Delete the note in the file panel instead.
-- The view finds the projects in the folder `02 Projects`. A vault with another project folder shows no query notes in the view. The actions and the cards still work.
+- The view finds the projects in the project folder of the vault starter, for example `02 Projects`, `02 Initiatives`, `02 Areas`, or `02 Courses`, in English or in German. The setting **Projects folder** names one folder. When the setting is empty, the view reads each starter project folder that the vault has. The plugin has a permission only for these folders. A vault with another project folder shows a message in the view. The actions and the cards still work.
 
 The plugin stores no token and no password. The agent CLI holds the sign-in. Each call runs with the Metabase permissions of the person who signed in.
 
@@ -135,6 +135,7 @@ While the plugin is enabled, the plugin **Prompt templates** lists two templates
 | Setting | Meaning |
 | --- | --- |
 | MCP server | The name of the Metabase MCP server in the agent CLI. |
+| Projects folder | The vault folder with one folder for each project, for example `02 Projects`. When it is empty, the view reads each project folder of the vault starters that the vault has. |
 | Query folder | The vault folder for the query notes. `{{projectRoot}}` is the folder of the project. |
 | Query skill | An optional skill of the vault with your own rules for queries. The agent uses it when the vault has it. |
 | Rows in a note | The maximum count of result rows that a query note keeps. |
