@@ -118,6 +118,13 @@
     .col-project, .col-cadence, .col-rows { display: none; }
   }
 
+  /* The running mark of a note. A reduced motion shows the ring without the turn. */
+  .badge.running { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); }
+  .spinner { width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+  #running { margin-top: 6px; width: fit-content; }
+  [hidden] { display: none !important; }
   .badge { padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; white-space: nowrap; }
   .badge.success { color: var(--success); }
   .badge.danger { color: var(--danger); }
@@ -151,6 +158,7 @@
   <div>
     <p class="description" data-text="description"></p>
     <p class="server" id="server"></p>
+    <p class="badge running" id="running" role="status" hidden></p>
   </div>
   <div class="tools">
     <button id="ask" type="button" data-text="Ask"></button>
@@ -230,6 +238,8 @@
         address: 'Address in Metabase',
         chartLabel: '{column} per {key}',
         moreRows: 'The chart shows the first {count} rows.',
+        running: 'Running',
+        runningCount: '{count} running',
         values: 'Values of this run',
         valuesHint: 'The fields hold the values of the last run. Change a value for this run. The run writes the used values into the note.',
         valueOf: 'Value of {name}',
@@ -292,6 +302,8 @@
         address: 'Adresse in Metabase',
         chartLabel: '{column} pro {key}',
         moreRows: 'Das Diagramm zeigt die ersten {count} Zeilen.',
+        running: 'Läuft',
+        runningCount: '{count} laufen',
         values: 'Werte dieses Laufs',
         valuesHint: 'Die Felder enthalten die Werte des letzten Laufs. Ändere einen Wert für diesen Lauf. Der Lauf schreibt die benutzten Werte in die Notiz.',
         valueOf: 'Wert von {name}',
@@ -350,6 +362,8 @@
       confirmDelete: '',
       /** The values form of one note: `{ path, values }`. The view writes each typed value into `values` without a render. */
       runForm: null,
+      /** The background runs of the actions of this plugin that run now. The app sends them with the event `actions:runs`. */
+      runs: [],
       error: '',
     };
     const content = document.getElementById('content');
@@ -497,6 +511,15 @@
       throw new Error(setting !== '' ? t('noFolder', { folder: setting }) : t('noStarterFolder', { folders: starterProjectFolders.join(', ') }));
     }
 
+    /** Reads the running background runs. An older app has no method `actions.runs`, so the view then shows no running mark. */
+    async function loadRuns() {
+      try {
+        setState({ runs: await window.opfold.call('actions.runs') });
+      } catch {
+        // The app has no background runs.
+      }
+    }
+
     async function load() {
       setState({ status: 'loading' });
       try {
@@ -571,6 +594,20 @@
           (state.filters.status === 'all' || note.status === state.filters.status)
       );
 
+    /**
+     * Returns `true` when a background run works on the note: a run of the note, a check of its project, or the new note
+     * of a query or an import.
+     */
+    const isRunning = (note) =>
+      state.runs.some(({ actionId, inputs }) => {
+        if (actionId === 'run') return (inputs.queries || '').split('\n').map((path) => path.trim()).includes(note.path);
+        if (actionId === 'check') return inputs.project === note.project;
+        if (actionId === 'new-query' || actionId === 'import') return inputs.project === note.project && note.path.endsWith(`/${inputs.title}.md`);
+        return false;
+      });
+
+    const noteBadge = (note) => (isRunning(note) ? h('span', { class: 'badge running', role: 'status' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), t('running')) : statusBadge(note.status));
+
     const statusBadge = (status) =>
       status === 'ok'
         ? h('span', { class: 'badge success' }, t('ok'))
@@ -641,7 +678,7 @@
           h('td', {}, note.kind),
           h('td', { class: 'col-cadence muted' }, note.cadence),
           h('td', { class: 'muted' }, note.lastRun || t('never')),
-          h('td', {}, statusBadge(note.status)),
+          h('td', {}, noteBadge(note)),
           h('td', { class: 'col-rows cell-number' }, note.rows)
         )
       );
@@ -833,13 +870,13 @@
       return h(
         'div',
         { class: 'detail', 'aria-label': note.name },
-        h('div', { class: 'detail-head' }, h('h2', {}, note.name), statusBadge(note.status)),
+        h('div', { class: 'detail-head' }, h('h2', {}, note.name), noteBadge(note)),
         h('p', { class: 'detail-meta' }, meta),
         note.status === 'failed' && lastLog !== '' ? h('div', { class: 'error', role: 'status' }, h('strong', {}, t('lastError')), '\n', lastLog) : null,
         h(
           'div',
           { class: 'detail-actions' },
-          h('button', { type: 'button', class: 'primary', 'aria-expanded': note.variables.length > 0 ? String(state.runForm?.path === note.path) : null, onclick: () => runNote(note) }, t('runAgain')),
+          h('button', { type: 'button', class: 'primary', disabled: isRunning(note), 'aria-expanded': note.variables.length > 0 ? String(state.runForm?.path === note.path) : null, onclick: () => runNote(note) }, t('runAgain')),
           h('button', { type: 'button', onclick: () => openNote(note.path) }, t('openNote')),
           h('button', { type: 'button', class: 'danger', 'aria-expanded': String(state.confirmDelete === note.path), onclick: () => setState({ confirmDelete: note.path, runForm: null }) }, t('deleteNote'))
         ),
@@ -867,6 +904,9 @@
       pendingChart = null;
       runButton.textContent = t('run', { count: state.checked.length });
       runButton.disabled = state.checked.length === 0;
+      const runningCount = document.getElementById('running');
+      runningCount.hidden = state.runs.length === 0;
+      runningCount.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), t('runningCount', { count: state.runs.length }));
       document.getElementById('server').textContent = t('server', { name: state.settings.mcpServer || 'metabase', folder: state.settings.folder || '{{projectRoot}}/queries' });
 
       const parts = [];
@@ -897,7 +937,12 @@
 
     // An agent run changes a query note. The view then reads the notes again, so the status stays current.
     let reloadTimer = 0;
-    window.opfold.onEvent((name) => {
+    window.opfold.onEvent((name, payload) => {
+      // The app sends the runs after each start and each end of a background run.
+      if (name === 'actions:runs') {
+        setState({ runs: Array.isArray(payload) ? payload : [] });
+        return;
+      }
       if (name !== 'files:changed') return;
       clearTimeout(reloadTimer);
       reloadTimer = setTimeout(load, 500);
@@ -908,5 +953,6 @@
     if (themeStyle) new MutationObserver(() => render()).observe(themeStyle, { childList: true, characterData: true, subtree: true });
 
     void load();
+    void loadRuns();
   })();
 </script>
