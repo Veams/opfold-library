@@ -74,7 +74,7 @@ Assumptions:
 | `database` | The id of the Metabase database. Necessary for `sql` and `mbql`. |
 | `kind` | `sql` runs with `execute_sql`. `mbql` runs with `execute_query`. `card` runs a saved question with `run_saved_question`. |
 | `card` | The id of a saved question. Necessary for `card`. |
-| `params` | The values of the template tags as `name=value`. A comma separates two values. |
+| `params` | The values of the template tags as `name=value`. A comma separates two values. A run with other values writes the used values here, so the next run offers them as the default. |
 | `url` | Optional. The address of the question in Metabase. |
 
 A block of the kind `card` has no line `---` and no query. The saved question in Metabase is the source of the run.
