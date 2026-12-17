@@ -28,7 +28,7 @@ const builtinPluginIds = [
 ];
 
 /** The permissions without a value. */
-const simplePermissions = ['notify', 'files.open', 'pages', 'worktrees', 'actions.open'];
+const simplePermissions = ['notify', 'files.open', 'pages', 'worktrees', 'actions.open', 'actions.start'];
 
 /** The core events that a plugin can get with the permission `events:<name>`. */
 const eventNames = ['files:changed', 'chat:session-changed', 'inbox:changed', 'pages:changed'];

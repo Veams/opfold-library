@@ -63,6 +63,9 @@ msgstr "Frage {{field.card}}"
 msgid "Query"
 msgstr "Abfrage"
 
+msgid "Last result"
+msgstr "Letztes Ergebnis"
+
 msgid "Run again"
 msgstr "Erneut ausführen"
 

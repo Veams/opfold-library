@@ -7,167 +7,240 @@
     color-scheme: light;
     --fallback-text: #1f2328;
     --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-surface: #ffffff;
     --fallback-raised: #f6f8fa;
     --fallback-hover: #eaeef2;
     --fallback-border: #d0d7de;
     --fallback-accent: #0969da;
     --fallback-accent-contrast: #ffffff;
+    --fallback-accent-soft: rgba(9, 105, 218, 0.12);
     --fallback-danger: #cf222e;
     --fallback-warning: #9a6700;
     --fallback-success: #1a7f37;
     --fallback-info: #0969da;
+    /* The colors of the SQL highlight. They have enough contrast on the light and on the dark code background. */
+    --sql-keyword: #7c3aed;
+    --sql-function: #2f6fc4;
+    --sql-string: #3f7d1c;
+    --sql-number: #b4541e;
   }
 
   [data-theme='dark'] {
     color-scheme: dark;
     --fallback-text: #e6edf3;
     --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-surface: #0d1117;
     --fallback-raised: #161b22;
     --fallback-hover: #21262d;
     --fallback-border: #30363d;
     --fallback-accent: #4493f8;
     --fallback-accent-contrast: #0d1117;
+    --fallback-accent-soft: rgba(68, 147, 248, 0.16);
     --fallback-danger: #f85149;
     --fallback-warning: #d29922;
     --fallback-success: #3fb950;
     --fallback-info: #4493f8;
+    --sql-keyword: #c792ea;
+    --sql-function: #82aaff;
+    --sql-string: #c3e88d;
+    --sql-number: #f78c6c;
   }
 
   :root {
     --text: var(--opfold-text, var(--fallback-text));
     --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --surface: var(--opfold-surface, var(--fallback-surface));
     --raised: var(--opfold-surface-raised, var(--fallback-raised));
     --hover: var(--opfold-surface-hover, var(--fallback-hover));
     --border: var(--opfold-border, var(--fallback-border));
     --accent: var(--opfold-accent, var(--fallback-accent));
     --accent-contrast: var(--opfold-accent-contrast, var(--fallback-accent-contrast));
+    --accent-soft: var(--opfold-accent-soft, var(--fallback-accent-soft));
     --danger: var(--opfold-danger, var(--fallback-danger));
     --warning: var(--opfold-warning, var(--fallback-warning));
     --success: var(--opfold-success, var(--fallback-success));
     --info: var(--opfold-info, var(--fallback-info));
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   * { box-sizing: border-box; }
 
   body {
     margin: 0;
-    padding: 20px 24px;
+    padding: 16px 24px 32px;
     background: transparent;
     color: var(--text);
     font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
-  h1 { margin: 0 0 4px; font-size: 20px; }
-  h2 { margin: 0; font-size: 15px; }
-  h3 { margin: 16px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  h2, h3 { margin: 0; font-weight: 600; }
   p { margin: 0; }
-  code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code, pre { font-family: var(--mono); }
+  [hidden] { display: none !important; }
 
-  .header { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
-  .description { color: var(--muted); max-width: 70ch; }
-  .server { margin-top: 4px; color: var(--muted); font-size: 12px; }
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* ---------- Controls ---------- */
+  button { font: inherit; color: inherit; }
+  .btn { display: inline-flex; gap: 6px; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { color: var(--text); }
+  .btn.icon { width: 32px; padding: 0; justify-content: center; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger.primary { border-color: var(--danger); background: var(--danger); color: var(--accent-contrast); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+  .btn:focus-visible, .tab:focus-visible, .mode:focus-visible, .switch button:focus-visible, .row:focus-visible, input[type='checkbox']:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  button, select {
-    padding: 4px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--raised);
-    color: var(--text);
-    font: inherit;
-  }
+  /* A field shows its focus with a neutral border and a soft ring, not with the accent color. */
+  .field, .select, .search { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+  .field:focus, .select:focus, .search:focus { outline: none; border-color: var(--faint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 8%, transparent); }
+  .field { width: 100%; padding: 9px 12px; }
+  .field::placeholder, .search::placeholder { color: var(--faint); }
+  textarea.field { min-height: 96px; resize: vertical; line-height: 1.5; }
+  /* A select with room: 36px high, 12px inside, a drawn chevron. */
+  .select { appearance: none; height: 36px; min-width: 160px; padding: 0 36px 0 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238c959f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; cursor: pointer; }
+  .select:hover { border-color: var(--faint); }
+  .label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .label.wide { grid-column: 1 / -1; }
 
-  button { cursor: pointer; }
-  button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
-  button.is-active { border-color: var(--accent); color: var(--accent); }
-  button:disabled { opacity: 0.5; cursor: default; }
-  button:focus-visible, select:focus-visible, input:focus-visible, .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* A filter puts its label into the control, so the filter row stays short. */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .filter { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .filter:focus-within { border-color: var(--faint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 8%, transparent); }
+  .filter span { padding: 0 2px 0 12px; color: var(--faint); font-size: 12px; }
+  .filter .select { min-width: 0; height: 34px; padding-left: 6px; border: 0; background-color: transparent; box-shadow: none; }
+  .search { height: 36px; min-width: 220px; padding: 0 12px; }
+  .filters .run-selected { margin-left: auto; }
 
-  .notice { margin-bottom: 16px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px; color: var(--danger); }
+  /* ---------- Header ---------- */
+  .head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .chip b { color: var(--text); font-weight: 600; }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+  .chip.danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); color: var(--danger); }
+  .chip.danger b, .chip.running b { color: inherit; }
+  .chip.running { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent); }
+  .spinner { width: 11px; height: 11px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+  .notice { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 8px; color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .notice.info { border-color: var(--border); color: var(--muted); }
   .state { padding: 32px 0; color: var(--muted); text-align: center; }
   .state strong { display: block; color: var(--text); }
 
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 16px; }
-  .tile { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
-  .tile-label { color: var(--muted); font-size: 12px; }
-  .tile-value { font-size: 20px; font-weight: 600; }
-  .tile.danger .tile-value { color: var(--danger); }
-  .tile.success .tile-value { color: var(--success); }
+  /* ---------- Composer: the forms of the actions. A surface and a thin border, no accent frame. ---------- */
+  .composer { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); }
+  .modes, .tabs, .switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface); }
+  .mode, .tab { display: inline-flex; gap: 6px; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+  .mode.is-active, .tab.is-active { background: var(--hover); color: var(--text); }
+  .composer-prompt { width: 100%; height: 44px; margin-top: 10px; padding: 0 14px; cursor: text; text-align: left; color: var(--faint); }
+  .composer-body { margin-top: 12px; }
+  .composer .select { width: 100%; }
+  .composer-grid { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); gap: 12px 16px; align-items: start; }
+  .composer-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  .composer-foot .hint { margin-left: auto; color: var(--faint); font-size: 12px; }
+  .kbd { padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; font: 11px var(--mono); }
 
-  .filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; }
-  .filters label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
+  /* ---------- Tabs ---------- */
+  .tabs { margin: 18px 0 12px; }
+  .tab .count { color: var(--faint); font-size: 12px; }
+  .tab.is-active .count { color: var(--muted); }
 
-  /* The detail panel is beside the list on a wide view and below the list on a narrow view. */
-  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
-  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  /* ---------- Board ---------- */
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; }
+  .board-empty { padding: 24px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); text-align: center; }
+  .card { min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); }
+  .card-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 14px 0; }
+  .card-title { min-width: 0; padding: 0; border: 0; background: none; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .card-title:hover { text-decoration: underline; }
+  .card-tools { display: flex; flex: none; gap: 4px; align-items: center; }
+  .card-meta { padding: 2px 14px 0; color: var(--faint); font-size: 12px; }
+  .card-body { padding: 10px 14px 14px; }
+  .switch { padding: 2px; border-radius: 7px; }
+  .switch button { height: 22px; padding: 0 7px; border: 0; border-radius: 5px; background: transparent; color: var(--faint); font-size: 11px; cursor: pointer; }
+  .switch button.is-active { background: var(--hover); color: var(--text); }
+  .pin { color: var(--faint); }
+  .pin.is-pinned { color: var(--accent); }
+  .delete { color: var(--faint); }
+  .delete:hover, .delete[aria-expanded='true'] { color: var(--danger); }
+  .board .card .inset { margin: 10px 14px 0; }
+  /* Chart.js fills the box. The box gives the height, so the chart does not grow with each resize. */
+  .chart-box { position: relative; height: 220px; }
+  .chart-box.tall { height: 240px; }
 
-  .list { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+  /* ---------- Queries ---------- */
+  /* The detail is beside the list on a wide view and below the list on a narrow view. */
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 6px 10px; text-align: left; vertical-align: middle; white-space: nowrap; }
-  th { color: var(--muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); }
+  th, td { padding: 9px 12px; text-align: left; white-space: nowrap; vertical-align: middle; }
+  th { color: var(--faint); font-size: 12px; font-weight: 500; border-bottom: 1px solid var(--border); }
   tbody tr + tr td { border-top: 1px solid var(--border); }
   .row { cursor: pointer; }
   .row:hover, .row.is-selected { background: var(--hover); }
-  .cell-title { max-width: 28ch; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .cell-title { max-width: 30ch; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
   .cell-number { text-align: right; font-variant-numeric: tabular-nums; }
+  .link { padding: 0; border: 0; background: none; color: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
   .muted { color: var(--muted); }
-
-  /* A narrow view hides the columns that the detail panel also shows. */
-  @media (max-width: 640px) {
-    body { padding: 16px 12px; }
-    .col-project, .col-cadence, .col-rows { display: none; }
-  }
-
-  /* The running mark of a note. A reduced motion shows the ring without the turn. */
-  .badge.running { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); }
-  .spinner { width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-  #running { margin-top: 6px; width: fit-content; }
-  [hidden] { display: none !important; }
-  .badge { padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  .faint { color: var(--faint); }
+  .badge { display: inline-flex; gap: 6px; align-items: center; padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; white-space: nowrap; }
   .badge.success { color: var(--success); }
   .badge.danger { color: var(--danger); }
-  .badge.muted { color: var(--muted); }
+  .badge.muted { color: var(--faint); }
+  .badge.running { color: var(--accent); }
 
-  .detail { padding: 12px 16px 16px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
-  .detail-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-  .detail-meta { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
-  .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .error { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px; color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .switch { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; }
-  .result { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+  .detail { padding: 16px; }
+  .detail-head { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  .detail-head h2 { font-size: 17px; overflow-wrap: anywhere; }
+  .detail-meta { margin-top: 4px; color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
+  .detail-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .sub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 18px 0 8px; color: var(--faint); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .sub .switch { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  /* The toggle keeps the look of a section label: the font, the size, and the color come from .sub. */
+  .sub-toggle { justify-content: flex-start; gap: 6px; width: 100%; padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
+  .sub-toggle:hover { color: var(--muted); }
+  .chart-note { margin: 12px 0 0; font-size: 12px; }
+  .sub-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sub-toggle svg { width: 12px; height: 12px; transition: transform 120ms ease; }
+  .sub-toggle[aria-expanded='true'] svg { transform: rotate(90deg); }
+  .error { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 8px; color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .inset { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .inset.danger { border-color: var(--danger); }
+  .values { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+  .result { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
   .result th, .result td { padding: 4px 8px; font-size: 12px; }
-  .switch-group { display: flex; flex-wrap: wrap; gap: 6px; }
-  /* Chart.js fills the box. The box gives the height, so the chart does not grow with each resize. */
-  .chart-box { position: relative; height: 240px; }
-  .run-form { display: grid; gap: 8px; margin-top: 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }
-  .run-form label { display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); gap: 8px; align-items: center; }
-  .run-form input { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--raised); color: var(--text); font: inherit; }
-  .run-form .detail-actions { margin-top: 0; }
-  .confirm { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px; }
-  .confirm .detail-actions { margin-top: 8px; }
-  button.danger { border-color: var(--danger); color: var(--danger); }
-  button.danger.primary { background: var(--danger); color: var(--accent-contrast); }
   .log { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
   .address { overflow-wrap: anywhere; user-select: all; }
+
+  /* ---------- SQL with highlighting ---------- */
+  .sql { margin: 0; padding: 12px 14px; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font: 12px/1.6 var(--mono); white-space: pre; tab-size: 2; }
+  .sql .k { color: var(--sql-keyword); font-weight: 600; }
+  .sql .f { color: var(--sql-function); }
+  .sql .s { color: var(--sql-string); }
+  .sql .n { color: var(--sql-number); }
+  .sql .c { color: var(--faint); font-style: italic; }
+  .sql .t { padding: 0 2px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .sql .o { color: var(--faint); }
+
+  /* A narrow view puts each field in its own row and hides the columns that the detail also shows. */
+  @media (max-width: 760px) {
+    body { padding: 12px; }
+    .composer-grid { grid-template-columns: minmax(0, 1fr); }
+    .board { grid-template-columns: minmax(0, 1fr); }
+    .col-project, .col-cadence, .col-rows { display: none; }
+  }
 </style>
 
 <!-- The page of the app shows the name and the description of the plugin above the view. -->
-<div class="header">
-  <div>
-    <p class="description" data-text="description"></p>
-    <p class="server" id="server"></p>
-    <p class="badge running" id="running" role="status" hidden></p>
-  </div>
-  <div class="tools">
-    <button id="ask" type="button" data-text="Ask"></button>
-    <button id="new-query" type="button" data-text="New query"></button>
-    <button id="run" type="button" class="primary"></button>
-    <button id="check" type="button" data-text="Check"></button>
-    <button id="reload" type="button" data-text="Reload"></button>
-  </div>
-</div>
 <div id="content" aria-live="polite"></div>
 
 <!--
@@ -196,57 +269,89 @@
   (() => {
     const texts = {
       en: {
-        Metabase: 'Metabase',
-        description: 'The query notes of the projects. Select notes to run them again, or select a note to see its last result.',
+        queriesWord: 'queries',
+        failedWord: 'failed',
+        runningCount: '{count} running',
         server: 'MCP server "{name}" (Opfold connection or agent CLI) · query folder {folder}',
-        Ask: 'Ask Metabase',
-        'New query': 'New query',
-        run: 'Run selected ({count})',
-        Check: 'Check the query notes',
         Reload: 'Reload',
         serverAddress: 'The setting "MCP server" holds an address. The agent needs a name. Add the address in Settings → Connections with the name metabase, sign in, and write metabase in the setting.',
         reading: 'Reading the query notes…',
         emptyTitle: 'No query notes',
-        empty: 'No project has a query note in its query folder. Start "New query" or "Ask Metabase" to make the first note.',
+        empty: 'No project has a query note in its query folder. Ask Metabase or create a new query above to make the first note.',
         noMatch: 'No query note matches the filters.',
-        notes: 'Query notes',
-        ok: 'OK',
-        failed: 'Failed',
-        lastRun: 'Last run',
-        never: 'never',
+        composer: 'Start an action of Metabase',
+        prompt: 'Ask Metabase a question, or describe a new query …',
+        ask: 'Ask',
+        'new-query': 'New query',
+        import: 'Import',
+        check: 'Check',
+        run: 'Run',
         Project: 'Project',
+        question: 'Question',
+        title: 'Title',
+        request: 'Request',
+        address: 'Question in Metabase',
+        questionPlaceholder: 'For example: orders per month in 2026, split by country',
+        titlePlaceholder: 'For example: Orders per month',
+        requestPlaceholder: 'What the query counts. Name the filters, the time range, and the grouping.',
+        addressPlaceholder: 'The address or the id of the saved question',
+        startAsk: 'Ask',
+        startNew: 'Create and run',
+        startImport: 'Import',
+        startCheck: 'Check the queries',
+        hintAsk: 'Opens the chat with the answer',
+        hintNew: 'Runs in the background. The view shows the new note.',
+        hintImport: 'Runs in the background. The view shows the new note.',
+        hintCheck: 'Runs hidden. The report goes to the outputs folder of the project.',
+        checkText: 'The agent runs each query note of the project with one row and writes a report with each failed query.',
+        cancel: 'Cancel',
+        fillIn: 'Fill in the field "{field}".',
+        noProject: 'The vault has no project folder.',
+        started: 'The action runs in the background. The tab Runs shows it.',
+        Board: 'Board',
+        Queries: 'Queries',
+        Runs: 'Runs',
+        boardEmpty: 'Pin a query in the tab Queries to keep its chart on this board.',
+        pin: 'Pin {name} to the board',
+        unpin: 'Remove {name} from the board',
+        pinLimit: 'The board shows at most {count} charts. Remove a chart first.',
+        search: 'Search the queries',
+        all: 'All',
         Cadence: 'Cadence',
         Status: 'Status',
-        all: 'All',
-        Note: 'Query note',
+        runSelected: 'Run {count} selected',
+        notes: 'Query notes',
+        Note: 'Query',
         Kind: 'Kind',
+        lastRun: 'Last run',
         Rows: 'Rows',
+        ok: 'OK',
+        failed: 'Failed',
         notRun: 'not run',
+        running: 'Running',
+        never: 'never',
         selectAll: 'Select each shown note',
         selectNote: 'Select {name}',
         selectHint: 'Select a query note to see its last result.',
         database: 'Database {id}',
-        question: 'Question {id}',
+        questionId: 'Question {id}',
         lastResult: 'Last result',
         noResult: 'The note has no result table yet.',
         Chart: 'Chart',
         Table: 'Table',
+        Query: 'Query',
+        savedQuestion: 'A saved question of Metabase. The note has no query text.',
         runLog: 'Run log',
         lastError: 'The last run failed',
         openNote: 'Open the note',
         runAgain: 'Run again',
-        address: 'Address in Metabase',
+        addressLabel: 'Address in Metabase',
         chartLabel: '{column} per {key}',
         moreRows: 'The chart shows the first {count} rows.',
-        running: 'Running',
-        runningCount: '{count} running',
         values: 'Values of this run',
         valuesHint: 'The fields hold the values of the last run. Change a value for this run. The run writes the used values into the note.',
         valueOf: 'Value of {name}',
         startRun: 'Run with these values',
-        noFolder: 'The vault has no folder "{folder}". Correct the setting "Projects folder" of the plugin.',
-        noStarterFolder: 'The vault has none of the project folders {folders}. Write the project folder of your vault in the setting "Projects folder" of the plugin.',
-        noPermission: 'The plugin has no permission for the folder "{folder}". It can read only the project folders of the vault starters. Rename the folder, or open an issue in the Opfold library.',
         chartType: 'Chart type',
         bar: 'Bar',
         line: 'Line',
@@ -256,61 +361,110 @@
         deleteNote: 'Delete',
         deleteQuestion: 'Delete the note "{name}"? The app deletes the file {path}. You cannot undo this.',
         deleteConfirm: 'Delete the note',
-        cancel: 'Cancel',
+        deleteNamed: 'Delete {name}',
+        moveLabel: 'Project of {name}',
+        moveQuestion: 'Move the note "{name}" to the project {project}? The new file is {path}. A link with the old path stops working.',
+        moveConfirm: 'Move the note',
+        moveExists: 'The project {project} already has the file {path}. Rename one of the notes first.',
+        moveRunning: 'The note runs now. Move it after the run.',
+        moveDeleteFailed: 'The view wrote the new file {path}, but could not delete the old file {old}. Delete the old file in the file panel. {error}',
         deleteUnsupported: 'This version of Opfold cannot delete a file from a plugin view. Update Opfold, or delete the note in the file panel.',
+        noFolder: 'The vault has no folder "{folder}". Correct the setting "Projects folder" of the plugin.',
+        noStarterFolder: 'The vault has none of the project folders {folders}. Write the project folder of your vault in the setting "Projects folder" of the plugin.',
+        noPermission: 'The plugin has no permission for the folder "{folder}". It can read only the project folders of the vault starters. Rename the folder, or open an issue in the Opfold library.',
+        runsEmpty: 'No run yet. A run of a query note shows here, and also each line of the run logs.',
+        When: 'When',
+        Action: 'Action',
+        State: 'State',
+        Details: 'Details',
+        runs: 'Runs',
+        projectTarget: 'Project {name}',
+        notesTarget: '{count} query notes',
       },
       de: {
-        Metabase: 'Metabase',
-        description: 'Die Abfrage-Notizen der Projekte. Wähle Notizen, um sie erneut auszuführen, oder wähle eine Notiz, um ihr letztes Ergebnis zu sehen.',
+        queriesWord: 'Abfragen',
+        failedWord: 'fehlgeschlagen',
+        runningCount: '{count} aktiv',
         server: 'MCP-Server „{name}“ (Opfold-Verbindung oder Agent-CLI) · Abfrage-Ordner {folder}',
-        Ask: 'Metabase fragen',
-        'New query': 'Neue Abfrage',
-        run: 'Gewählte ausführen ({count})',
-        Check: 'Abfrage-Notizen prüfen',
         Reload: 'Neu laden',
         serverAddress: 'Die Einstellung „MCP-Server“ enthält eine Adresse. Der Agent braucht einen Namen. Füge die Adresse in Einstellungen → Verbindungen mit dem Namen metabase hinzu, melde dich an und schreibe metabase in die Einstellung.',
         reading: 'Abfrage-Notizen werden gelesen …',
         emptyTitle: 'Keine Abfrage-Notizen',
-        empty: 'Kein Projekt hat eine Abfrage-Notiz in seinem Abfrage-Ordner. Starte „Neue Abfrage“ oder „Metabase fragen“ für die erste Notiz.',
+        empty: 'Kein Projekt hat eine Abfrage-Notiz in seinem Abfrage-Ordner. Frage Metabase oder lege oben eine neue Abfrage an, um die erste Notiz zu erstellen.',
         noMatch: 'Keine Abfrage-Notiz passt zu den Filtern.',
-        notes: 'Abfrage-Notizen',
-        ok: 'OK',
-        failed: 'Fehlgeschlagen',
-        lastRun: 'Letzter Lauf',
-        never: 'nie',
+        composer: 'Eine Aktion von Metabase starten',
+        prompt: 'Stelle Metabase eine Frage oder beschreibe eine neue Abfrage …',
+        ask: 'Fragen',
+        'new-query': 'Neue Abfrage',
+        import: 'Importieren',
+        check: 'Prüfen',
+        run: 'Ausführen',
         Project: 'Projekt',
+        question: 'Frage',
+        title: 'Titel',
+        request: 'Anfrage',
+        address: 'Frage in Metabase',
+        questionPlaceholder: 'Zum Beispiel: Bestellungen pro Monat in 2026, nach Land',
+        titlePlaceholder: 'Zum Beispiel: Bestellungen pro Monat',
+        requestPlaceholder: 'Was die Abfrage zählt. Nenne die Filter, den Zeitraum und die Gruppierung.',
+        addressPlaceholder: 'Die Adresse oder die ID der gespeicherten Frage',
+        startAsk: 'Fragen',
+        startNew: 'Anlegen und ausführen',
+        startImport: 'Importieren',
+        startCheck: 'Abfragen prüfen',
+        hintAsk: 'Öffnet den Chat mit der Antwort',
+        hintNew: 'Läuft im Hintergrund. Die Ansicht zeigt die neue Notiz.',
+        hintImport: 'Läuft im Hintergrund. Die Ansicht zeigt die neue Notiz.',
+        hintCheck: 'Läuft verborgen. Der Bericht kommt in den Ausgabe-Ordner des Projekts.',
+        checkText: 'Der Agent führt jede Abfrage-Notiz des Projekts mit einer Zeile aus und schreibt einen Bericht mit jeder fehlgeschlagenen Abfrage.',
+        cancel: 'Abbrechen',
+        fillIn: 'Fülle das Feld „{field}“ aus.',
+        noProject: 'Der Vault hat keinen Projekt-Ordner.',
+        started: 'Die Aktion läuft im Hintergrund. Der Tab Läufe zeigt sie.',
+        Board: 'Board',
+        Queries: 'Abfragen',
+        Runs: 'Läufe',
+        boardEmpty: 'Hefte eine Abfrage im Tab Abfragen an, um ihr Diagramm auf diesem Board zu behalten.',
+        pin: '{name} an das Board heften',
+        unpin: '{name} vom Board entfernen',
+        pinLimit: 'Das Board zeigt höchstens {count} Diagramme. Entferne zuerst ein Diagramm.',
+        search: 'Abfragen durchsuchen',
+        all: 'Alle',
         Cadence: 'Rhythmus',
         Status: 'Status',
-        all: 'Alle',
-        Note: 'Abfrage-Notiz',
+        runSelected: '{count} gewählte ausführen',
+        notes: 'Abfrage-Notizen',
+        Note: 'Abfrage',
         Kind: 'Art',
+        lastRun: 'Letzter Lauf',
         Rows: 'Zeilen',
+        ok: 'OK',
+        failed: 'Fehlgeschlagen',
         notRun: 'nicht gelaufen',
+        running: 'Läuft',
+        never: 'nie',
         selectAll: 'Jede gezeigte Notiz wählen',
         selectNote: '{name} wählen',
         selectHint: 'Wähle eine Abfrage-Notiz, um ihr letztes Ergebnis zu sehen.',
         database: 'Datenbank {id}',
-        question: 'Frage {id}',
+        questionId: 'Frage {id}',
         lastResult: 'Letztes Ergebnis',
         noResult: 'Die Notiz hat noch keine Ergebnistabelle.',
         Chart: 'Diagramm',
         Table: 'Tabelle',
+        Query: 'Abfrage',
+        savedQuestion: 'Eine gespeicherte Frage von Metabase. Die Notiz hat keinen Abfragetext.',
         runLog: 'Lauf-Protokoll',
         lastError: 'Der letzte Lauf ist fehlgeschlagen',
         openNote: 'Die Notiz öffnen',
         runAgain: 'Erneut ausführen',
-        address: 'Adresse in Metabase',
+        addressLabel: 'Adresse in Metabase',
         chartLabel: '{column} pro {key}',
         moreRows: 'Das Diagramm zeigt die ersten {count} Zeilen.',
-        running: 'Läuft',
-        runningCount: '{count} laufen',
         values: 'Werte dieses Laufs',
         valuesHint: 'Die Felder enthalten die Werte des letzten Laufs. Ändere einen Wert für diesen Lauf. Der Lauf schreibt die benutzten Werte in die Notiz.',
         valueOf: 'Wert von {name}',
         startRun: 'Mit diesen Werten ausführen',
-        noFolder: 'Der Vault hat keinen Ordner „{folder}“. Korrigiere die Einstellung „Projekt-Ordner“ des Plugins.',
-        noStarterFolder: 'Der Vault hat keinen der Projekt-Ordner {folders}. Schreibe den Projekt-Ordner deines Vaults in die Einstellung „Projekt-Ordner“ des Plugins.',
-        noPermission: 'Das Plugin hat keine Berechtigung für den Ordner „{folder}“. Es liest nur die Projekt-Ordner der Vault-Starter. Benenne den Ordner um oder öffne ein Issue in der Opfold-Bibliothek.',
         chartType: 'Diagrammart',
         bar: 'Balken',
         line: 'Linie',
@@ -320,8 +474,25 @@
         deleteNote: 'Löschen',
         deleteQuestion: 'Die Notiz „{name}“ löschen? Die App löscht die Datei {path}. Du kannst das nicht rückgängig machen.',
         deleteConfirm: 'Die Notiz löschen',
-        cancel: 'Abbrechen',
+        deleteNamed: '{name} löschen',
+        moveLabel: 'Projekt von {name}',
+        moveQuestion: 'Die Notiz „{name}“ in das Projekt {project} verschieben? Die neue Datei ist {path}. Ein Link mit dem alten Pfad funktioniert dann nicht mehr.',
+        moveConfirm: 'Die Notiz verschieben',
+        moveExists: 'Das Projekt {project} hat die Datei {path} schon. Benenne zuerst eine der Notizen um.',
+        moveRunning: 'Die Notiz läuft gerade. Verschiebe sie nach dem Lauf.',
+        moveDeleteFailed: 'Die Ansicht hat die neue Datei {path} geschrieben, konnte aber die alte Datei {old} nicht löschen. Lösche die alte Datei im Datei-Panel. {error}',
         deleteUnsupported: 'Diese Opfold-Version kann keine Datei aus einer Plugin-Ansicht löschen. Aktualisiere Opfold oder lösche die Notiz im Datei-Panel.',
+        noFolder: 'Der Vault hat keinen Ordner „{folder}“. Korrigiere die Einstellung „Projekt-Ordner“ des Plugins.',
+        noStarterFolder: 'Der Vault hat keinen der Projekt-Ordner {folders}. Schreibe den Projekt-Ordner deines Vaults in die Einstellung „Projekt-Ordner“ des Plugins.',
+        noPermission: 'Das Plugin hat keine Berechtigung für den Ordner „{folder}“. Es liest nur die Projekt-Ordner der Vault-Starter. Benenne den Ordner um oder öffne ein Issue in der Opfold-Bibliothek.',
+        runsEmpty: 'Noch kein Lauf. Hier steht jeder Lauf einer Abfrage-Notiz und jede Zeile der Lauf-Protokolle.',
+        When: 'Wann',
+        Action: 'Aktion',
+        State: 'Zustand',
+        Details: 'Details',
+        runs: 'Läufe',
+        projectTarget: 'Projekt {name}',
+        notesTarget: '{count} Abfrage-Notizen',
       },
     };
     const language = document.documentElement.lang === 'de' ? 'de' : 'en';
@@ -336,7 +507,11 @@
     const maxBars = 36;
     /** A chart with this count of rows or fewer shows the value above each bar. */
     const maxValueLabels = 14;
-    /** The chart types of the switch. */
+    /** The most charts on the board. More charts make the board slow and long. */
+    const maxPins = 8;
+    /** The most lines of the tab Runs from the run logs of the notes. */
+    const maxLogRuns = 50;
+    /** The chart types of the switch. A note keeps its type in the field `chartType` of its block, so the card of the note shows the same chart. */
     const chartTypes = ['bar', 'line', 'area', 'doughnut'];
     /**
      * The fixed colors of the doughnut slices, in this order. A validated categorical palette with a light and a dark
@@ -346,28 +521,50 @@
       light: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
       dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'],
     };
+    /**
+     * The forms of the composer. Each form has a project. `fields` holds the other inputs of the action as
+     * `[input key, label key, placeholder key, element]`.
+     */
+    const modes = {
+      ask: { fields: [['question', 'question', 'questionPlaceholder', 'textarea']], start: 'startAsk', hint: 'hintAsk' },
+      'new-query': { fields: [['title', 'title', 'titlePlaceholder', 'input'], ['request', 'request', 'requestPlaceholder', 'textarea']], start: 'startNew', hint: 'hintNew' },
+      import: { fields: [['title', 'title', 'titlePlaceholder', 'input'], ['question', 'address', 'addressPlaceholder', 'input']], start: 'startImport', hint: 'hintImport' },
+      check: { fields: [], text: 'checkText', start: 'startCheck', hint: 'hintCheck' },
+    };
 
     const state = {
       status: 'loading',
       notes: [],
+      /** The project names of the vault, for the project field of the composer. */
+      projects: [],
       settings: {},
-      filters: { project: 'all', cadence: 'all', status: 'all' },
+      /** The tab of the view. The first load selects the tab Queries. */
+      tab: '',
+      filters: { search: '', project: 'all', cadence: 'all', status: 'all' },
       checked: [],
       selected: '',
       resultView: 'chart',
       chartColumn: 1,
-      /** The chart type of each note path. A note without an entry shows a bar chart. */
-      chartTypes: {},
+      /** The query of the selected note is collapsed first. The state stays when the person selects another note. */
+      isQueryOpen: false,
+      /**
+       * The composer: its form, its project, and the typed values of each form. The view writes each typed value into
+       * `values` without a render, so a field keeps its focus and its cursor.
+       */
+      composer: { isOpen: false, mode: 'ask', project: '', values: { ask: {}, 'new-query': {}, import: {}, check: {} }, notice: '', isError: false },
       /** The path of the note that waits for the confirmation of the delete. */
       confirmDelete: '',
-      /** The values form of one note: `{ path, values }`. The view writes each typed value into `values` without a render. */
+      /** The move that waits for the confirmation: `{ path, project }` of the note and the new project, or `null`. */
+      confirmMove: null,
+      /** The project folders of the vault as `{ root, name }`. A move writes the note into the query folder of a project. */
+      projectFolders: [],
+      /** The values form of one note: `{ path, values }`. */
       runForm: null,
       /** The background runs of the actions of this plugin that run now. The app sends them with the event `actions:runs`. */
       runs: [],
       error: '',
     };
     const content = document.getElementById('content');
-    const runButton = document.getElementById('run');
 
     /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
     const h = (tag, attributes = {}, ...children) => {
@@ -377,8 +574,30 @@
         else if (value === true) element.setAttribute(name, '');
         else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
       }
-      element.append(...children.filter((child) => child !== null && child !== '' && child !== undefined));
+      element.append(...children.flat(Infinity).filter((child) => child !== null && child !== '' && child !== undefined && child !== false));
       return element;
+    };
+    /** The paths of the icons, in a 24 × 24 box with a stroke. */
+    const iconPaths = {
+      pin: 'M12 17v5M9 3h6l-1 5 3 3v2H7v-2l3-3z',
+      reload: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+      play: 'M7 5v14l11-7z',
+      chevron: 'M9 6l6 6-6 6',
+      trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+    };
+    const icon = (name) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', name === 'play' ? 'currentColor' : 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', iconPaths[name]);
+      svg.append(path);
+      return svg;
     };
     const errorText = (error) => (error instanceof Error ? error.message : String(error));
     const setState = (changes) => {
@@ -413,6 +632,38 @@
         values[listKey] = line.slice(separator + 1).trim().replace(/^["']|["']$/g, '').replace(/^\[|\]$/g, '');
       }
       return values;
+    }
+
+    /**
+     * Returns the text with one changed field of the frontmatter. An empty value removes the field. A text without
+     * frontmatter gets one.
+     */
+    function setFrontmatterValue(text, key, value) {
+      const line = value === '' ? null : `${key}: ${value}`;
+      const match = /^---\n([\s\S]*?)\n---/.exec(text);
+      if (!match) return line === null ? text : `---\n${line}\n---\n\n${text}`;
+      const lines = match[1].split('\n');
+      const index = lines.findIndex((candidate) => candidate.startsWith(`${key}:`));
+      if (index >= 0 && line === null) lines.splice(index, 1);
+      else if (index >= 0) lines[index] = line;
+      else if (line !== null) lines.push(line);
+      return `---\n${lines.join('\n')}\n---${text.slice(match[0].length)}`;
+    }
+
+    /** Returns the text with one changed field of the first `metabase-query` block. A text without the block stays the same. */
+    function setBlockField(text, key, value) {
+      const opening = '```metabase-query\n';
+      const match = /```metabase-query\n([\s\S]*?)\n```/.exec(text);
+      if (!match) return text;
+      const body = match[1];
+      const separator = body.indexOf('\n---\n');
+      const header = separator === -1 ? body : body.slice(0, separator);
+      const lines = header.split('\n');
+      const index = lines.findIndex((line) => line.includes(':') && line.slice(0, line.indexOf(':')).trim() === key);
+      if (index >= 0) lines[index] = `${key}: ${value}`;
+      else lines.push(`${key}: ${value}`);
+      const start = match.index + opening.length;
+      return text.slice(0, start) + lines.join('\n') + (separator === -1 ? '' : body.slice(separator)) + text.slice(start + body.length);
     }
 
     /** Returns the text of each `## ` section by its heading. */
@@ -450,6 +701,15 @@
       return [...new Set([...names, ...Object.keys(params)])];
     }
 
+    /**
+     * Reads one line of a run log, for example `2026-12-15 · ok · 12 rows · no change`. Returns `null` for a line without
+     * a date. The skill writes the newest line at the top, but the view sorts by the date and does not trust the order.
+     */
+    function readLogLine(line) {
+      const match = /^(\d{4}-\d{2}-\d{2})\s*·\s*(ok|failed)\b\s*·?\s*(.*)$/i.exec(line);
+      return match ? { date: match[1], status: match[2].toLowerCase(), text: match[3], line } : null;
+    }
+
     function readNote(file, text) {
       const frontmatter = readFrontmatter(text);
       const block = /```metabase-query\n([\s\S]*?)\n```/.exec(text);
@@ -465,6 +725,7 @@
       const sections = readSections(text);
       const log = (sections['Run log'] || '').split('\n').map((line) => line.replace(/^[-*]\s+/, '').trim()).filter((line) => line !== '' && !line.startsWith('|'));
       const status = ['ok', 'failed'].includes(frontmatter.lastStatus) ? frontmatter.lastStatus : 'none';
+      const query = queryParts.join('\n---\n').trim();
 
       return {
         path: file.path,
@@ -475,14 +736,18 @@
         card: fields.card || '',
         params: fields.params || '',
         url: fields.url || '',
-        query: queryParts.join('\n---\n').trim(),
-        variables: readVariables(queryParts.join('\n---\n'), readParams(fields.params || '')),
+        query,
+        variables: readVariables(query, readParams(fields.params || '')),
         cadence: frontmatter.cadence || 'none',
         lastRun: frontmatter.lastRun || '',
         rows: frontmatter.lastRows || '',
         status,
+        isPinned: frontmatter.pinned === 'true',
+        chart: chartTypes.includes(fields.chartType) ? fields.chartType : '',
         result: readTable(sections['Last result'] || ''),
         log,
+        // The newest run first. A line without a date keeps its place after the dated lines.
+        runs: log.map(readLogLine).filter((run) => run !== null).sort((left, right) => right.date.localeCompare(left.date)),
       };
     }
 
@@ -530,26 +795,47 @@
         const notes = (await Promise.all(files.map(async (file) => readNote(file, await window.opfold.call('vault.read', { path: file.path }))))).filter((note) => note !== null);
         notes.sort((left, right) => left.project.localeCompare(right.project) || left.name.localeCompare(right.name));
         const paths = notes.map((note) => note.path);
+        const projectNames = [...new Set(projects.map((project) => project.name))].sort((left, right) => left.localeCompare(right));
         setState({
           notes,
+          projects: projectNames,
+          projectFolders: projects,
           status: 'ready',
           error: '',
+          tab: state.tab || 'queries',
           checked: state.checked.filter((path) => paths.includes(path)),
           selected: paths.includes(state.selected) ? state.selected : (paths[0] ?? ''),
         });
       } catch (error) {
-        setState({ status: 'ready', error: errorText(error) });
+        setState({ status: 'ready', error: errorText(error), tab: state.tab || 'queries' });
       }
     }
 
     // ---------- Actions ----------
 
-    /** Opens the form of an action of this plugin. The user starts the action in the form. */
+    /** Opens the form of an action of this plugin in the app. The user starts the action in the form. */
     function openAction(action, inputs) {
       window.opfold.call('actions.open', { action, inputs }).catch((error) => setState({ error: errorText(error) }));
     }
 
-    const projectInput = () => (state.filters.project === 'all' ? {} : { project: state.filters.project });
+    /**
+     * Starts an action of this plugin with the values of the view. An app without the method `actions.start` opens the
+     * form of the action instead. Returns `true` when the app took the action.
+     */
+    async function startAction(action, inputs) {
+      try {
+        await window.opfold.call('actions.start', { action, inputs });
+        return true;
+      } catch (error) {
+        const text = errorText(error);
+        if (text.startsWith('unknown method')) {
+          openAction(action, inputs);
+          return true;
+        }
+        setState({ error: text });
+        return false;
+      }
+    }
 
     function openNote(path) {
       window.opfold.call('files.open', { path }).catch((error) => setState({ error: errorText(error) }));
@@ -558,7 +844,7 @@
     /** Runs one note. A note with template tags first shows the values form, so the user can change a value for this run. */
     function runNote(note) {
       if (note.variables.length === 0) {
-        openAction('run', { queries: note.path });
+        void startAction('run', { queries: note.path });
         return;
       }
       const params = readParams(note.params);
@@ -569,7 +855,7 @@
       const { path, values } = state.runForm;
       const text = Object.entries(values).filter(([, value]) => value.trim() !== '').map(([name, value]) => `${name}=${value.trim()}`).join(', ');
       setState({ runForm: null });
-      openAction('run', { queries: path, values: text });
+      void startAction('run', { queries: path, values: text });
     }
 
     async function deleteNote(note) {
@@ -584,15 +870,168 @@
       }
     }
 
-    // ---------- Render ----------
+    /** The new path of a note in the query folder of another project. Returns `null` for an unknown project. */
+    function toMovedPath(note, project) {
+      const folder = state.projectFolders.find((candidate) => candidate.name === project);
+      return folder ? `${toQueryFolder(folder.root, folder.name)}/${note.path.split('/').pop()}` : null;
+    }
 
-    const shownNotes = () =>
-      state.notes.filter(
+    /**
+     * Moves a note into the query folder of another project. The host API has no move, so the view writes the new file
+     * with the new project in the frontmatter and then deletes the old file. The view refuses a move onto an existing file.
+     */
+    async function moveNote(note, project) {
+      const path = toMovedPath(note, project);
+      if (path === null) return;
+      if (isRunning(note)) {
+        setState({ confirmMove: null, error: t('moveRunning') });
+        return;
+      }
+      try {
+        const folder = path.slice(0, path.lastIndexOf('/'));
+        if ((await listMarkdownFiles(folder)).some((entry) => entry.path === path)) {
+          setState({ confirmMove: null, error: t('moveExists', { project, path }) });
+          return;
+        }
+        const text = await window.opfold.call('vault.read', { path: note.path });
+        await window.opfold.call('vault.write', { path, text: setFrontmatterValue(text, 'project', project) });
+        try {
+          await window.opfold.call('vault.delete', { path: note.path });
+        } catch (error) {
+          setState({ confirmMove: null, selected: path, error: t('moveDeleteFailed', { path, old: note.path, error: errorText(error) }) });
+          await load();
+          return;
+        }
+        setState({ confirmMove: null, selected: path, error: '', checked: state.checked.filter((candidate) => candidate !== note.path) });
+        await load();
+      } catch (error) {
+        setState({ confirmMove: null, error: errorText(error) });
+      }
+    }
+
+    /** Writes one change of the text of a note. The view shows the change first. The file event then reads the note again. */
+    async function writeNote(note, change) {
+      try {
+        const text = await window.opfold.call('vault.read', { path: note.path });
+        const next = change(text);
+        if (next !== text) await window.opfold.call('vault.write', { path: note.path, text: next });
+      } catch (error) {
+        setState({ error: errorText(error) });
+      }
+    }
+
+    function togglePin(note) {
+      if (!note.isPinned && state.notes.filter((candidate) => candidate.isPinned).length >= maxPins) {
+        setState({ error: t('pinLimit', { count: maxPins }) });
+        return;
+      }
+      note.isPinned = !note.isPinned;
+      render();
+      void writeNote(note, (text) => setFrontmatterValue(text, 'pinned', note.isPinned ? 'true' : ''));
+    }
+
+    function setChartType(note, type) {
+      note.chart = type;
+      render();
+      void writeNote(note, (text) => setBlockField(text, 'chartType', type));
+    }
+
+    // ---------- Composer ----------
+
+    const composerProject = () => state.composer.project || (state.filters.project !== 'all' ? state.filters.project : state.projects[0] || '');
+
+    function openComposer(mode) {
+      setState({ composer: { ...state.composer, isOpen: true, mode, notice: '', isError: false } });
+      content.querySelector('.composer-body .field')?.focus();
+    }
+
+    async function startComposer() {
+      const { mode } = state.composer;
+      const definition = modes[mode];
+      const values = state.composer.values[mode];
+      const project = composerProject();
+      const fail = (notice) => setState({ composer: { ...state.composer, notice, isError: true } });
+      if (project === '') return fail(t('noProject'));
+      const missing = definition.fields.find(([key]) => (values[key] || '').trim() === '');
+      if (missing) return fail(t('fillIn', { field: t(missing[1]) }));
+
+      const inputs = { project, ...Object.fromEntries(definition.fields.map(([key]) => [key, values[key].trim()])) };
+      if (!(await startAction(mode, inputs))) return;
+      // Ask opens the chat. The other actions run in the background, so the view tells where the run shows.
+      setState({ composer: { ...state.composer, isOpen: false, values: { ...state.composer.values, [mode]: {} }, notice: mode === 'ask' ? '' : t('started'), isError: false } });
+    }
+
+    function renderComposer() {
+      const { isOpen, mode, notice, isError } = state.composer;
+      const tabs = h(
+        'div',
+        { class: 'modes', role: 'tablist', 'aria-label': t('composer') },
+        Object.keys(modes).map((id) => h('button', { type: 'button', role: 'tab', class: `mode ${isOpen && mode === id ? 'is-active' : ''}`, 'aria-selected': String(isOpen && mode === id), onclick: () => (isOpen && mode === id ? setState({ composer: { ...state.composer, isOpen: false } }) : openComposer(id)) }, t(id)))
+      );
+      const noticeElement = notice !== '' ? h('p', { class: `notice ${isError ? '' : 'info'}`, role: isError ? 'alert' : 'status' }, notice) : null;
+      if (!isOpen) {
+        return h('section', { class: 'composer', 'aria-label': t('composer') }, tabs, h('button', { type: 'button', class: 'field composer-prompt', onclick: () => openComposer('ask') }, t('prompt')), noticeElement);
+      }
+
+      const definition = modes[mode];
+      const values = state.composer.values[mode];
+      const project = composerProject();
+      const projectSelect = h(
+        'select',
+        { class: 'select', 'aria-label': t('Project'), onchange: (event) => { state.composer.project = event.target.value; } },
+        state.projects.map((name) => h('option', { value: name, selected: name === project }, name))
+      );
+      const onKeyDown = (event) => {
+        // Enter starts the action in a one-line field. A text area needs Cmd+Enter or Ctrl+Enter, so Enter keeps a new line.
+        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey || event.target.tagName === 'INPUT')) {
+          event.preventDefault();
+          void startComposer();
+        }
+      };
+      const fields = definition.fields.map(([key, label, placeholder, element]) =>
+        h(
+          'label',
+          { class: `label ${element === 'textarea' ? 'wide' : ''}` },
+          t(label),
+          h(element, { class: 'field', rows: element === 'textarea' ? '4' : null, placeholder: t(placeholder), 'aria-label': t(label), oninput: (event) => { values[key] = event.target.value; }, onkeydown: onKeyDown })
+        )
+      );
+      // A text area keeps its value as a child. An input keeps it as the property `value`.
+      for (const [index, [key, , , element]] of definition.fields.entries()) fields[index].lastChild.value = values[key] || '';
+
+      return h(
+        'section',
+        { class: 'composer', 'aria-label': t('composer'), onkeydown: (event) => { if (event.key === 'Escape') setState({ composer: { ...state.composer, isOpen: false } }); } },
+        tabs,
+        h(
+          'div',
+          { class: 'composer-body' },
+          definition.text ? h('p', { class: 'muted' }, t(definition.text)) : null,
+          h('div', { class: 'composer-grid', style: definition.text ? 'margin-top:12px' : null }, h('label', { class: 'label' }, t('Project'), projectSelect), ...fields),
+          h(
+            'div',
+            { class: 'composer-foot' },
+            h('button', { type: 'button', class: 'btn primary', onclick: () => void startComposer() }, icon('play'), t(definition.start)),
+            h('button', { type: 'button', class: 'btn ghost', onclick: () => setState({ composer: { ...state.composer, isOpen: false, notice: '' } }) }, t('cancel')),
+            h('span', { class: 'hint' }, t(definition.hint), definition.fields.some((field) => field[3] === 'textarea') ? [' · ', h('span', { class: 'kbd' }, '⌘ Enter')] : null)
+          )
+        ),
+        noticeElement
+      );
+    }
+
+    // ---------- Render helpers ----------
+
+    const shownNotes = () => {
+      const search = state.filters.search.trim().toLowerCase();
+      return state.notes.filter(
         (note) =>
+          (search === '' || note.name.toLowerCase().includes(search) || note.project.toLowerCase().includes(search)) &&
           (state.filters.project === 'all' || note.project === state.filters.project) &&
           (state.filters.cadence === 'all' || note.cadence === state.filters.cadence) &&
           (state.filters.status === 'all' || note.status === state.filters.status)
       );
+    };
 
     /**
      * Returns `true` when a background run works on the note: a run of the note, a check of its project, or the new note
@@ -606,96 +1045,86 @@
         return false;
       });
 
-    const noteBadge = (note) => (isRunning(note) ? h('span', { class: 'badge running', role: 'status' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), t('running')) : statusBadge(note.status));
-
+    const runningBadge = () => h('span', { class: 'badge running', role: 'status' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), t('running'));
     const statusBadge = (status) =>
       status === 'ok'
         ? h('span', { class: 'badge success' }, t('ok'))
         : status === 'failed'
           ? h('span', { class: 'badge danger' }, t('failed'))
           : h('span', { class: 'badge muted' }, t('notRun'));
-
-    function renderTiles() {
-      const okCount = state.notes.filter((note) => note.status === 'ok').length;
-      const failedCount = state.notes.filter((note) => note.status === 'failed').length;
-      const lastRun = state.notes.map((note) => note.lastRun).filter((date) => date !== '').sort().pop() || t('never');
-      const tile = (label, value, tone = '') => h('div', { class: `tile ${tone}` }, h('div', { class: 'tile-label' }, label), h('div', { class: 'tile-value' }, String(value)));
-      return h('div', { class: 'tiles' }, tile(t('notes'), state.notes.length), tile(t('ok'), okCount, 'success'), tile(t('failed'), failedCount, failedCount > 0 ? 'danger' : ''), tile(t('lastRun'), lastRun));
-    }
-
-    function renderFilter(key, label, values) {
+    const noteBadge = (note) => (isRunning(note) ? runningBadge() : statusBadge(note.status));
+    const selectNote = (note) => setState({ tab: 'queries', selected: note.path, chartColumn: 1, confirmDelete: '', confirmMove: null, runForm: null });
+    const pinButton = (note) =>
+      h('button', { type: 'button', class: `btn ghost icon pin ${note.isPinned ? 'is-pinned' : ''}`, 'aria-pressed': String(note.isPinned), 'aria-label': t(note.isPinned ? 'unpin' : 'pin', { name: note.name }), title: t(note.isPinned ? 'unpin' : 'pin', { name: note.name }), onclick: (event) => { event.stopPropagation(); togglePin(note); } }, icon('pin'));
+    // Without a type, a result with dates in the first column gets a line chart, and another result gets a bar chart. The card does the same.
+    const isTimeSeries = (note) => Boolean(note.result && note.result.rows.length > 0 && note.result.rows.every((row) => /^\d{4}-\d{2}/.test((row[0] || '').replace(/^`|`$/g, ''))));
+    const deleteButton = (note) =>
+      h('button', { type: 'button', class: 'btn ghost icon delete', 'aria-expanded': String(state.confirmDelete === note.path), 'aria-label': t('deleteNamed', { name: note.name }), title: t('deleteNamed', { name: note.name }), onclick: (event) => { event.stopPropagation(); setState({ confirmDelete: state.confirmDelete === note.path ? '' : note.path, runForm: null }); } }, icon('trash'));
+    /** The frame of the view cannot show a browser dialog, so the view asks in a box of its own. */
+    const renderDeleteConfirm = (note) =>
+      h(
+        'div',
+        { class: 'inset danger', role: 'alertdialog', 'aria-label': t('deleteConfirm') },
+        h('p', {}, t('deleteQuestion', { name: note.name, path: note.path })),
+        h('div', { class: 'detail-actions', style: 'margin-top:0' }, h('button', { type: 'button', class: 'btn danger primary', onclick: () => deleteNote(note) }, t('deleteConfirm')), h('button', { type: 'button', class: 'btn ghost', onclick: () => setState({ confirmDelete: '' }) }, t('cancel')))
+      );
+    /** The project select of a note. A change asks for a confirmation before the move. */
+    const projectSelect = (note) => {
       const select = h(
         'select',
-        { onchange: (event) => setState({ filters: { ...state.filters, [key]: event.target.value } }) },
-        h('option', { value: 'all' }, t('all')),
-        ...values.map((value) => h('option', { value }, value))
+        { class: 'select', 'aria-label': t('moveLabel', { name: note.name }), disabled: isRunning(note) || state.projectFolders.length < 2, onchange: (event) => setState({ confirmMove: event.target.value === note.project ? null : { path: note.path, project: event.target.value }, confirmDelete: '', runForm: null }) },
+        state.projects.map((project) => h('option', { value: project }, project))
       );
-      select.value = state.filters[key];
-      return h('label', {}, label, select);
+      select.value = state.confirmMove?.path === note.path ? state.confirmMove.project : note.project;
+      return h('label', { class: 'filter' }, h('span', {}, t('Project')), select);
+    };
+    const renderMoveConfirm = (note) => {
+      const { project } = state.confirmMove;
+      return h(
+        'div',
+        { class: 'inset', role: 'alertdialog', 'aria-label': t('moveConfirm') },
+        h('p', {}, t('moveQuestion', { name: note.name, project, path: toMovedPath(note, project) })),
+        h('div', { class: 'detail-actions', style: 'margin-top:0' }, h('button', { type: 'button', class: 'btn primary', onclick: () => void moveNote(note, project) }, t('moveConfirm')), h('button', { type: 'button', class: 'btn ghost', onclick: () => setState({ confirmMove: null }) }, t('cancel')))
+      );
+    };
+    const chartTypeOf = (note) => note.chart || (isTimeSeries(note) ? 'line' : 'bar');
+    const typeSwitch = (note) =>
+      h('div', { class: 'switch', role: 'group', 'aria-label': t('chartType') }, chartTypes.map((type) => h('button', { type: 'button', class: type === chartTypeOf(note) ? 'is-active' : '', 'aria-pressed': String(type === chartTypeOf(note)), onclick: () => setChartType(note, type) }, t(type))));
+
+    // ---------- SQL ----------
+
+    const sqlKeywords = 'select|from|where|and|or|not|as|join|left|right|full|inner|outer|cross|on|using|group|by|order|having|limit|offset|with|union|intersect|except|all|distinct|case|when|then|else|end|is|null|in|between|like|ilike|exists|asc|desc|true|false|over|partition|interval|cast|filter';
+    const sqlPattern = new RegExp(`(--[^\\n]*|/\\*[\\s\\S]*?\\*/)|('(?:''|[^'])*')|(\\{\\{\\s*\\w+\\s*\\}\\})|(\\[\\[|\\]\\])|\\b(\\d+(?:\\.\\d+)?)\\b|\\b(${sqlKeywords})\\b|\\b([a-z_]\\w*)(?=\\s*\\()`, 'gi');
+
+    /** Returns the query as a `pre` with one span for each keyword, function, text, number, comment, and template tag. */
+    function renderSql(query) {
+      const pre = h('pre', { class: 'sql' });
+      let last = 0;
+      for (const match of query.matchAll(sqlPattern)) {
+        const [text, comment, string, tag, optional, number, keyword, name] = match;
+        pre.append(query.slice(last, match.index));
+        const kind = comment ? 'c' : string ? 's' : tag ? 't' : optional ? 'o' : number ? 'n' : keyword ? 'k' : name ? 'f' : '';
+        pre.append(h('span', { class: kind }, text));
+        last = match.index + text.length;
+      }
+      pre.append(query.slice(last));
+      return pre;
     }
 
-    function renderFilters() {
-      const projects = [...new Set(state.notes.map((note) => note.project))];
-      const cadences = [...new Set(state.notes.map((note) => note.cadence))].sort();
-      return h('div', { class: 'filters' }, renderFilter('project', t('Project'), projects), renderFilter('cadence', t('Cadence'), cadences), renderFilter('status', t('Status'), ['ok', 'failed', 'none']));
-    }
-
-    function toggleChecked(path) {
-      setState({ checked: state.checked.includes(path) ? state.checked.filter((candidate) => candidate !== path) : [...state.checked, path] });
-    }
-
-    function renderList(notes) {
-      const allChecked = notes.length > 0 && notes.every((note) => state.checked.includes(note.path));
-      const head = h(
-        'tr',
-        {},
-        h('th', {}, h('input', { type: 'checkbox', 'aria-label': t('selectAll'), checked: allChecked, onchange: () => setState({ checked: allChecked ? [] : notes.map((note) => note.path) }) })),
-        h('th', {}, t('Note')),
-        h('th', { class: 'col-project' }, t('Project')),
-        h('th', {}, t('Kind')),
-        h('th', { class: 'col-cadence' }, t('Cadence')),
-        h('th', {}, t('lastRun')),
-        h('th', {}, t('Status')),
-        h('th', { class: 'col-rows cell-number' }, t('Rows'))
-      );
-      const rows = notes.map((note) =>
-        h(
-          'tr',
-          {
-            class: note.path === state.selected ? 'row is-selected' : 'row',
-            tabindex: '0',
-            'aria-selected': note.path === state.selected ? 'true' : 'false',
-            onclick: () => setState({ selected: note.path, chartColumn: 1, confirmDelete: '', runForm: null }),
-            onkeydown: (event) => {
-              if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
-              event.preventDefault();
-              setState({ selected: note.path, chartColumn: 1, confirmDelete: '', runForm: null });
-            },
-          },
-          h('td', {}, h('input', { type: 'checkbox', 'aria-label': t('selectNote', { name: note.name }), checked: state.checked.includes(note.path), onclick: (event) => event.stopPropagation(), onchange: () => toggleChecked(note.path) })),
-          h('td', { class: 'cell-title', title: note.path }, note.name),
-          h('td', { class: 'col-project muted' }, note.project),
-          h('td', {}, note.kind),
-          h('td', { class: 'col-cadence muted' }, note.cadence),
-          h('td', { class: 'muted' }, note.lastRun || t('never')),
-          h('td', {}, noteBadge(note)),
-          h('td', { class: 'col-rows cell-number' }, note.rows)
-        )
-      );
-      return h('div', { class: 'list' }, h('table', { 'aria-label': t('notes') }, h('thead', {}, head), h('tbody', {}, ...rows)));
-    }
+    // ---------- Charts ----------
 
     const toNumber = (value) => {
       const number = Number(String(value).replace(/[\s,]/g, ''));
       return value !== '' && Number.isFinite(number) ? number : null;
     };
+    const numberColumnsOf = (result) => result.columns.map((_column, index) => index).filter((index) => index > 0 && result.rows.some((row) => toNumber(row[index]) !== null));
 
-    /** The chart that the view shows. A new render destroys it and creates the next chart. */
-    let chart = null;
-    /** The chart that the next render creates after the canvas is in the document. */
-    let pendingChart = null;
-    /** The key of the last chart. Only a new note, a new type, or a new column animates the chart. */
-    let lastChartKey = '';
+    /** The charts that the view shows. A render destroys them and creates the charts of the new render. */
+    let charts = [];
+    /** The charts that the render creates after the canvases are in the document. */
+    let pendingCharts = [];
+    /** The keys of the charts of the last render. Only a new chart animates. */
+    let drawnKeys = new Set();
 
     const cssColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     /** Returns a color with an opacity. The canvas turns each CSS color into the form #rrggbb first. */
@@ -748,7 +1177,7 @@
         const colors = sliceColors[isDark() ? 'dark' : 'light'];
         return {
           type: 'doughnut',
-          data: { labels: slices.labels, datasets: [{ label: result.columns[columnIndex], data: slices.values, backgroundColor: slices.labels.map((_label, index) => (slices.isFolded && index === slices.labels.length - 1 ? muted : colors[index])), borderColor: cssColor('--opfold-surface') || cssColor('--raised'), borderWidth: 2 }] },
+          data: { labels: slices.labels, datasets: [{ label: result.columns[columnIndex], data: slices.values, backgroundColor: slices.labels.map((_label, index) => (slices.isFolded && index === slices.labels.length - 1 ? muted : colors[index])), borderColor: cssColor('--raised'), borderWidth: 2 }] },
           options: { maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'right', labels: { color: text, font, boxWidth: 10, boxHeight: 10 } }, tooltip } },
         };
       }
@@ -797,55 +1226,188 @@
     }
 
     /** A chart of one number column. The chart starts after the render puts the canvas into the document. */
-    function renderChart(note, columnIndex, type) {
+    function renderChart(note, columnIndex, type, place) {
       const label = t('chartLabel', { column: note.result.columns[columnIndex], key: note.result.columns[0] });
       const canvas = h('canvas', { role: 'img', 'aria-label': label });
-      pendingChart = { canvas, config: buildChartConfig(note.result, columnIndex, type), key: `${note.path}|${type}|${columnIndex}` };
-      return h('div', {}, h('div', { class: 'chart-box' }, canvas), note.result.rows.length > maxBars ? h('p', { class: 'muted' }, t('moreRows', { count: maxBars })) : null);
+      pendingCharts.push({ canvas, config: buildChartConfig(note.result, columnIndex, type), key: `${place}|${note.path}|${type}|${columnIndex}` });
+      return h('div', {}, h('div', { class: `chart-box ${place === 'detail' ? 'tall' : ''}` }, canvas), note.result.rows.length > maxBars ? h('p', { class: 'muted chart-note' }, t('moreRows', { count: maxBars })) : null);
     }
 
-    function startChart() {
-      chart?.destroy();
-      chart = null;
-      if (pendingChart === null || typeof window.Chart !== 'function') return;
-      const { canvas, config, key } = pendingChart;
-      pendingChart = null;
-      config.options.animation = key === lastChartKey ? false : { duration: 300 };
-      config.plugins = [valueLabels];
-      lastChartKey = key;
-      chart = new window.Chart(canvas, config);
+    function startCharts() {
+      for (const chart of charts) chart.destroy();
+      charts = [];
+      const keys = new Set();
+      if (typeof window.Chart === 'function') {
+        for (const { canvas, config, key } of pendingCharts) {
+          config.options.animation = drawnKeys.has(key) ? false : { duration: 300 };
+          config.plugins = [valueLabels];
+          charts.push(new window.Chart(canvas, config));
+          keys.add(key);
+        }
+      }
+      pendingCharts = [];
+      drawnKeys = keys;
     }
 
     function renderResultTable(result) {
       return h(
         'div',
         { class: 'result' },
-        h('table', {}, h('thead', {}, h('tr', {}, ...result.columns.map((column) => h('th', {}, column)))), h('tbody', {}, ...result.rows.map((row) => h('tr', {}, ...row.map((cell) => h('td', { class: toNumber(cell) !== null ? 'cell-number' : '' }, cell))))))
+        h('table', {}, h('thead', {}, h('tr', {}, result.columns.map((column) => h('th', {}, column)))), h('tbody', {}, result.rows.map((row) => h('tr', {}, row.map((cell) => h('td', { class: toNumber(cell) !== null ? 'cell-number' : '' }, cell))))))
       );
     }
 
+    // ---------- Header ----------
+
+    function renderHeader() {
+      const failedCount = state.notes.filter((note) => note.status === 'failed').length;
+      const lastRun = state.notes.map((note) => note.lastRun).filter((date) => date !== '').sort().pop() || t('never');
+      const server = state.settings.mcpServer || 'metabase';
+      return h(
+        'div',
+        { class: 'head' },
+        h(
+          'div',
+          { class: 'chips' },
+          h('span', { class: 'chip' }, h('b', {}, String(state.notes.length)), t('queriesWord')),
+          failedCount > 0 ? h('button', { type: 'button', class: 'chip danger', style: 'background:none;cursor:pointer', onclick: () => setState({ tab: 'queries', filters: { ...state.filters, status: 'failed' } }) }, h('b', {}, String(failedCount)), t('failedWord')) : null,
+          state.runs.length > 0 ? h('button', { type: 'button', class: 'chip running', role: 'status', style: 'background:none;cursor:pointer', onclick: () => setState({ tab: 'runs' }) }, h('span', { class: 'spinner', 'aria-hidden': 'true' }), t('runningCount', { count: state.runs.length })) : null,
+          h('span', { class: 'chip' }, t('lastRun'), h('b', {}, lastRun)),
+          h('span', { class: 'chip', title: t('server', { name: server, folder: state.settings.folder || '{{projectRoot}}/queries' }) }, h('span', { class: 'dot', 'aria-hidden': 'true' }), server)
+        ),
+        h('button', { type: 'button', class: 'btn ghost icon', 'aria-label': t('Reload'), title: t('Reload'), onclick: () => void load() }, icon('reload'))
+      );
+    }
+
+    function renderTabs() {
+      const pinCount = state.notes.filter((note) => note.isPinned).length;
+      const tab = (id, label, count, extra = null) =>
+        h('button', { type: 'button', role: 'tab', class: `tab ${state.tab === id ? 'is-active' : ''}`, 'aria-selected': String(state.tab === id), onclick: () => setState({ tab: id, confirmDelete: '' }) }, extra, t(label), count !== '' ? h('span', { class: 'count' }, String(count)) : null);
+      return h(
+        'div',
+        { class: 'tabs', role: 'tablist' },
+        tab('queries', 'Queries', state.notes.length),
+        tab('board', 'Board', pinCount),
+        tab('runs', 'Runs', state.runs.length > 0 ? state.runs.length : '', state.runs.length > 0 ? h('span', { class: 'spinner', 'aria-hidden': 'true', style: 'color:var(--accent)' }) : null)
+      );
+    }
+
+    // ---------- Board ----------
+
+    function renderBoard() {
+      const pinned = state.notes.filter((note) => note.isPinned);
+      if (pinned.length === 0) return h('div', { class: 'board-empty' }, t('boardEmpty'));
+      return h(
+        'div',
+        { class: 'board' },
+        pinned.map((note) => {
+          const columns = note.result ? numberColumnsOf(note.result) : [];
+          const body = !note.result || note.result.rows.length === 0 ? h('p', { class: 'muted' }, t('noResult')) : columns.length > 0 ? renderChart(note, columns[0], chartTypeOf(note), 'board') : renderResultTable(note.result);
+          return h(
+            'article',
+            { class: 'card', 'aria-label': note.name },
+            h('div', { class: 'card-head' }, h('button', { type: 'button', class: 'card-title', title: note.path, onclick: () => selectNote(note) }, note.name), h('div', { class: 'card-tools' }, isRunning(note) ? runningBadge() : note.status === 'failed' ? statusBadge('failed') : null, columns.length > 0 ? typeSwitch(note) : null, pinButton(note), deleteButton(note))),
+            h('p', { class: 'card-meta' }, [note.project, note.cadence, note.lastRun ? `${t('lastRun')} ${note.lastRun}` : t('notRun')].join(' · ')),
+            state.confirmDelete === note.path ? renderDeleteConfirm(note) : null,
+            h('div', { class: 'card-body' }, body)
+          );
+        })
+      );
+    }
+
+    // ---------- Queries ----------
+
+    function renderFilter(key, label, values) {
+      const select = h(
+        'select',
+        { class: 'select', 'aria-label': label, onchange: (event) => setState({ filters: { ...state.filters, [key]: event.target.value } }) },
+        h('option', { value: 'all' }, t('all')),
+        values.map(([value, text]) => h('option', { value }, text))
+      );
+      select.value = state.filters[key];
+      return h('label', { class: 'filter' }, h('span', {}, label), select);
+    }
+
+    function renderFilters() {
+      const projects = [...new Set(state.notes.map((note) => note.project))];
+      const cadences = [...new Set(state.notes.map((note) => note.cadence))].sort();
+      const search = h('input', { class: 'search', type: 'search', placeholder: t('search'), 'aria-label': t('search'), oninput: (event) => setState({ filters: { ...state.filters, search: event.target.value } }) });
+      search.value = state.filters.search;
+      return h(
+        'div',
+        { class: 'filters' },
+        search,
+        renderFilter('project', t('Project'), projects.map((project) => [project, project])),
+        renderFilter('cadence', t('Cadence'), cadences.map((cadence) => [cadence, cadence])),
+        renderFilter('status', t('Status'), [['ok', t('ok')], ['failed', t('failed')], ['none', t('notRun')]]),
+        state.checked.length > 0 ? h('button', { type: 'button', class: 'btn primary run-selected', onclick: () => void startAction('run', { queries: state.checked.join('\n') }).then((isStarted) => isStarted && setState({ checked: [] })) }, icon('play'), t('runSelected', { count: state.checked.length })) : null
+      );
+    }
+
+    function toggleChecked(path) {
+      setState({ checked: state.checked.includes(path) ? state.checked.filter((candidate) => candidate !== path) : [...state.checked, path] });
+    }
+
+    function renderList(notes) {
+      const allChecked = notes.length > 0 && notes.every((note) => state.checked.includes(note.path));
+      const head = h(
+        'tr',
+        {},
+        h('th', {}, h('input', { type: 'checkbox', 'aria-label': t('selectAll'), checked: allChecked, onchange: () => setState({ checked: allChecked ? [] : notes.map((note) => note.path) }) })),
+        h('th', {}, t('Note')),
+        h('th', { class: 'col-project' }, t('Project')),
+        h('th', {}, t('Kind')),
+        h('th', { class: 'col-cadence' }, t('Cadence')),
+        h('th', {}, t('lastRun')),
+        h('th', {}, t('Status')),
+        h('th', { class: 'col-rows cell-number' }, t('Rows')),
+        h('th', {})
+      );
+      const rows = notes.map((note) =>
+        h(
+          'tr',
+          {
+            class: note.path === state.selected ? 'row is-selected' : 'row',
+            tabindex: '0',
+            'aria-selected': note.path === state.selected ? 'true' : 'false',
+            onclick: () => selectNote(note),
+            onkeydown: (event) => {
+              if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+              event.preventDefault();
+              selectNote(note);
+            },
+          },
+          h('td', {}, h('input', { type: 'checkbox', 'aria-label': t('selectNote', { name: note.name }), checked: state.checked.includes(note.path), onclick: (event) => event.stopPropagation(), onchange: () => toggleChecked(note.path) })),
+          h('td', { class: 'cell-title', title: note.path }, note.name),
+          h('td', { class: 'col-project muted' }, note.project),
+          h('td', { class: 'muted' }, note.kind),
+          h('td', { class: 'col-cadence muted' }, note.cadence),
+          h('td', { class: 'muted' }, note.lastRun || t('never')),
+          h('td', {}, noteBadge(note)),
+          h('td', { class: 'col-rows cell-number' }, note.rows),
+          h('td', {}, pinButton(note))
+        )
+      );
+      return h('div', { class: 'table-wrap' }, h('table', { 'aria-label': t('notes') }, h('thead', {}, head), h('tbody', {}, rows)));
+    }
+
     function renderResult(note) {
-      if (!note.result || note.result.rows.length === 0) return h('p', { class: 'muted' }, t('noResult'));
-      const numberColumns = note.result.columns.map((_column, index) => index).filter((index) => index > 0 && note.result.rows.some((row) => toNumber(row[index]) !== null));
+      if (!note.result || note.result.rows.length === 0) return [h('div', { class: 'sub' }, t('lastResult')), h('p', { class: 'muted' }, t('noResult'))];
+      const numberColumns = numberColumnsOf(note.result);
       const canChart = numberColumns.length > 0;
       const view = canChart ? state.resultView : 'table';
       const column = numberColumns.includes(state.chartColumn) ? state.chartColumn : numberColumns[0];
-      const chartType = state.chartTypes[note.path] || 'bar';
       const toggle = (isActive, label, onclick) => h('button', { type: 'button', class: isActive ? 'is-active' : '', 'aria-pressed': String(isActive), onclick }, label);
-      const switchButtons = canChart
+      const controls = canChart
         ? h(
             'div',
-            { class: 'switch' },
-            h('div', { class: 'switch-group', role: 'group', 'aria-label': t('lastResult') }, toggle(view === 'chart', t('Chart'), () => setState({ resultView: 'chart' })), toggle(view === 'table', t('Table'), () => setState({ resultView: 'table' }))),
-            view === 'chart'
-              ? h('div', { class: 'switch-group', role: 'group', 'aria-label': t('chartType') }, ...chartTypes.map((type) => toggle(type === chartType, t(type), () => setState({ chartTypes: { ...state.chartTypes, [note.path]: type } }))))
-              : null,
-            view === 'chart' && numberColumns.length > 1
-              ? h('div', { class: 'switch-group', role: 'group', 'aria-label': t('Rows') }, ...numberColumns.map((index) => toggle(index === column, note.result.columns[index], () => setState({ chartColumn: index }))))
-              : null
+            { style: 'display:flex;flex-wrap:wrap;gap:6px' },
+            h('div', { class: 'switch', role: 'group', 'aria-label': t('lastResult') }, toggle(view === 'chart', t('Chart'), () => setState({ resultView: 'chart' })), toggle(view === 'table', t('Table'), () => setState({ resultView: 'table' }))),
+            view === 'chart' ? typeSwitch(note) : null,
+            view === 'chart' && numberColumns.length > 1 ? h('div', { class: 'switch', role: 'group', 'aria-label': t('Rows') }, numberColumns.map((index) => toggle(index === column, note.result.columns[index], () => setState({ chartColumn: index })))) : null
           )
         : null;
-      return h('div', {}, switchButtons, view === 'chart' ? renderChart(note, column, chartType) : renderResultTable(note.result));
+      return [h('div', { class: 'sub' }, h('span', {}, t('lastResult')), controls), view === 'chart' ? renderChart(note, column, chartTypeOf(note), 'detail') : renderResultTable(note.result)];
     }
 
     function renderRunForm() {
@@ -853,87 +1415,129 @@
       return h(
         // A div and no form: the frame of the view has no permission to submit a form. Enter in a field starts the run.
         'div',
-        { class: 'run-form', role: 'group', 'aria-label': t('values') },
+        { class: 'inset', role: 'group', 'aria-label': t('values') },
         h('p', { class: 'muted' }, t('valuesHint')),
-        ...Object.keys(values).map((name) =>
-          h('label', {}, h('code', {}, name), h('input', { type: 'text', value: values[name], 'aria-label': t('valueOf', { name }), oninput: (event) => { values[name] = event.target.value; }, onkeydown: (event) => { if (event.key === 'Enter') startRunForm(); } }))
+        h(
+          'div',
+          { class: 'values' },
+          Object.keys(values).map((name) => {
+            const input = h('input', { class: 'field', type: 'text', 'aria-label': t('valueOf', { name }), oninput: (event) => { values[name] = event.target.value; }, onkeydown: (event) => { if (event.key === 'Enter') startRunForm(); } });
+            input.value = values[name];
+            return [h('code', {}, name), input];
+          })
         ),
-        h('div', { class: 'detail-actions' }, h('button', { type: 'button', class: 'primary', onclick: startRunForm }, t('startRun')), h('button', { type: 'button', onclick: () => setState({ runForm: null }) }, t('cancel')))
+        h('div', { class: 'detail-actions', style: 'margin-top:0' }, h('button', { type: 'button', class: 'btn primary', onclick: startRunForm }, icon('play'), t('startRun')), h('button', { type: 'button', class: 'btn ghost', onclick: () => setState({ runForm: null }) }, t('cancel')))
       );
     }
 
     function renderDetail() {
       const note = state.notes.find((candidate) => candidate.path === state.selected);
-      if (!note) return h('div', { class: 'detail' }, h('p', { class: 'muted' }, t('selectHint')));
-      const meta = [note.kind, note.database ? t('database', { id: note.database }) : '', note.card ? t('question', { id: note.card }) : '', note.params, note.project].filter((part) => part !== '').join(' · ');
-      const lastLog = note.log[note.log.length - 1] || '';
+      if (!note) return h('div', { class: 'card detail' }, h('p', { class: 'muted' }, t('selectHint')));
+      const meta = [note.kind, note.database ? t('database', { id: note.database }) : '', note.card ? t('questionId', { id: note.card }) : '', note.params, note.project].filter((part) => part !== '').join(' · ');
+      const lastFailure = note.runs.find((run) => run.status === 'failed');
       return h(
         'div',
-        { class: 'detail', 'aria-label': note.name },
-        h('div', { class: 'detail-head' }, h('h2', {}, note.name), noteBadge(note)),
+        { class: 'card detail', 'aria-label': note.name },
+        h('div', { class: 'detail-head' }, h('h2', {}, note.name), h('div', { class: 'card-tools' }, noteBadge(note), pinButton(note))),
         h('p', { class: 'detail-meta' }, meta),
-        note.status === 'failed' && lastLog !== '' ? h('div', { class: 'error', role: 'status' }, h('strong', {}, t('lastError')), '\n', lastLog) : null,
+        note.status === 'failed' && lastFailure ? h('div', { class: 'error', role: 'status' }, h('strong', {}, t('lastError')), '\n', lastFailure.line) : null,
         h(
           'div',
           { class: 'detail-actions' },
-          h('button', { type: 'button', class: 'primary', disabled: isRunning(note), 'aria-expanded': note.variables.length > 0 ? String(state.runForm?.path === note.path) : null, onclick: () => runNote(note) }, t('runAgain')),
-          h('button', { type: 'button', onclick: () => openNote(note.path) }, t('openNote')),
-          h('button', { type: 'button', class: 'danger', 'aria-expanded': String(state.confirmDelete === note.path), onclick: () => setState({ confirmDelete: note.path, runForm: null }) }, t('deleteNote'))
+          h('button', { type: 'button', class: 'btn primary', disabled: isRunning(note), 'aria-expanded': note.variables.length > 0 ? String(state.runForm?.path === note.path) : null, onclick: () => runNote(note) }, icon('play'), t('runAgain')),
+          h('button', { type: 'button', class: 'btn', onclick: () => openNote(note.path) }, t('openNote')),
+          h('button', { type: 'button', class: 'btn ghost danger', 'aria-expanded': String(state.confirmDelete === note.path), onclick: () => setState({ confirmDelete: note.path, confirmMove: null, runForm: null }) }, t('deleteNote')),
+          projectSelect(note)
         ),
         state.runForm?.path === note.path ? renderRunForm() : null,
-        // The frame of the view cannot show a browser dialog, so the view asks in a box of its own.
-        state.confirmDelete === note.path
-          ? h(
-              'div',
-              { class: 'confirm', role: 'alertdialog', 'aria-label': t('deleteConfirm') },
-              h('p', {}, t('deleteQuestion', { name: note.name, path: note.path })),
-              h('div', { class: 'detail-actions' }, h('button', { type: 'button', class: 'danger primary', onclick: () => deleteNote(note) }, t('deleteConfirm')), h('button', { type: 'button', onclick: () => setState({ confirmDelete: '' }) }, t('cancel')))
-            )
-          : null,
-        h('h3', {}, t('lastResult')),
+        state.confirmDelete === note.path ? renderDeleteConfirm(note) : null,
+        state.confirmMove?.path === note.path ? renderMoveConfirm(note) : null,
         renderResult(note),
-        note.log.length > 0 ? h('h3', {}, t('runLog')) : null,
-        note.log.length > 0 ? h('ul', { class: 'log' }, ...note.log.slice(-5).reverse().map((line) => h('li', {}, line))) : null,
-        note.url ? h('h3', {}, t('address')) : null,
+        h('button', { type: 'button', class: 'sub sub-toggle', 'aria-expanded': String(state.isQueryOpen), onclick: () => setState({ isQueryOpen: !state.isQueryOpen }) }, icon('chevron'), t('Query')),
+        state.isQueryOpen ? (note.query !== '' ? renderSql(note.query) : h('p', { class: 'muted' }, t('savedQuestion'))) : null,
+        note.log.length > 0 ? h('div', { class: 'sub' }, t('runLog')) : null,
+        note.log.length > 0 ? h('ul', { class: 'log' }, (note.runs.length > 0 ? note.runs.map((run) => run.line) : note.log).slice(0, 5).map((line) => h('li', {}, line))) : null,
+        note.url ? h('div', { class: 'sub' }, t('addressLabel')) : null,
         note.url ? h('p', { class: 'address muted' }, note.url) : null
       );
     }
 
+    function renderQueries() {
+      const notes = shownNotes();
+      return [renderFilters(), h('div', { class: 'layout' }, notes.length > 0 ? renderList(notes) : h('p', { class: 'state' }, t('noMatch')), renderDetail())];
+    }
+
+    // ---------- Runs ----------
+
+    /** The note of a vault path, or a stand-in with the file name for a path without a note. */
+    const noteOf = (path) => state.notes.find((note) => note.path === path) || { path, name: path.split('/').pop().replace(/\.md$/, '') };
+    const noteLink = (note) => (state.notes.includes(note) ? h('button', { type: 'button', class: 'link', onclick: () => selectNote(note) }, note.name) : h('span', {}, note.name));
+
+    function runTarget(run) {
+      if (run.actionId === 'run') {
+        const paths = (run.inputs.queries || '').split('\n').map((path) => path.trim()).filter((path) => path !== '');
+        return paths.length === 1 ? noteLink(noteOf(paths[0])) : t('notesTarget', { count: paths.length });
+      }
+      if (run.actionId === 'check') return t('projectTarget', { name: run.inputs.project || '' });
+      return run.inputs.title || run.inputs.question || '';
+    }
+
+    function renderRuns() {
+      const active = [...state.runs].sort((left, right) => right.startedAt.localeCompare(left.startedAt));
+      const logged = state.notes
+        .flatMap((note) => note.runs.map((run) => ({ ...run, note })))
+        .sort((left, right) => right.date.localeCompare(left.date))
+        .slice(0, maxLogRuns);
+      if (active.length === 0 && logged.length === 0) return h('div', { class: 'board-empty' }, t('runsEmpty'));
+      const time = (iso) => {
+        const date = new Date(iso);
+        return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(language, { dateStyle: 'short', timeStyle: 'short' });
+      };
+      const rows = [
+        ...active.map((run) =>
+          h('tr', {}, h('td', { class: 'muted' }, time(run.startedAt)), h('td', {}, runTarget(run)), h('td', { class: 'muted' }, modes[run.actionId] || run.actionId === 'run' ? t(run.actionId) : run.actionId), h('td', {}, runningBadge()), h('td', { class: 'muted' }, run.inputs.values || ''))
+        ),
+        ...logged.map((run) => h('tr', {}, h('td', { class: 'muted' }, run.date), h('td', {}, noteLink(run.note)), h('td', { class: 'muted' }, t('run')), h('td', {}, statusBadge(run.status)), h('td', { class: 'muted', style: 'white-space:normal' }, run.text))),
+      ];
+      return h(
+        'div',
+        { class: 'table-wrap' },
+        h('table', { 'aria-label': t('runs') }, h('thead', {}, h('tr', {}, h('th', {}, t('When')), h('th', {}, t('Note')), h('th', {}, t('Action')), h('th', {}, t('State')), h('th', {}, t('Details')))), h('tbody', {}, rows))
+      );
+    }
+
+    // ---------- Render ----------
+
     function render() {
       // A render without a chart part leaves no chart to start.
-      pendingChart = null;
-      runButton.textContent = t('run', { count: state.checked.length });
-      runButton.disabled = state.checked.length === 0;
-      const runningCount = document.getElementById('running');
-      runningCount.hidden = state.runs.length === 0;
-      runningCount.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), t('runningCount', { count: state.runs.length }));
-      document.getElementById('server').textContent = t('server', { name: state.settings.mcpServer || 'metabase', folder: state.settings.folder || '{{projectRoot}}/queries' });
-
-      const parts = [];
+      pendingCharts = [];
+      const parts = [renderHeader()];
       // A common mistake: the setting holds the address of the server. The agent finds the tools only by a name.
       if (/^https?:\/\//.test(state.settings.mcpServer || '')) parts.push(h('div', { class: 'notice', role: 'alert' }, t('serverAddress')));
       if (state.error !== '') parts.push(h('div', { class: 'notice', role: 'alert' }, state.error));
+      parts.push(renderComposer());
       if (state.status === 'loading' && state.notes.length === 0) parts.push(h('p', { class: 'state', role: 'status' }, t('reading')));
-      if (state.status === 'ready' && state.notes.length === 0 && state.error === '') parts.push(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t('empty')));
-      if (state.notes.length > 0) {
-        const notes = shownNotes();
-        parts.push(renderTiles(), renderFilters());
-        parts.push(h('div', { class: 'layout' }, notes.length > 0 ? renderList(notes) : h('p', { class: 'state' }, t('noMatch')), renderDetail()));
+      else if (state.status === 'ready' && state.notes.length === 0 && state.runs.length === 0) {
+        if (state.error === '') parts.push(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t('empty')));
+      } else {
+        parts.push(renderTabs());
+        if (state.tab === 'board') parts.push(renderBoard());
+        else if (state.tab === 'runs') parts.push(renderRuns());
+        else parts.push(...renderQueries());
       }
 
-      // A new render replaces the elements, so the focus goes back to the element with the same label.
-      const focusLabel = document.activeElement?.getAttribute('aria-label');
+      // A new render replaces the elements, so the focus goes back to the element with the same label, with its cursor.
+      const active = document.activeElement;
+      const focusLabel = active?.getAttribute('aria-label');
+      const selection = typeof active?.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
       content.replaceChildren(...parts);
-      startChart();
-      if (focusLabel) content.querySelector(`[aria-label="${CSS.escape(focusLabel)}"]`)?.focus();
+      startCharts();
+      if (focusLabel) {
+        const target = content.querySelector(`[aria-label="${CSS.escape(focusLabel)}"]`);
+        target?.focus();
+        if (selection && typeof target?.setSelectionRange === 'function') target.setSelectionRange(...selection);
+      }
     }
-
-    for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
-    document.getElementById('ask').addEventListener('click', () => openAction('ask', projectInput()));
-    document.getElementById('new-query').addEventListener('click', () => openAction('new-query', projectInput()));
-    document.getElementById('check').addEventListener('click', () => openAction('check', projectInput()));
-    runButton.addEventListener('click', () => openAction('run', { queries: state.checked.join('\n') }));
-    document.getElementById('reload').addEventListener('click', load);
 
     // An agent run changes a query note. The view then reads the notes again, so the status stays current.
     let reloadTimer = 0;
@@ -948,7 +1552,7 @@
       reloadTimer = setTimeout(load, 500);
     });
 
-    // The app sends a new theme without a reload. The canvas does not read CSS variables, so the chart draws again.
+    // The app sends a new theme without a reload. The canvas does not read CSS variables, so the charts draw again.
     const themeStyle = document.getElementById('opfold-theme');
     if (themeStyle) new MutationObserver(() => render()).observe(themeStyle, { childList: true, characterData: true, subtree: true });
 
