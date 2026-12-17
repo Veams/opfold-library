@@ -11,12 +11,12 @@ Das Plugin hält wiederkehrende Metabase-Abfragen als Notizen im Vault. Ein Agen
 
 | Berechtigung | Wozu die Ansicht sie braucht |
 | --- | --- |
-| `vault.read:02 Projects` | Die Ansicht liest die Abfrage-Notizen im Abfrage-Ordner jedes Projekts. |
+| `vault.write:02 Projects` | Die Ansicht liest die Abfrage-Notizen im Abfrage-Ordner jedes Projekts. Der Button **Löschen** löscht eine Abfrage-Notiz. Die Ansicht ändert keine andere Datei. |
 | `files.open` | **Die Notiz öffnen** zeigt eine Notiz im Dateibereich. |
 | `actions.open` | Die Buttons der Ansicht öffnen das Formular einer Aktion. Die Aktion startet erst, wenn du **Starten** wählst. |
 | `events:files:changed` | Die Ansicht liest die Notizen neu, wenn ein Agentenlauf eine Notiz ändert. |
 
-Die Ansicht hat keinen Netzwerkzugriff. Sie liest nur die Notizen.
+Die Ansicht hat keinen Netzwerkzugriff. Sie liest die Notizen und löscht eine Notiz erst nach deiner Bestätigung.
 
 ## Metabase verbinden
 
@@ -30,6 +30,7 @@ Ein MCP-Server deiner Agent-CLI mit demselben Namen funktioniert auch. Siehe die
 
 - Eine Metabase-Instanz mit dem MCP-Server.
 - Eine Opfold-Version mit der Kartenbutton-Art `action` und der Host-Methode `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In einer älteren Version funktionieren **Erneut ausführen** und die Buttons der Ansicht nicht.
+- Für den Button **Löschen**: eine Opfold-Version mit der Host-Methode `vault.delete` ([Veams/opfold#201](https://github.com/Veams/opfold/pull/201)). Eine ältere Version zeigt eine Meldung. Lösche die Notiz dann im Datei-Panel.
 - Die Ansicht findet die Projekte im Ordner `02 Projects`. Ein Vault mit einem anderen Projektordner zeigt keine Abfrage-Notizen in der Ansicht. Die Aktionen und die Karten funktionieren trotzdem.
 
 Das Plugin speichert kein Token und kein Passwort. Die Agent-CLI hält die Anmeldung. Jeder Aufruf läuft mit den Metabase-Rechten der Person, die sich angemeldet hat.
@@ -42,7 +43,10 @@ Das Icon des Plugins öffnet die Ansicht im Hauptbereich:
 - Die Filter wählen ein Projekt, einen Rhythmus und einen Status.
 - Die Tabelle listet jede Abfrage-Notiz mit Art, Rhythmus, letztem Lauf, Status und Anzahl der Zeilen. Wähle Notizen mit den Kästchen und dann **Gewählte ausführen**.
 - Ein Klick auf eine Zeile zeigt die Notiz rechts. Ein schmales Fenster zeigt sie unter der Liste. Der Bereich zeigt das letzte Ergebnis als Diagramm oder Tabelle, die letzten Zeilen des Lauf-Protokolls und den Fehler eines fehlgeschlagenen Laufs.
+- Das Diagramm hat vier Arten: Balken, Linie, Fläche und Ring. Der Umschalter steht über dem Diagramm. Die Ansicht behält die Art jeder Notiz, bis die Ansicht schließt. Die x-Achse blendet Beschriftungen aus, die nicht passen. So überlappen die Beschriftungen nie. Ein Ring zeigt höchstens acht Teile. Die Zeilen nach der siebten Zeile bilden den Teil „Andere“.
+- **Löschen** fragt nach einer Bestätigung. Dann löscht die App die Notiz-Datei. Du kannst das in Opfold nicht rückgängig machen.
 - **Metabase fragen**, **Neue Abfrage** und **Abfrage-Notizen prüfen** öffnen das Formular der Aktion. Das gewählte Projekt des Filters füllt das Formular.
+- Die Ansicht zeichnet die Diagramme mit [Chart.js](https://www.chartjs.org) 4.6.3 (MIT-Lizenz). Die Ansicht enthält die Bibliothek, weil eine Plugin-Ansicht keine Datei laden kann.
 - Die Ansicht nutzt den Hintergrund und die Farben von Opfold. Sie folgt einem Wechsel des Designs ohne Neuladen.
 
 ## Aktionen

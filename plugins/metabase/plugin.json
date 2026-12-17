@@ -1,7 +1,7 @@
 {
   "id": "metabase",
   "name": "Metabase",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Keeps recurring Metabase queries as notes of the vault. An agent asks questions, runs the queries, and checks the query notes with the Metabase MCP server.",
   "author": "Opfold",
   "keywords": [
@@ -20,7 +20,7 @@
     "entry": "view.html"
   },
   "permissions": [
-    "vault.read:02 Projects",
+    "vault.write:02 Projects",
     "files.open",
     "actions.open",
     "events:files:changed"
