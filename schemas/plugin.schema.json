@@ -35,7 +35,7 @@
       "items": {
         "type": "string",
         "anyOf": [
-          { "enum": ["notify", "files.open", "pages", "worktrees", "actions.open"] },
+          { "enum": ["notify", "files.open", "pages", "worktrees", "actions.open", "actions.start"] },
           { "enum": ["events:files:changed", "events:chat:session-changed", "events:inbox:changed", "events:pages:changed"] },
           { "pattern": "^vault\\.(read|write):(?![\\\\/.])(?![a-zA-Z]:).+" }
         ]
