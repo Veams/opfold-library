@@ -57,7 +57,7 @@ The library is public. Each plugin with code runs on the computers of its users.
 
 - The code does what the README says.
 - The plugin asks only for the permissions that it uses.
-- The code is readable. The library does not take minified code or obfuscated code.
+- The code is readable. The library does not take minified code or obfuscated code. One exception: a view can hold a published open-source library in its own `<script>` element, because a view cannot load a file. A comment above the element names the package, the version, the license, and the SHA-256 of the original file. The maintainer compares the hash with the published file.
 - The plugin does not send vault data to a server without a clear statement in the README.
 
 ## After the merge

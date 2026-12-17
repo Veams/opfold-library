@@ -11,12 +11,12 @@ The plugin keeps recurring Metabase queries as notes of the vault. An agent answ
 
 | Permission | Why the view needs it |
 | --- | --- |
-| `vault.read:02 Projects` | The view reads the query notes in the query folder of each project. |
+| `vault.write:02 Projects` | The view reads the query notes in the query folder of each project. The button **Delete** deletes a query note. The view changes no other file. |
 | `files.open` | **Open the note** shows a note in the file panel. |
 | `actions.open` | The buttons of the view open the form of an action. The action starts only when you select **Start**. |
 | `events:files:changed` | The view reads the notes again after an agent run changes a note. |
 
-The view has no network access. It reads only the notes.
+The view has no network access. It reads the notes, and it deletes a note only after you confirm it.
 
 ## Connect Metabase
 
@@ -30,6 +30,7 @@ An MCP server of your agent CLI with the same name also works. See the [Metabase
 
 - A Metabase instance with the MCP server.
 - A version of Opfold with the card button kind `action` and the host method `actions.open` ([Veams/opfold#195](https://github.com/Veams/opfold/pull/195)). In an older version, **Run again** and the buttons of the view do not work.
+- For the button **Delete**: a version of Opfold with the host method `vault.delete` ([Veams/opfold#201](https://github.com/Veams/opfold/pull/201)). An older version shows a message. Delete the note in the file panel instead.
 - The view finds the projects in the folder `02 Projects`. A vault with another project folder shows no query notes in the view. The actions and the cards still work.
 
 The plugin stores no token and no password. The agent CLI holds the sign-in. Each call runs with the Metabase permissions of the person who signed in.
@@ -42,7 +43,10 @@ The icon of the plugin opens the view in the main area:
 - The filters select a project, a cadence, and a status.
 - The table lists each query note with its kind, its cadence, its last run, its status, and its count of rows. Select notes with the checkboxes, then select **Run selected**.
 - A click on a row shows the note on the right. A narrow window shows it below the list. The panel shows the last result as a chart or as a table, the last lines of the run log, and the error of a failed run.
+- The chart has four types: bar, line, area, and doughnut. The type switch is above the chart. The view keeps the type of each note until the view closes. The x-axis hides the labels that do not fit, so the labels never overlap. A doughnut shows at most eight slices. The rows after the seventh row go into the slice "Other".
+- **Delete** asks for a confirmation. Then the app deletes the note file. You cannot undo this in Opfold.
 - **Ask Metabase**, **New query**, and **Check the query notes** open the form of the action. The selected project of the filter fills the form.
+- The view draws the charts with [Chart.js](https://www.chartjs.org) 4.6.3 (MIT License). The view holds the library, because a plugin view cannot load a file.
 - The view uses the background and the colors of Opfold. It follows a theme change without a reload.
 
 ## Actions
