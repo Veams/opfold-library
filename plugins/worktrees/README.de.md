@@ -23,7 +23,8 @@ Eine Zeile pro Worktree in jedem Projekt-Repository:
 | Alter | Das Datum des letzten Commits im Worktree |
 | Änderungen | Die Zahl der geänderten und der neuen Dateien (`git status`) |
 
-Der Haupt-Checkout eines Repositorys ist nicht in der Liste.
+Der Haupt-Checkout eines Repositorys ist nicht in der Liste. Oben zeigt die Ansicht die Zahl aller Worktrees, der
+sauberen Worktrees, der geänderten Worktrees und die gemessene Größe.
 
 ## So entfernst du einen Worktree
 
@@ -33,6 +34,20 @@ Der Haupt-Checkout eines Repositorys ist nicht in der Liste.
 Das Plugin führt `git worktree remove` ohne die Option force aus. Git verweigert das Entfernen eines Worktrees mit
 einer geänderten oder einer neuen Datei. Darum kann das Plugin keine Arbeit entfernen, die nicht committet ist. Der
 Branch bleibt im Repository.
+
+## So entfernst du alle sauberen Worktrees
+
+1. Wähle oben in der Ansicht **Alle sauberen entfernen**. Die Schaltfläche zeigt die Zahl der sauberen Worktrees.
+2. Wähle **Alle entfernen**, um zu bestätigen.
+
+Das Plugin entfernt die sauberen Worktrees nacheinander mit demselben Git-Befehl. Ein Worktree mit einer geänderten
+oder einer neuen Datei bleibt. Wenn Git einen Worktree verweigert, zeigt die Ansicht den Fehler, und das Plugin macht
+mit dem nächsten Worktree weiter.
+
+## Theme
+
+Die Ansicht nutzt die Farben des Opfold-Themes und hat einen transparenten Hintergrund. Sie wechselt mit dem hellen und
+dem dunklen Theme der App.
 
 ## Grenzen
 

@@ -22,7 +22,8 @@ One row for each worktree of each project repository:
 | Age | The date of the last commit of the worktree |
 | Changes | The count of the changed and the new files (`git status`) |
 
-The main checkout of a repository is not in the list.
+The main checkout of a repository is not in the list. The top of the view shows the count of all worktrees, of the clean
+worktrees, of the changed worktrees, and the measured size.
 
 ## How to remove a worktree
 
@@ -31,6 +32,19 @@ The main checkout of a repository is not in the list.
 
 The plugin runs `git worktree remove` without the force option. Git refuses a worktree with a changed file or a new
 file, so the plugin cannot remove work that is not committed. The branch stays in the repository.
+
+## How to remove all clean worktrees
+
+1. Select **Remove all clean** at the top of the view. The button shows the count of the clean worktrees.
+2. Select **Remove all** to confirm.
+
+The plugin removes the clean worktrees one after the other with the same git command. A worktree with a changed file or
+a new file stays. When git refuses a worktree, the view shows the error, and the plugin continues with the next worktree.
+
+## Theme
+
+The view uses the colors of the Opfold theme and has a transparent background. It changes with the light theme and the
+dark theme of the app.
 
 ## Limits
 
