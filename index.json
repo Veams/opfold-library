@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-17T19:09:33.190Z",
+  "generatedAt": "2026-12-19T11:09:46.101Z",
   "entries": [
     {
       "kind": "bundle",
@@ -184,14 +184,14 @@
     {
       "kind": "plugin",
       "id": "worktrees",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": {
         "en": "Worktrees",
         "de": "Worktrees"
       },
       "description": {
-        "en": "Lists each git worktree of the project repositories with its task, its branch, its size, and its age. One button removes a clean worktree.",
-        "de": "Listet jeden Git-Worktree der Projekt-Repositorys mit seiner Aufgabe, seinem Branch, seiner Größe und seinem Alter auf. Eine Schaltfläche entfernt einen sauberen Worktree."
+        "en": "Lists each git worktree of the project repositories with its task, its branch, its size, and its age. One button removes a clean worktree, and one button removes all clean worktrees.",
+        "de": "Listet jeden Git-Worktree der Projekt-Repositorys mit seiner Aufgabe, seinem Branch, seiner Größe und seinem Alter auf. Eine Schaltfläche entfernt einen sauberen Worktree, und eine Schaltfläche entfernt alle sauberen Worktrees."
       },
       "author": "Opfold",
       "keywords": [
@@ -207,8 +207,8 @@
       ],
       "hasCode": true,
       "folder": "plugins/worktrees",
-      "tag": "plugins/worktrees/v1.0.0",
-      "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+      "tag": "plugins/worktrees/v1.1.0",
+      "commit": "57b7eb7f5acc0fddfc561dc10d5b8e4167f4885d"
     }
   ]
 }
