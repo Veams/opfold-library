@@ -6,5 +6,5 @@ msgstr ""
 msgid "Worktrees"
 msgstr "Worktrees"
 
-msgid "Lists each git worktree of the project repositories with its task, its branch, its size, and its age. One button removes a clean worktree."
-msgstr "Listet jeden Git-Worktree der Projekt-Repositorys mit seiner Aufgabe, seinem Branch, seiner Größe und seinem Alter auf. Eine Schaltfläche entfernt einen sauberen Worktree."
+msgid "Lists each git worktree of the project repositories with its task, its branch, its size, and its age. One button removes a clean worktree, and one button removes all clean worktrees."
+msgstr "Listet jeden Git-Worktree der Projekt-Repositorys mit seiner Aufgabe, seinem Branch, seiner Größe und seinem Alter auf. Eine Schaltfläche entfernt einen sauberen Worktree, und eine Schaltfläche entfernt alle sauberen Worktrees."

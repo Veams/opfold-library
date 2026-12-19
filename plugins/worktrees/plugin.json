@@ -1,8 +1,8 @@
 {
   "id": "worktrees",
   "name": "Worktrees",
-  "version": "1.0.0",
-  "description": "Lists each git worktree of the project repositories with its task, its branch, its size, and its age. One button removes a clean worktree.",
+  "version": "1.1.0",
+  "description": "Lists each git worktree of the project repositories with its task, its branch, its size, and its age. One button removes a clean worktree, and one button removes all clean worktrees.",
   "author": "Opfold",
   "keywords": [
     "git",
