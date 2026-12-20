@@ -1,0 +1,37 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Code Graph"
+msgstr "Code Graph"
+
+msgid "Builds a code index of a project repository with the CodeGraph CLI. With the index, an agent finds symbols, callers, and the effect of a change without a read of each file. Only a project with code_graph: true uses the index."
+msgstr "Erstellt mit der CodeGraph-CLI einen Code-Index eines Projekt-Repositorys. Mit dem Index findet ein Agent Symbole, Aufrufer und die Folgen einer Änderung, ohne jede Datei zu lesen. Nur ein Projekt mit code_graph: true benutzt den Index."
+
+msgid "CodeGraph CLI"
+msgstr "CodeGraph-CLI"
+
+msgid "Code Graph repository check"
+msgstr "Repository-Prüfung für Code Graph"
+
+msgid "Set up the code graph"
+msgstr "Code Graph einrichten"
+
+msgid "Builds the code index in the main checkout and sets code_graph: true in the project note."
+msgstr "Erstellt den Code-Index im Haupt-Checkout und setzt code_graph: true in der Projektnotiz."
+
+msgid "Sync the code graph"
+msgstr "Code Graph synchronisieren"
+
+msgid "Updates the code index with the files that changed after the last sync."
+msgstr "Aktualisiert den Code-Index mit den Dateien, die sich nach dem letzten Sync geändert haben."
+
+msgid "Code graph freshness"
+msgstr "Code-Graph-Aktualität"
+
+msgid "The code graphs with changed files or a failed sync, each with a Sync button. Select a project to show only that project."
+msgstr "Die Code Graphs mit geänderten Dateien oder einem fehlgeschlagenen Sync, jeder mit einem Button Sync. Wähle ein Projekt, um nur dieses Projekt zu zeigen."
+
+msgid "Project"
+msgstr "Projekt"

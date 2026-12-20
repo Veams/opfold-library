@@ -1,0 +1,171 @@
+{
+  "id": "code-graph",
+  "name": "Code Graph",
+  "version": "1.0.0",
+  "description": "Builds a code index of a project repository with the CodeGraph CLI. With the index, an agent finds symbols, callers, and the effect of a change without a read of each file. Only a project with code_graph: true uses the index.",
+  "author": "Opfold",
+  "keywords": [
+    "code",
+    "codegraph",
+    "code index",
+    "symbols",
+    "callers",
+    "impact",
+    "mcp"
+  ],
+  "icon": "code-graph",
+  "enabledByDefault": false,
+  "ui": {
+    "title": "Code Graph",
+    "entry": "view.html"
+  },
+  "permissions": [
+    "projects",
+    "projects.write:code_graph",
+    "commands",
+    "files.open"
+  ],
+  "contributes": {
+    "menuItems": [
+      {
+        "menu": "project-actions",
+        "title": "Set up the code graph",
+        "description": "Builds the code index in the main checkout and sets code_graph: true in the project note.",
+        "steps": [
+          {
+            "command": "prepare"
+          },
+          {
+            "command": "init"
+          },
+          {
+            "setProperty": {
+              "key": "code_graph",
+              "value": "true"
+            }
+          }
+        ],
+        "when": {
+          "repo": true,
+          "codeGraph": false
+        }
+      },
+      {
+        "menu": "project-actions",
+        "title": "Sync the code graph",
+        "description": "Updates the code index with the files that changed after the last sync.",
+        "steps": [
+          {
+            "command": "sync"
+          }
+        ],
+        "when": {
+          "codeGraph": true
+        }
+      }
+    ],
+    "skills": [
+      {
+        "name": "code-graph-index",
+        "folder": "skills/code-graph-index"
+      }
+    ],
+    "widgets": [
+      {
+        "id": "freshness",
+        "title": "Code graph freshness",
+        "description": "The code graphs with changed files or a failed sync, each with a Sync button. Select a project to show only that project.",
+        "entry": "widget.html",
+        "minColumns": 4,
+        "defaultColumns": 5,
+        "multiple": true,
+        "inputs": [
+          {
+            "key": "project",
+            "label": "Project",
+            "placeholder": "",
+            "required": false,
+            "kind": "project"
+          }
+        ]
+      }
+    ],
+    "binaries": [
+      {
+        "id": "codegraph",
+        "title": "CodeGraph CLI",
+        "command": "codegraph",
+        "installCommand": "npm install -g @colbymchenry/codegraph",
+        "homepage": "https://github.com/colbymchenry/codegraph"
+      },
+      {
+        "id": "code-graph-prepare",
+        "title": "Code Graph repository check",
+        "script": ".opfold/plugins/code-graph/scripts/prepare-repo.mjs"
+      }
+    ],
+    "commands": [
+      {
+        "id": "prepare",
+        "title": "Prepare the repository for the code graph",
+        "binary": "code-graph-prepare",
+        "args": [
+          "{{project.repo}}"
+        ],
+        "inputLabel": ""
+      },
+      {
+        "id": "init",
+        "title": "Build the code graph",
+        "binary": "codegraph",
+        "args": [
+          "init",
+          "{{project.repo}}"
+        ],
+        "inputLabel": ""
+      },
+      {
+        "id": "status",
+        "title": "Show the code graph state",
+        "binary": "codegraph",
+        "args": [
+          "status",
+          "--json",
+          "{{project.repo}}"
+        ],
+        "inputLabel": ""
+      },
+      {
+        "id": "sync",
+        "title": "Sync the code graph",
+        "binary": "codegraph",
+        "args": [
+          "sync",
+          "{{project.repo}}"
+        ],
+        "inputLabel": ""
+      },
+      {
+        "id": "rebuild",
+        "title": "Rebuild the code graph",
+        "binary": "codegraph",
+        "args": [
+          "index",
+          "--force",
+          "{{project.repo}}"
+        ],
+        "inputLabel": ""
+      },
+      {
+        "id": "unlock",
+        "title": "Unlock the code graph",
+        "binary": "codegraph",
+        "args": [
+          "unlock",
+          "{{project.repo}}"
+        ],
+        "inputLabel": ""
+      }
+    ]
+  }
+}

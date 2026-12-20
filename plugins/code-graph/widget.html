@@ -1,0 +1,347 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the widget runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-raised: #f6f8fa;
+    --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
+    --fallback-accent-contrast: #ffffff;
+    --fallback-danger: #cf222e;
+    --fallback-warning: #9a6700;
+    --fallback-success: #1a7f37;
+    --fallback-info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-raised: #161b22;
+    --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
+    --fallback-accent-contrast: #0d1117;
+    --fallback-danger: #f85149;
+    --fallback-warning: #d29922;
+    --fallback-success: #3fb950;
+    --fallback-info: #4493f8;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
+    --accent-contrast: var(--opfold-accent-contrast, var(--fallback-accent-contrast));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --warning: var(--opfold-warning, var(--fallback-warning));
+    --success: var(--opfold-success, var(--fallback-success));
+    --info: var(--opfold-info, var(--fallback-info));
+  }
+
+  * { box-sizing: border-box; }
+
+  /* The card of the dashboard has the padding, so the page has none. */
+  body {
+    margin: 0;
+    background: transparent;
+    color: var(--text);
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  p { margin: 0; }
+  code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  button { font: inherit; color: inherit; }
+  .btn { display: inline-flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); color: var(--text); font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn svg { width: 13px; height: 13px; flex: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .state { display: flex; gap: 8px; align-items: center; padding: 6px 0; color: var(--muted); }
+  .state svg { width: 15px; height: 15px; flex: none; color: var(--success); }
+  .notice { padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border)); border-radius: 8px; color: var(--muted); }
+  .notice strong { display: block; color: var(--warning); }
+  .notice code { user-select: all; overflow-wrap: anywhere; }
+
+  .rows { display: grid; }
+  .row { display: grid; grid-template-columns: minmax(90px, 160px) minmax(60px, 1fr) auto; gap: 12px; align-items: center; padding: 7px 0; }
+  .row + .row { border-top: 1px solid var(--border); }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .lane { display: grid; gap: 3px; min-width: 0; }
+  .meta { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+  .meta.error { color: var(--danger); }
+  .meta .pending { color: var(--warning); }
+
+  .track { height: 8px; border-radius: 4px; background: var(--hover); }
+  .age { display: block; height: 8px; border-radius: 4px; }
+  .age.fresh { background: var(--success); }
+  .age.aging { background: var(--warning); }
+  .age.stale { background: var(--danger); opacity: 0.8; }
+
+  .running { position: relative; display: block; overflow: hidden; height: 8px; border-radius: 4px; background: var(--hover); }
+  .running::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 30%; border-radius: 4px; background: var(--info); animation: run 1.2s ease-in-out infinite; }
+  @keyframes run { from { left: -30%; } to { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .running::after { width: 100%; animation: none; opacity: 0.6; } }
+
+  .footer { display: flex; justify-content: flex-end; padding-top: 6px; }
+</style>
+
+<div id="content" aria-live="polite"></div>
+
+<script>
+  (() => {
+    const installCommand = 'npm install -g @colbymchenry/codegraph';
+    const texts = {
+      en: {
+        reading: 'Checking the code graphs…',
+        upToDate: 'Each code graph is up to date ({count}).',
+        upToDateOne: 'The code graph of {project} is up to date.',
+        noIndex: 'No project has a code graph. Open the Code Graph view to set up a project.',
+        noProject: 'The project {project} has no code graph.',
+        cliTitle: 'The CodeGraph CLI is not on this computer',
+        cliText: 'Install the CLI in a terminal:',
+        changedFiles: '{count} changed files',
+        synced: 'Last sync {age}',
+        never: 'never',
+        sync: 'Sync',
+        syncAll: 'Sync all ({count})',
+        syncName: 'Sync {project}',
+        exitCode: 'codegraph stopped with the exit code {code}.',
+      },
+      de: {
+        reading: 'Code Graphs werden geprüft …',
+        upToDate: 'Jeder Code Graph ist aktuell ({count}).',
+        upToDateOne: 'Der Code Graph von {project} ist aktuell.',
+        noIndex: 'Kein Projekt hat einen Code Graph. Öffne die Ansicht Code Graph, um ein Projekt einzurichten.',
+        noProject: 'Das Projekt {project} hat keinen Code Graph.',
+        cliTitle: 'Die CodeGraph-CLI ist auf diesem Computer nicht installiert',
+        cliText: 'Installiere die CLI in einem Terminal:',
+        changedFiles: '{count} geänderte Dateien',
+        synced: 'Letzter Sync {age}',
+        never: 'nie',
+        sync: 'Sync',
+        syncAll: 'Alle synchronisieren ({count})',
+        syncName: '{project} synchronisieren',
+        exitCode: 'codegraph endete mit dem Exit-Code {code}.',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+
+    /** The age bar is full at this count of days, the same scale as in the view of the plugin. */
+    const maxDays = 220;
+    /** The count of `codegraph status` runs at the same time. Each run starts a process. */
+    const statusRunLimit = 3;
+    /** The project of this widget copy. An empty value shows each project. */
+    const project = window.opfold.widget?.inputs?.project ?? '';
+
+    /*
+     * One row for each project with `code_graph: true` and an index:
+     *   - `synced`: the change time of the file `.codegraph/codegraph.db`, the time of the last sync.
+     *   - `pending`: the count of the files that changed after the last sync.
+     *   - `isSyncing`: `true` while the sync runs.
+     *   - `error`: the error of the last command, or an empty text.
+     */
+    const state = { status: 'loading', rows: [], cliMissing: false };
+    const content = document.getElementById('content');
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value === true) element.setAttribute(name, '');
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== ''));
+      return element;
+    };
+
+    const iconPaths = {
+      sync: ['M3 12a9 9 0 0 1 15-6.7L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-15 6.7L3 16', 'M8 16H3v5'],
+      check: ['M20 6 9 17l-5-5'],
+    };
+    const icon = (name) => {
+      const namespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(namespace, 'svg');
+      for (const [key, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) {
+        svg.setAttribute(key, value);
+      }
+      for (const data of iconPaths[name]) {
+        const path = document.createElementNS(namespace, 'path');
+        path.setAttribute('d', data);
+        svg.append(path);
+      }
+      return svg;
+    };
+
+    const errorText = (error) => (error instanceof Error ? error.message : String(error));
+    const ageDays = (row) => (row.synced ? (Date.now() - row.synced.getTime()) / 86400000 : maxDays);
+    const freshness = (row) => {
+      const days = ageDays(row);
+      return days < 7 ? 'fresh' : days < 45 ? 'aging' : 'stale';
+    };
+
+    /** Returns the time since the last sync as a text, for example "3 weeks ago". */
+    function formatAge(row) {
+      if (!row.synced) return t('never');
+      const format = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+      const minutes = Math.round((Date.now() - row.synced.getTime()) / 60000);
+      if (minutes < 60) return format.format(-minutes, 'minute');
+      const hours = Math.round(minutes / 60);
+      if (hours < 24) return format.format(-hours, 'hour');
+      const days = Math.round(hours / 24);
+      if (days < 14) return format.format(-days, 'day');
+      if (days < 60) return format.format(-Math.round(days / 7), 'week');
+      return format.format(-Math.round(days / 30), 'month');
+    }
+
+    /** A row needs a sync when files changed after the last sync, or when the last command failed. */
+    const needsSync = (row) => row.pending > 0 || row.error !== '' || row.isSyncing;
+
+    /** Runs one command of the plugin for a project. A missing CLI shows the install notice. */
+    async function runCommand(command, name) {
+      try {
+        const result = await window.opfold.call('commands.run', { command, project: name });
+        if (result.exitCode !== 0) {
+          // The error output names the error. A CLI without error output writes it as the last line of its output.
+          const lastLine = (text) => text.split('\n').filter((line) => line.trim() !== '').at(-1)?.trim() ?? '';
+          throw new Error(lastLine(result.stderr) || lastLine(result.stdout) || t('exitCode', { code: result.exitCode }));
+        }
+        return result.stdout;
+      } catch (error) {
+        if (errorText(error).startsWith('CLI not found')) state.cliMissing = true;
+        throw error;
+      }
+    }
+
+    /** Reads the file time of the index and the count of the changed files of one row. */
+    async function readIndex(row) {
+      const file = await window.opfold.call('projects.fileInfo', { project: row.name, path: '.codegraph/codegraph.db' });
+      row.synced = file.exists ? new Date(file.modified) : null;
+      const stdout = await runCommand('status', row.name);
+      const changes = JSON.parse(stdout.slice(stdout.indexOf('{'))).pendingChanges;
+      row.pending = changes ? changes.added + changes.modified + changes.removed : 0;
+    }
+
+    /** Runs `work` for each item, with at most `limit` items at the same time. */
+    async function runLimited(items, limit, work) {
+      const queue = [...items];
+      const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+        while (queue.length > 0) await work(queue.shift());
+      });
+      await Promise.all(workers);
+    }
+
+    async function load() {
+      try {
+        const projects = await window.opfold.call('projects.list');
+        const rows = projects
+          .filter((candidate) => candidate.codeGraph && (project === '' || candidate.name === project))
+          .map((candidate) => ({ name: candidate.name, synced: null, pending: 0, isSyncing: false, error: '' }));
+        await runLimited(rows, statusRunLimit, async (row) => {
+          try {
+            await readIndex(row);
+          } catch (error) {
+            if (!state.cliMissing) row.error = errorText(error);
+          }
+        });
+        state.rows = rows;
+      } catch (error) {
+        state.rows = [];
+        state.error = errorText(error);
+      }
+      state.status = 'ready';
+      render();
+    }
+
+    /** Syncs the index of one row, then reads the count of the changed files again. */
+    async function sync(row) {
+      Object.assign(row, { isSyncing: true, error: '' });
+      render();
+      try {
+        await runCommand('sync', row.name);
+        await readIndex(row);
+      } catch (error) {
+        row.error = errorText(error);
+      }
+      row.isSyncing = false;
+      render();
+    }
+
+    /** Syncs the rows one after the other, so the computer runs one sync at a time. */
+    async function syncAll(rows) {
+      for (const row of rows) await sync(row);
+    }
+
+    function renderRow(row) {
+      const width = Math.max(4, Math.min(100, (ageDays(row) / maxDays) * 100));
+      const meta = row.error !== ''
+        ? h('span', { class: 'meta error', title: row.error }, row.error)
+        : h('span', { class: 'meta' }, row.pending > 0 ? h('span', { class: 'pending' }, t('changedFiles', { count: row.pending })) : '', row.pending > 0 ? ' · ' : '', t('synced', { age: formatAge(row) }));
+      return h(
+        'div',
+        { class: 'row' },
+        h('span', { class: 'name', title: row.name }, row.name),
+        h(
+          'div',
+          { class: 'lane' },
+          row.isSyncing ? h('span', { class: 'running' }) : h('div', { class: 'track' }, h('span', { class: `age ${freshness(row)}`, style: `width: ${width}%` })),
+          meta,
+        ),
+        h(
+          'button',
+          { class: 'btn primary', type: 'button', disabled: row.isSyncing || state.cliMissing, 'aria-label': t('syncName', { project: row.name }), onclick: () => sync(row) },
+          icon('sync'),
+          t('sync'),
+        ),
+      );
+    }
+
+    function render() {
+      if (state.status === 'loading') {
+        content.replaceChildren(h('p', { class: 'state' }, t('reading')));
+        return;
+      }
+
+      const parts = [];
+      if (state.cliMissing) parts.push(h('div', { class: 'notice' }, h('strong', {}, t('cliTitle')), t('cliText'), ' ', h('code', {}, installCommand)));
+      if (state.error) parts.push(h('p', { class: 'meta error' }, state.error));
+
+      // The oldest sync comes first, the same order as in the view of the plugin.
+      const stale = state.rows.filter(needsSync).sort((first, second) => ageDays(second) - ageDays(first));
+      if (state.rows.length === 0 && !state.error) {
+        parts.push(h('p', { class: 'state' }, project === '' ? t('noIndex') : t('noProject', { project })));
+      } else if (stale.length === 0) {
+        parts.push(h('p', { class: 'state' }, icon('check'), project === '' ? t('upToDate', { count: state.rows.length }) : t('upToDateOne', { project })));
+      } else {
+        parts.push(h('div', { class: 'rows' }, ...stale.map(renderRow)));
+        const waiting = stale.filter((row) => !row.isSyncing);
+        if (stale.length > 1) {
+          parts.push(
+            h('div', { class: 'footer' }, h('button', { class: 'btn', type: 'button', disabled: waiting.length === 0 || state.cliMissing, onclick: () => syncAll(waiting) }, icon('sync'), t('syncAll', { count: waiting.length }))),
+          );
+        }
+      }
+      content.replaceChildren(...parts);
+    }
+
+    render();
+    load();
+  })();
+</script>

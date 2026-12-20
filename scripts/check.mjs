@@ -28,7 +28,7 @@ const builtinPluginIds = [
 ];
 
 /** The permissions without a value. */
-const simplePermissions = ['notify', 'files.open', 'pages', 'worktrees', 'actions.open', 'actions.start'];
+const simplePermissions = ['notify', 'files.open', 'pages', 'worktrees', 'actions.open', 'actions.start', 'projects', 'commands'];
 
 /** The core events that a plugin can get with the permission `events:<name>`. */
 const eventNames = ['files:changed', 'chat:session-changed', 'inbox:changed', 'pages:changed'];
@@ -111,6 +111,10 @@ function checkPlugin(entry) {
     }
   }
 
+  for (const skill of manifest.contributes?.skills ?? []) checkSkill(entry, skill);
+  for (const item of manifest.contributes?.menuItems ?? []) checkMenuItem(entry, item, manifest.contributes ?? {}, manifest.permissions ?? []);
+  checkWidgets(entry, manifest.contributes?.widgets ?? []);
+
   if (manifest.permissions !== undefined) {
     if (!Array.isArray(manifest.permissions)) report(entry, '"permissions" must be a list of texts');
     else for (const permission of manifest.permissions) if (!isValidPermission(permission)) report(entry, `unknown permission: ${String(permission)}`);
@@ -124,6 +128,80 @@ function checkBundle(entry) {
   if (!fs.existsSync(path.join(entry.path, 'README.md'))) report(entry, 'the README.md is missing');
   if (typeof manifest.name !== 'object' || manifest.name === null) report(entry, '"name" must be an object with the texts of each language, for example { "en": "…" }');
   if (typeof manifest.description !== 'object' || manifest.description === null) report(entry, '"description" must be an object with the texts of each language');
+}
+
+/**
+ * Checks one skill of a plugin. The app copies the skill folder into the skills folder of the vault, so the name must be
+ * a safe folder name, and the file SKILL.md must have the same name.
+ */
+function checkSkill(entry, skill) {
+  const name = String(skill?.name);
+
+  if (!idPattern.test(name)) {
+    report(entry, `the skill name "${name}" can have only small letters, digits, and hyphens`);
+    return;
+  }
+
+  checkEntryFile(entry, typeof skill.folder === 'string' ? `${skill.folder}/SKILL.md` : undefined, `folder of the skill ${name}`);
+
+  const file = typeof skill.folder === 'string' ? path.join(entry.path, skill.folder, 'SKILL.md') : '';
+
+  if (file === '' || !fs.existsSync(file)) return;
+
+  const frontmatterName = /^---\n[\s\S]*?^name:\s*(.+?)\s*$/m.exec(fs.readFileSync(file, 'utf8'))?.[1];
+
+  if (frontmatterName !== name) report(entry, `the SKILL.md of the skill ${name} must have "name: ${name}" in its frontmatter`);
+}
+
+/** Checks one menu item of a plugin. The rules are the rules of `getBlockActionError` of the app. */
+function checkMenuItem(entry, item, contributes, permissions) {
+  if (item?.menu !== 'project-actions') report(entry, `a menu item names an unknown menu: ${String(item?.menu)}`);
+
+  // An item starts an action of the plugin, or it runs steps: commands of the plugin and project values.
+  if (item?.steps === undefined) {
+    if (!(contributes.actions ?? []).some((action) => action.id === item?.action)) report(entry, `a menu item names an unknown action: ${String(item?.action)}`);
+
+    return;
+  }
+
+  if (typeof item.title !== 'string' || item.title.trim() === '' || !Array.isArray(item.steps) || item.steps.length === 0) {
+    report(entry, 'a menu item with steps needs a title and one step or more');
+
+    return;
+  }
+
+  for (const step of item.steps) {
+    if (typeof step?.command === 'string') {
+      if (!(contributes.commands ?? []).some((command) => command.id === step.command)) report(entry, `a menu step names an unknown command: ${step.command}`);
+    } else if (typeof step?.setProperty?.key === 'string' && typeof step.setProperty.value === 'string') {
+      if (!permissions.includes(`projects.write:${step.setProperty.key}`)) {
+        report(entry, `a menu step sets ${step.setProperty.key} without the permission projects.write:${step.setProperty.key}`);
+      }
+    } else {
+      report(entry, 'a menu step needs "command" or "setProperty"');
+    }
+  }
+}
+
+/** Checks the dashboard widgets. The rules are the rules of `getWidgetError` of the app. */
+function checkWidgets(entry, widgets) {
+  const ids = new Set();
+
+  for (const widget of widgets) {
+    const id = String(widget?.id);
+
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(id) || ids.has(id)) report(entry, `a widget needs a unique id of small letters, digits, and hyphens: ${id}`);
+    ids.add(id);
+    if (typeof widget?.title !== 'string' || widget.title.trim() === '') report(entry, `the widget ${id} needs a title`);
+    checkEntryFile(entry, widget?.entry, `widgets.${id}.entry`);
+
+    const min = widget?.minColumns;
+
+    if (!Number.isInteger(min) || min < 1 || min > 12) report(entry, `the widget ${id} needs "minColumns" from 1 to 12`);
+    if (widget?.defaultColumns !== undefined && (!Number.isInteger(widget.defaultColumns) || widget.defaultColumns < min || widget.defaultColumns > 12)) {
+      report(entry, `the widget ${id} needs "defaultColumns" from "minColumns" to 12`);
+    }
+  }
 }
 
 /** Checks a path of the manifest that names a file of the plugin. */
@@ -148,6 +226,7 @@ function isValidPermission(permission) {
   const value = permission.slice(separator + 1);
 
   if (kind === 'events') return eventNames.includes(value);
+  if (kind === 'projects.write') return /^[a-z0-9][a-z0-9_-]*$/.test(value);
   if (kind !== 'vault.read' && kind !== 'vault.write') return false;
 
   const parts = value.split(/[\\/]/).filter((part) => part !== '' && part !== '.');
