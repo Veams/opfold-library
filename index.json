@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-19T11:09:46.101Z",
+  "generatedAt": "2026-12-20T18:47:14.026Z",
   "entries": [
     {
       "kind": "bundle",
@@ -85,6 +85,39 @@
       "folder": "bundles/metabase",
       "tag": "bundles/metabase/v1.2.0",
       "commit": "5e738e7c7f79d485738a7ce65fca242bc4d09540"
+    },
+    {
+      "kind": "plugin",
+      "id": "code-graph",
+      "version": "1.0.0",
+      "name": {
+        "en": "Code Graph",
+        "de": "Code Graph"
+      },
+      "description": {
+        "en": "Builds a code index of a project repository with the CodeGraph CLI. With the index, an agent finds symbols, callers, and the effect of a change without a read of each file. Only a project with code_graph: true uses the index.",
+        "de": "Erstellt mit der CodeGraph-CLI einen Code-Index eines Projekt-Repositorys. Mit dem Index findet ein Agent Symbole, Aufrufer und die Folgen einer Änderung, ohne jede Datei zu lesen. Nur ein Projekt mit code_graph: true benutzt den Index."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "code",
+        "codegraph",
+        "code index",
+        "symbols",
+        "callers",
+        "impact",
+        "mcp"
+      ],
+      "permissions": [
+        "projects",
+        "projects.write:code_graph",
+        "commands",
+        "files.open"
+      ],
+      "hasCode": true,
+      "folder": "plugins/code-graph",
+      "tag": "plugins/code-graph/v1.0.0",
+      "commit": "8cd6cdc1f867ff2df8c9bd3e9b5245e929538178"
     },
     {
       "kind": "plugin",
