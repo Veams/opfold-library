@@ -1,22 +1,23 @@
 {
   "id": "developers",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "kind": "pack",
   "author": "Opfold",
-  "keywords": ["development", "backend", "frontend", "devops", "testing", "personas", "git", "terminal"],
+  "keywords": ["development", "backend", "frontend", "devops", "testing", "personas", "git", "terminal", "code graph"],
   "name": {
     "en": "Developers",
     "de": "Entwicklung"
   },
   "description": {
-    "en": "The personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert, and Testing Expert, and the plugins Git, Worktrees, PR reviews, and Terminal. The bundle installs the plugins Worktrees and PR reviews from the Opfold library.",
-    "de": "Die Personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert und Testing Expert sowie die Plugins Git, Worktrees, PR-Reviews und Terminal. Das Bundle installiert die Plugins Worktrees und PR-Reviews aus der Opfold-Bibliothek."
+    "en": "The personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert, and Testing Expert, and the plugins Git, Worktrees, PR reviews, Code Graph, and Terminal. The bundle installs the plugins Worktrees, PR reviews, and Code Graph from the Opfold library.",
+    "de": "Die Personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert und Testing Expert sowie die Plugins Git, Worktrees, PR-Reviews, Code Graph und Terminal. Das Bundle installiert die Plugins Worktrees, PR-Reviews und Code Graph aus der Opfold-Bibliothek."
   },
   "languages": ["en", "de"],
   "plugins": {
     "git": true,
     "worktrees": true,
     "pr-reviews": true,
+    "code-graph": true,
     "terminal": true
   }
 }

@@ -16,6 +16,7 @@ A bundle for Opfold. It adds the generic personas for software development and t
 | Plugin | Terminal, a built-in plugin of the app | turned on |
 | Plugin | Worktrees, a plugin of the Opfold library | installed and turned on |
 | Plugin | PR reviews, a plugin of the Opfold library | installed and turned on |
+| Plugin | Code Graph, a plugin of the Opfold library | installed and turned on |
 
 `<context>` is the context folder of the vault, for example `00 Context`.
 
@@ -31,7 +32,7 @@ A persona of this bundle names no language, no framework, and no product. A proj
 
 ## Install
 
-This bundle is the folder `bundles/developers/` of the Opfold library `Veams/opfold-library`. The tag `bundles/developers/v1.0.0` marks the version 1.0.0.
+This bundle is the folder `bundles/developers/` of the Opfold library `Veams/opfold-library`. The tag `bundles/developers/v1.1.0` marks the version 1.1.0.
 
 The developer starter of Opfold installs this bundle when it creates a vault.
 
@@ -40,8 +41,8 @@ In the app, open **Bundles**, select **Add a bundle**, and search for **Develope
 With the CLI:
 
 ```sh
-opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/developers#bundles/developers/v1.0.0' --dry-run yes
-opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/developers#bundles/developers/v1.0.0'
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/developers#bundles/developers/v1.1.0' --dry-run yes
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/developers#bundles/developers/v1.1.0'
 ```
 
 The first command shows each resource and each conflict. The second command installs.
@@ -52,4 +53,5 @@ Warning: `--dry-run` needs the value `yes`. Without the value, the command insta
 
 - **Existing files:** the install skips each file that the vault has already, for example the Principal Architect of the bundle Insights team. The skipped copy has the same rules with the same ids.
 - **Plugins:** the bundle turns a plugin on and never off. The plugins stay on when you remove the bundle.
-- **Git:** the plugins Worktrees and PR reviews need a project with a local repository.
+- **Git:** the plugins Worktrees, PR reviews, and Code Graph need a project with a local repository.
+- **Code Graph:** the plugin needs the CodeGraph CLI. It does not install the CLI. Its settings show the install command `npm install -g @colbymchenry/codegraph`. A project uses the index only with `code_graph: true` in its project note.
