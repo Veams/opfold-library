@@ -1,19 +1,19 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-20T18:47:14.026Z",
+  "generatedAt": "2026-12-20T18:50:43.912Z",
   "entries": [
     {
       "kind": "bundle",
       "id": "developers",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": {
         "en": "Developers",
         "de": "Entwicklung"
       },
       "description": {
-        "en": "The personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert, and Testing Expert, and the plugins Git, Worktrees, PR reviews, and Terminal. The bundle installs the plugins Worktrees and PR reviews from the Opfold library.",
-        "de": "Die Personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert und Testing Expert sowie die Plugins Git, Worktrees, PR-Reviews und Terminal. Das Bundle installiert die Plugins Worktrees und PR-Reviews aus der Opfold-Bibliothek."
+        "en": "The personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert, and Testing Expert, and the plugins Git, Worktrees, PR reviews, Code Graph, and Terminal. The bundle installs the plugins Worktrees, PR reviews, and Code Graph from the Opfold library.",
+        "de": "Die Personas Principal Architect, Backend Expert, Frontend Expert, DevOps Expert und Testing Expert sowie die Plugins Git, Worktrees, PR-Reviews, Code Graph und Terminal. Das Bundle installiert die Plugins Worktrees, PR-Reviews und Code Graph aus der Opfold-Bibliothek."
       },
       "author": "Opfold",
       "keywords": [
@@ -24,13 +24,14 @@
         "testing",
         "personas",
         "git",
-        "terminal"
+        "terminal",
+        "code graph"
       ],
       "permissions": [],
       "hasCode": false,
       "folder": "bundles/developers",
-      "tag": "bundles/developers/v1.0.0",
-      "commit": "ffaef290646c17bf800eb9ddda43f0edfdfebd85"
+      "tag": "bundles/developers/v1.1.0",
+      "commit": "e76403d4434714aed10aa15e93c89af15d6267e3"
     },
     {
       "kind": "bundle",
