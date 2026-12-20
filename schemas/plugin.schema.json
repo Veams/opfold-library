@@ -35,15 +35,87 @@
       "items": {
         "type": "string",
         "anyOf": [
-          { "enum": ["notify", "files.open", "pages", "worktrees", "actions.open", "actions.start"] },
+          { "enum": ["notify", "files.open", "pages", "worktrees", "actions.open", "actions.start", "projects", "commands"] },
           { "enum": ["events:files:changed", "events:chat:session-changed", "events:inbox:changed", "events:pages:changed"] },
-          { "pattern": "^vault\\.(read|write):(?![\\\\/.])(?![a-zA-Z]:).+" }
+          { "pattern": "^vault\\.(read|write):(?![\\\\/.])(?![a-zA-Z]:).+" },
+          { "pattern": "^projects\\.write:[a-z0-9][a-z0-9_-]*$" }
         ]
       }
     },
     "contributes": {
-      "description": "The actions, settings, blocks, prompt templates, and binaries of the plugin. See the plugin development page of the Opfold docs.",
-      "type": "object"
+      "description": "The actions, settings, blocks, prompt templates, binaries, and skills of the plugin. See the plugin development page of the Opfold docs.",
+      "type": "object",
+      "properties": {
+        "menuItems": {
+          "description": "Items that the plugin adds to a menu of the app. An item starts an action of the plugin, or it runs \"steps\" without an agent: a command of the plugin, or a value of the project note. \"when\" shows the item only for a project with these values.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["menu"],
+            "properties": {
+              "menu": { "enum": ["project-actions"] },
+              "action": { "type": "string" },
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    { "type": "object", "required": ["command"], "properties": { "command": { "type": "string" } } },
+                    {
+                      "type": "object",
+                      "required": ["setProperty"],
+                      "properties": {
+                        "setProperty": {
+                          "type": "object",
+                          "required": ["key", "value"],
+                          "properties": { "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" }, "value": { "type": "string" } }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "when": {
+                "type": "object",
+                "properties": { "repo": { "type": "boolean" }, "codeGraph": { "type": "boolean" } }
+              }
+            },
+            "oneOf": [{ "required": ["action"] }, { "required": ["title", "steps"] }]
+          }
+        },
+        "widgets": {
+          "description": "Widgets that the user can place on the dashboard. \"entry\" is an HTML file of the plugin. \"minColumns\" is the smallest width in columns of the grid of twelve columns. \"multiple\" allows more than one copy. Each copy has its own values of \"inputs\".",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "entry", "minColumns"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "entry": { "type": "string" },
+              "minColumns": { "type": "integer", "minimum": 1, "maximum": 12 },
+              "defaultColumns": { "type": "integer", "minimum": 1, "maximum": 12 },
+              "multiple": { "type": "boolean" },
+              "inputs": { "type": "array" }
+            }
+          }
+        },
+        "skills": {
+          "description": "Skills that the app copies into the skills folder of the vault while the plugin is on. \"folder\" is relative to the plugin folder and holds the file SKILL.md.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "folder"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "folder": { "type": "string" }
+            }
+          }
+        }
+      }
     }
   }
 }

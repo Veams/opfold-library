@@ -1,0 +1,729 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the view runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-surface: #ffffff;
+    --fallback-raised: #f6f8fa;
+    --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
+    --fallback-accent-contrast: #ffffff;
+    --fallback-danger: #cf222e;
+    --fallback-warning: #9a6700;
+    --fallback-success: #1a7f37;
+    --fallback-info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-surface: #0d1117;
+    --fallback-raised: #161b22;
+    --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
+    --fallback-accent-contrast: #0d1117;
+    --fallback-danger: #f85149;
+    --fallback-warning: #d29922;
+    --fallback-success: #3fb950;
+    --fallback-info: #4493f8;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --surface: var(--opfold-surface, var(--fallback-surface));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
+    --accent-contrast: var(--opfold-accent-contrast, var(--fallback-accent-contrast));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --warning: var(--opfold-warning, var(--fallback-warning));
+    --success: var(--opfold-success, var(--fallback-success));
+    --info: var(--opfold-info, var(--fallback-info));
+  }
+
+  * { box-sizing: border-box; }
+
+  /* The background stays transparent, so the view has the background of the app. */
+  body {
+    margin: 0;
+    padding: 16px 24px 32px;
+    background: transparent;
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h2, p { margin: 0; }
+  code { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  /* ---------- Controls ---------- */
+  button { font: inherit; color: inherit; }
+  .btn { display: inline-flex; gap: 6px; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  .btn.icon { width: 32px; padding: 0; justify-content: center; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { color: var(--text); }
+  .btn.small { height: 26px; padding: 0 10px; font-size: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Header ---------- */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; justify-content: space-between; }
+  .hint { max-width: 80ch; color: var(--muted); font-size: 13px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  .notice { margin-top: 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .banner { display: grid; gap: 8px; margin-top: 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--border)); border-radius: 10px; background: color-mix(in srgb, var(--warning) 8%, transparent); }
+  .banner strong { display: flex; gap: 8px; align-items: center; color: var(--warning); }
+  .banner strong svg { width: 16px; height: 16px; }
+  .command { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); user-select: all; overflow-wrap: anywhere; }
+  .state { padding: 48px 0; color: var(--muted); text-align: center; }
+  .state strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+  /* ---------- Freshness list ---------- */
+  #content { margin-top: 20px; }
+  .panel { padding: 4px 14px; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--surface) 60%, transparent); }
+  .trow { display: grid; grid-template-columns: minmax(140px, 200px) minmax(180px, 1fr) 76px; gap: 18px; align-items: center; padding: 10px 0; }
+  .trow + .trow { border-top: 1px solid var(--border); }
+  .trow.scale { padding: 6px 0 2px; }
+  .trow-name { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+  .trow-name strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .trow-bar { display: grid; gap: 4px; min-width: 0; }
+  .trow-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: var(--muted); font-size: 12px; }
+  .trow-actions { position: relative; display: flex; justify-content: flex-end; gap: 4px; }
+
+  .marks { position: relative; height: 16px; color: var(--faint); font-size: 11px; }
+  .marks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .marks span:first-child { transform: none; }
+
+  .track { height: 10px; border-radius: 5px; background: var(--hover); }
+  .age { display: block; height: 10px; border-radius: 5px; }
+  .age.fresh { background: var(--success); }
+  .age.aging { background: var(--warning); }
+  .age.stale { background: var(--danger); opacity: 0.8; }
+  .age.unknown { width: 100%; background: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 12px); }
+  .age-text.fresh { color: var(--success); }
+  .age-text.aging { color: var(--warning); }
+  .age-text.stale { color: var(--danger); }
+
+  .running { position: relative; display: block; overflow: hidden; height: 4px; border-radius: 2px; background: var(--hover); }
+  .running::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 30%; border-radius: 2px; background: var(--info); animation: run 1.2s ease-in-out infinite; }
+  @keyframes run { from { left: -30%; } to { left: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .running::after { width: 100%; animation: none; opacity: 0.6; } }
+
+  .badge { display: inline-flex; gap: 6px; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.success { color: var(--success); }
+  .badge.warning { color: var(--warning); }
+  .badge.info { color: var(--info); }
+  .badge.danger { color: var(--danger); }
+  .badge.neutral { color: var(--muted); }
+  .error { color: var(--danger); overflow-wrap: anywhere; }
+  .pending { color: var(--warning); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .few { display: inline-flex; gap: 4px; align-items: center; color: var(--warning); }
+  .few svg { width: 12px; height: 12px; }
+
+  /* ---------- Actions menu ---------- */
+  .menu { position: absolute; top: 36px; right: 0; z-index: 10; display: grid; min-width: 260px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--opfold-surface-raised, var(--fallback-raised)); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
+  .menu-group { padding: 6px 10px 4px; color: var(--faint); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .menu-item { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px 16px; white-space: nowrap; align-items: center; padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; text-align: left; cursor: pointer; }
+  .menu-item:hover:not(:disabled), .menu-item:focus-visible { background: var(--hover); outline: none; }
+  .menu-item:disabled { opacity: 0.45; cursor: default; }
+  .menu-item svg { width: 15px; height: 15px; }
+  .menu-item small { color: var(--faint); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .menu-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+
+  /* ---------- Not set up ---------- */
+  .section-title { display: flex; gap: 8px; align-items: baseline; margin: 24px 0 10px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .section-title span { color: var(--faint); font-weight: 500; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; gap: 8px; align-items: center; padding: 3px 3px 3px 12px; border: 1px dashed var(--border); border-radius: 999px; }
+  .chip .btn { border-radius: 999px; }
+  .footnote { margin-top: 18px; color: var(--faint); font-size: 12px; }
+</style>
+
+<div class="toolbar">
+  <p class="hint" data-text="description"></p>
+  <div class="tools">
+    <button id="sync-all" class="btn" type="button"></button>
+    <button id="reload" class="btn icon" type="button"></button>
+  </div>
+</div>
+<div id="messages" aria-live="polite"></div>
+<div id="content" aria-live="polite"></div>
+
+<script>
+  (() => {
+    const installCommand = 'npm install -g @colbymchenry/codegraph';
+    const texts = {
+      en: {
+        description: 'The code index of each project repository, the oldest sync first. The index is in the main checkout. A long bar does not mean a wrong index: the main checkout can be unchanged.',
+        Reload: 'Reload',
+        syncAll: 'Sync all with changes',
+        syncAllCount: 'Sync all with changes ({count})',
+        reading: 'Reading the projects…',
+        emptyTitle: 'No project repository',
+        empty: 'No project of this vault has a repository. Add the property local to a project note.',
+        cliTitle: 'The CodeGraph CLI is not on this computer',
+        cliText: 'The view shows the existing indexes. To set up or sync a project, install the CLI in a terminal. Then select Reload.',
+        indexed: 'Up to date',
+        pending: 'Changes pending',
+        syncing: 'Syncing',
+        failed: 'Sync failed',
+        unlisted: 'Index, not turned on',
+        checking: 'Checking',
+        unknown: 'State unknown',
+        unlistedText: 'code_graph is not set in the project note',
+        changedFiles: '{count} changed files',
+        fewSymbols: 'Few symbols for {count} files',
+        stats: '{files} files · {symbols} symbols',
+        never: 'never',
+        today: 'today',
+        months3: '3 months',
+        months6: '6 months',
+        notSetUp: 'Not set up',
+        noRepo: 'Projects without a repository (no local in the project note): {names}.',
+        actions: 'Actions for {project}',
+        menuGroup: 'Code Graph',
+        setUp: 'Set up',
+        setUpItem: 'Set up the code graph',
+        setUpHint: 'Build the index of {project} and set code_graph: true',
+        sync: 'Sync',
+        syncItem: 'Sync the code graph',
+        syncChanged: 'Sync {count} changed files',
+        retry: 'Retry',
+        unlockItem: 'Unlock and sync',
+        turnOn: 'Turn on',
+        turnOnItem: 'Turn on for this project',
+        rebuildItem: 'Rebuild the index',
+        turnOffItem: 'Turn off for this project',
+        openItem: 'Open the project note',
+        exitCode: 'codegraph stopped with the exit code {code}.',
+      },
+      de: {
+        description: 'Der Code-Index jedes Projekt-Repositorys, der älteste Sync zuerst. Der Index liegt im Haupt-Checkout. Ein langer Balken heißt nicht, dass der Index falsch ist: Der Haupt-Checkout kann unverändert sein.',
+        Reload: 'Neu laden',
+        syncAll: 'Alle mit Änderungen synchronisieren',
+        syncAllCount: 'Alle mit Änderungen synchronisieren ({count})',
+        reading: 'Projekte werden gelesen …',
+        emptyTitle: 'Kein Projekt-Repository',
+        empty: 'Kein Projekt dieses Vaults hat ein Repository. Ergänze die Eigenschaft local in einer Projektnotiz.',
+        cliTitle: 'Die CodeGraph-CLI ist auf diesem Computer nicht installiert',
+        cliText: 'Die Ansicht zeigt die vorhandenen Indizes. Um ein Projekt einzurichten oder zu synchronisieren, installiere die CLI in einem Terminal. Wähle danach Neu laden.',
+        indexed: 'Aktuell',
+        pending: 'Änderungen offen',
+        syncing: 'Synchronisiert',
+        failed: 'Sync fehlgeschlagen',
+        unlisted: 'Index, nicht eingeschaltet',
+        checking: 'Wird geprüft',
+        unknown: 'Zustand unbekannt',
+        unlistedText: 'code_graph ist in der Projektnotiz nicht gesetzt',
+        changedFiles: '{count} geänderte Dateien',
+        fewSymbols: 'Wenige Symbole für {count} Dateien',
+        stats: '{files} Dateien · {symbols} Symbole',
+        never: 'nie',
+        today: 'heute',
+        months3: '3 Monate',
+        months6: '6 Monate',
+        notSetUp: 'Nicht eingerichtet',
+        noRepo: 'Projekte ohne Repository (kein local in der Projektnotiz): {names}.',
+        actions: 'Aktionen für {project}',
+        menuGroup: 'Code Graph',
+        setUp: 'Einrichten',
+        setUpItem: 'Code Graph einrichten',
+        setUpHint: 'Den Index von {project} bauen und code_graph: true setzen',
+        sync: 'Sync',
+        syncItem: 'Code Graph synchronisieren',
+        syncChanged: '{count} geänderte Dateien synchronisieren',
+        retry: 'Erneut',
+        unlockItem: 'Entsperren und synchronisieren',
+        turnOn: 'Einschalten',
+        turnOnItem: 'Für dieses Projekt einschalten',
+        rebuildItem: 'Index neu bauen',
+        turnOffItem: 'Für dieses Projekt ausschalten',
+        openItem: 'Die Projektnotiz öffnen',
+        exitCode: 'codegraph endete mit dem Exit-Code {code}.',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+
+    /** The age bar is full at this count of days. The marks of the scale use the same days. */
+    const maxDays = 220;
+    /** The count of `codegraph status` runs at the same time. Each run starts a process. */
+    const statusRunLimit = 3;
+
+    /*
+     * One row for each project with a repository:
+     *   - `hasIndex`, `synced`: the file `.codegraph/codegraph.db` and its change time, the time of the last sync.
+     *   - `status`: the output of `codegraph status --json`, or `null` before the run ends.
+     *   - `run`: the command that runs now, or an empty text.
+     *   - `error`: the error of the last command, or an empty text.
+     */
+    const state = { status: 'loading', rows: [], noRepo: [], openMenu: '', cliMissing: false, error: '' };
+    const messages = document.getElementById('messages');
+    const content = document.getElementById('content');
+    const syncAllButton = document.getElementById('sync-all');
+    const reloadButton = document.getElementById('reload');
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value === true) element.setAttribute(name, '');
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== ''));
+      return element;
+    };
+
+    /** The path data of the icons. Each icon is a 24 x 24 outline with the stroke of the text color. */
+    const iconPaths = {
+      bolt: ['M13 2 3 14h9l-1 8 10-12h-9l1-8z'],
+      sync: ['M3 12a9 9 0 0 1 15-6.7L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-15 6.7L3 16', 'M8 16H3v5'],
+      plus: ['M12 5v14', 'M5 12h14'],
+      alert: ['M12 3 2 21h20L12 3z', 'M12 10v5', 'M12 18h.01'],
+      power: ['M12 3v9', 'M6.4 6.4a8 8 0 1 0 11.2 0'],
+      rebuild: ['M4 4v6h6', 'M20 20v-6h-6', 'M5 15a8 8 0 0 0 14 2', 'M19 9A8 8 0 0 0 5 7'],
+      unlock: ['M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z', 'M8 11V7a4 4 0 0 1 7.5-2'],
+      file: ['M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z', 'M14 3v6h6'],
+      reload: ['M21 12a9 9 0 1 1-2.64-6.36', 'M21 3v6h-6'],
+    };
+    const icon = (name) => {
+      const namespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(namespace, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      for (const data of iconPaths[name]) {
+        const path = document.createElementNS(namespace, 'path');
+        path.setAttribute('d', data);
+        svg.append(path);
+      }
+      return svg;
+    };
+
+    const errorText = (error) => (error instanceof Error ? error.message : String(error));
+    const formatCount = (value) => new Intl.NumberFormat(language, { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
+    const formatDate = (date) => new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    const ageDays = (row) => (row.synced ? (Date.now() - row.synced.getTime()) / 86400000 : Infinity);
+    const freshness = (row) => {
+      const days = ageDays(row);
+      return days < 7 ? 'fresh' : days < 45 ? 'aging' : 'stale';
+    };
+
+    /** Returns the time since the last sync as a text, for example "3 weeks ago". */
+    function formatAge(row) {
+      if (!row.synced) return t('never');
+      const format = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+      const minutes = Math.round((Date.now() - row.synced.getTime()) / 60000);
+      if (minutes < 60) return format.format(-minutes, 'minute');
+      const hours = Math.round(minutes / 60);
+      if (hours < 24) return format.format(-hours, 'hour');
+      const days = Math.round(hours / 24);
+      if (days < 14) return format.format(-days, 'day');
+      if (days < 60) return format.format(-Math.round(days / 7), 'week');
+      return format.format(-Math.round(days / 30), 'month');
+    }
+
+    const pendingCount = (row) => {
+      const changes = row.status?.pendingChanges;
+      return changes ? changes.added + changes.modified + changes.removed : 0;
+    };
+
+    /**
+     * The state of one row:
+     *   - `checking`: the view reads the index of the project.
+     *   - `syncing`: a command runs now.
+     *   - `failed`: the last command stopped with an error.
+     *   - `none`: the repository has no index.
+     *   - `unlisted`: the index exists, but the project note does not have `code_graph: true`.
+     *   - `unknown`: the CLI is missing, so the view cannot read the changed files.
+     *   - `pending`: the main checkout has files that changed after the last sync.
+     *   - `indexed`: the index has each change of the main checkout.
+     */
+    function getRowState(row) {
+      if (row.run === 'status') return 'checking';
+      if (row.run !== '') return 'syncing';
+      if (row.error !== '') return 'failed';
+      if (!row.hasIndex) return 'none';
+      if (!row.codeGraph) return 'unlisted';
+      if (row.status === null) return state.cliMissing ? 'unknown' : 'checking';
+      return pendingCount(row) > 0 ? 'pending' : 'indexed';
+    }
+
+    const badgeTones = { indexed: 'success', pending: 'warning', syncing: 'info', failed: 'danger', unlisted: 'neutral', checking: 'neutral', unknown: 'neutral' };
+
+    const setState = (changes) => {
+      Object.assign(state, changes);
+      render();
+    };
+
+    const findRow = (name) => state.rows.find((row) => row.name === name);
+
+    const updateRow = (name, changes) => {
+      const row = findRow(name);
+      if (row) Object.assign(row, changes);
+      render();
+    };
+
+    /** Runs one command of the plugin for a project. A missing CLI shows the install banner. */
+    async function runCommand(command, project) {
+      try {
+        const result = await window.opfold.call('commands.run', { command, project });
+        if (result.exitCode !== 0) {
+          // The error output names the error. A CLI without error output writes it as the last line of its output.
+          const lastLine = (text) => text.split('\n').filter((line) => line.trim() !== '').at(-1)?.trim() ?? '';
+          throw new Error(lastLine(result.stderr) || lastLine(result.stdout) || t('exitCode', { code: result.exitCode }));
+        }
+        state.cliMissing = false;
+        return result.stdout;
+      } catch (error) {
+        if (errorText(error).startsWith('CLI not found')) state.cliMissing = true;
+        throw error;
+      }
+    }
+
+    /** Reads the file time of the index and the output of `codegraph status` for one project. */
+    async function readIndex(name) {
+      const file = await window.opfold.call('projects.fileInfo', { project: name, path: '.codegraph/codegraph.db' });
+      updateRow(name, { hasIndex: file.exists, synced: file.exists ? new Date(file.modified) : null, status: null });
+      if (!file.exists) return;
+      try {
+        const stdout = await runCommand('status', name);
+        const status = JSON.parse(stdout.slice(stdout.indexOf('{')));
+        updateRow(name, status.initialized ? { status } : { hasIndex: false, synced: null });
+      } catch (error) {
+        // Without the CLI, the row keeps the file time. The banner tells the user to install the CLI.
+        if (!state.cliMissing) updateRow(name, { error: errorText(error) });
+      }
+    }
+
+    /** Runs `work` for each item, with at most `limit` items at the same time. */
+    async function runLimited(items, limit, work) {
+      const queue = [...items];
+      const workers = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+        while (queue.length > 0) await work(queue.shift());
+      });
+      await Promise.all(workers);
+    }
+
+    async function load() {
+      setState({ status: 'loading', openMenu: '', error: '' });
+      try {
+        const projects = await window.opfold.call('projects.list');
+        const withRepo = projects.filter((project) => project.repoExists);
+        setState({
+          status: 'ready',
+          noRepo: projects.filter((project) => !project.repoExists).map((project) => project.name),
+          rows: withRepo.map((project) => ({
+            name: project.name,
+            note: project.note,
+            codeGraph: project.codeGraph,
+            hasIndex: false,
+            synced: null,
+            status: null,
+            run: 'status',
+            error: '',
+          })),
+        });
+        await runLimited(withRepo, statusRunLimit, async (project) => {
+          try {
+            await readIndex(project.name);
+          } catch (error) {
+            updateRow(project.name, { error: errorText(error) });
+          } finally {
+            updateRow(project.name, { run: '' });
+          }
+        });
+      } catch (error) {
+        setState({ status: 'ready', error: errorText(error) });
+      }
+    }
+
+    /** Runs commands one after the other, then reads the index again. The row shows the error of a failed command. */
+    async function runSequence(name, commands) {
+      updateRow(name, { run: commands.at(-1), error: '' });
+      try {
+        for (const command of commands) await runCommand(command, name);
+        await readIndex(name);
+      } catch (error) {
+        updateRow(name, { error: errorText(error) });
+      } finally {
+        updateRow(name, { run: '' });
+      }
+    }
+
+    async function setCodeGraph(row, value) {
+      try {
+        const project = await window.opfold.call('projects.setProperty', { project: row.name, key: 'code_graph', value: String(value) });
+        updateRow(row.name, { codeGraph: project.codeGraph });
+      } catch (error) {
+        setState({ error: errorText(error) });
+      }
+    }
+
+    /**
+     * Sets up the code graph of a project without an agent:
+     *   1. `prepare` stops for a git worktree and adds `.codegraph/` to `.git/info/exclude`.
+     *   2. `init` builds the index in the main checkout.
+     *   3. The project note gets `code_graph: true`.
+     */
+    async function setUp(row) {
+      updateRow(row.name, { run: 'init', error: '' });
+      try {
+        await runCommand('prepare', row.name);
+        await runCommand('init', row.name);
+        const project = await window.opfold.call('projects.setProperty', { project: row.name, key: 'code_graph', value: 'true' });
+        updateRow(row.name, { codeGraph: project.codeGraph });
+        await readIndex(row.name);
+      } catch (error) {
+        updateRow(row.name, { error: errorText(error) });
+      } finally {
+        updateRow(row.name, { run: '' });
+      }
+    }
+
+    function openNote(row) {
+      window.opfold.call('files.open', { path: row.note }).catch((error) => setState({ error: errorText(error) }));
+    }
+
+    async function syncAll() {
+      const names = state.rows.filter((row) => getRowState(row) === 'pending').map((row) => row.name);
+      // One sync after the other: each sync reads a whole repository.
+      for (const name of names) await runSequence(name, ['sync']);
+    }
+
+    /** The items of the Actions menu of a row. The first item is also the button next to the menu. */
+    function getMenuItems(row) {
+      const rowState = getRowState(row);
+      const items = [];
+      // A failed setup has no index, so it offers the setup again.
+      if (rowState === 'none' || (rowState === 'failed' && !row.hasIndex)) items.push({ id: 'set-up', icon: 'plus', label: t('setUpItem'), note: 'init', run: () => setUp(row) });
+      if (rowState === 'indexed') items.push({ id: 'sync', icon: 'sync', label: t('syncItem'), note: 'sync', run: () => runSequence(row.name, ['sync']) });
+      if (rowState === 'pending') items.push({ id: 'sync', icon: 'sync', label: t('syncChanged', { count: pendingCount(row) }), note: 'sync', run: () => runSequence(row.name, ['sync']) });
+      if (rowState === 'failed' && row.hasIndex) items.push({ id: 'unlock', icon: 'unlock', label: t('unlockItem'), note: 'unlock + sync', run: () => runSequence(row.name, ['unlock', 'sync']) });
+      if (rowState === 'unlisted') items.push({ id: 'turn-on', icon: 'power', label: t('turnOnItem'), note: 'code_graph: true', run: () => setCodeGraph(row, true) });
+      if (['indexed', 'pending', 'failed'].includes(rowState) && row.hasIndex) {
+        items.push({ id: 'rebuild', icon: 'rebuild', label: t('rebuildItem'), note: 'index --force', run: () => runSequence(row.name, ['rebuild']) });
+        if (row.codeGraph) items.push({ id: 'turn-off', icon: 'power', label: t('turnOffItem'), note: 'code_graph: false', run: () => setCodeGraph(row, false) });
+      }
+      return items;
+    }
+
+    /** A command item needs the CLI. Turn on, Turn off, and Open need only the project note. */
+    const needsCli = (item) => !['turn-on', 'turn-off', 'open'].includes(item.id);
+
+    function renderPrimary(row, label) {
+      const item = getMenuItems(row)[0];
+      const rowState = getRowState(row);
+      if (!item) return rowState === 'syncing' ? h('button', { type: 'button', class: 'btn icon', disabled: true, 'aria-label': t('syncing') }, icon('sync')) : null;
+      const labels = { 'set-up': t('setUp'), sync: t('sync'), unlock: t('retry'), 'turn-on': t('turnOn') };
+      // A filled button marks a row that needs a sync: changed files or a failed run.
+      const isPrimary = rowState === 'pending' || rowState === 'failed';
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: label ? 'btn small' : `btn icon${isPrimary ? ' primary' : ''}`,
+          title: item.id === 'set-up' ? t('setUpHint', { project: row.name }) : item.label,
+          'aria-label': `${item.label}: ${row.name}`,
+          disabled: needsCli(item) && state.cliMissing,
+          onclick: () => item.run(),
+        },
+        icon(item.icon),
+        label ? labels[item.id] : null
+      );
+    }
+
+    function renderMenu(row) {
+      const isOpen = state.openMenu === row.name;
+      const button = h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn icon ghost',
+          'aria-label': t('actions', { project: row.name }),
+          'aria-haspopup': 'menu',
+          'aria-expanded': String(isOpen),
+          'data-menu': row.name,
+          onclick: (event) => {
+            event.stopPropagation();
+            setState({ openMenu: isOpen ? '' : row.name });
+          },
+        },
+        icon('bolt')
+      );
+      if (!isOpen) return button;
+      const item = (entry) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'menu-item',
+            role: 'menuitem',
+            disabled: needsCli(entry) && state.cliMissing,
+            onclick: () => {
+              setState({ openMenu: '' });
+              entry.run();
+            },
+          },
+          icon(entry.icon),
+          entry.label,
+          entry.note ? h('small', {}, entry.note) : h('span')
+        );
+      const entries = getMenuItems(row);
+      return h(
+        'span',
+        {},
+        button,
+        h(
+          'div',
+          { class: 'menu', role: 'menu', onclick: (event) => event.stopPropagation() },
+          h('div', { class: 'menu-group' }, t('menuGroup')),
+          ...entries.map(item),
+          entries.length > 0 ? h('div', { class: 'menu-sep' }) : null,
+          item({ id: 'open', icon: 'file', label: t('openItem'), run: () => openNote(row) })
+        )
+      );
+    }
+
+    function renderDetail(row) {
+      const rowState = getRowState(row);
+      if (rowState === 'syncing') return h('span', { class: 'running', style: 'width: 120px', role: 'progressbar', 'aria-label': t('syncing') });
+      if (rowState === 'failed') return h('span', { class: 'error' }, row.error);
+      if (rowState === 'unlisted') return h('span', {}, t('unlistedText'));
+      if (rowState === 'pending') {
+        const changes = row.status.pendingChanges;
+        const parts = [changes.added ? `+${changes.added}` : '', changes.modified ? `~${changes.modified}` : '', changes.removed ? `−${changes.removed}` : ''];
+        return h('span', { class: 'pending', title: t('changedFiles', { count: pendingCount(row) }) }, parts.filter(Boolean).join(' '));
+      }
+      return null;
+    }
+
+    function renderStats(row) {
+      const status = row.status;
+      if (!status || status.fileCount === undefined) return null;
+      const stats = h('span', {}, t('stats', { files: formatCount(status.fileCount), symbols: formatCount(status.nodeCount) }));
+      // A repository in a language that CodeGraph does not read, for example Terraform, gives few symbols.
+      const few = status.fileCount > 20 && status.nodeCount < status.fileCount ? h('span', { class: 'few' }, icon('alert'), t('fewSymbols', { count: status.fileCount })) : null;
+      return [stats, few];
+    }
+
+    function renderRow(row) {
+      const rowState = getRowState(row);
+      const age = freshness(row);
+      const width = row.synced ? Math.max(1.5, Math.min(100, (ageDays(row) / maxDays) * 100)) : 0;
+      const ageLabel = row.synced ? h('span', { class: `age-text ${age}`, title: formatDate(row.synced) }, formatAge(row)) : h('span', {}, t('never'));
+      return h(
+        'div',
+        { class: 'trow' },
+        h('div', { class: 'trow-name' }, h('strong', { title: row.name }, row.name), h('span', { class: `badge ${badgeTones[rowState]}` }, t(rowState))),
+        h(
+          'div',
+          { class: 'trow-bar' },
+          h('div', { class: 'track' }, h('span', { class: row.synced ? `age ${age}` : 'age unknown', style: row.synced ? `width: ${width.toFixed(1)}%` : null })),
+          h('div', { class: 'trow-meta' }, ageLabel, renderDetail(row), ...(renderStats(row) ?? []))
+        ),
+        h('div', { class: 'trow-actions' }, renderPrimary(row, false), renderMenu(row))
+      );
+    }
+
+    function renderScale() {
+      const marks = [
+        [t('today'), 0],
+        [t('months3'), 91],
+        [t('months6'), 182],
+      ];
+      return h(
+        'div',
+        { class: 'trow scale', 'aria-hidden': 'true' },
+        h('span'),
+        h('div', { class: 'marks' }, ...marks.map(([label, days]) => h('span', { style: `left: ${((days / maxDays) * 100).toFixed(1)}%` }, label))),
+        h('span')
+      );
+    }
+
+    function render() {
+      const focusLabel = document.activeElement?.getAttribute('aria-label');
+
+      const pending = state.rows.filter((row) => getRowState(row) === 'pending').length;
+      syncAllButton.replaceChildren(icon('sync'), pending > 0 ? t('syncAllCount', { count: pending }) : t('syncAll'));
+      syncAllButton.disabled = pending === 0 || state.cliMissing;
+      reloadButton.disabled = state.status === 'loading' || state.rows.some((row) => row.run !== '' && row.run !== 'status');
+
+      messages.replaceChildren(
+        ...(state.cliMissing
+          ? [h('div', { class: 'banner', role: 'alert' }, h('strong', {}, icon('alert'), t('cliTitle')), h('p', {}, t('cliText')), h('code', { class: 'command' }, installCommand))]
+          : []),
+        ...(state.error !== '' ? [h('div', { class: 'notice', role: 'alert' }, state.error)] : [])
+      );
+
+      if (state.status === 'loading') {
+        content.replaceChildren(h('p', { class: 'state', role: 'status' }, t('reading')));
+        return;
+      }
+      if (state.rows.length === 0) {
+        content.replaceChildren(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t('empty')));
+        return;
+      }
+
+      // The oldest index comes first. A row without an index time (a run that did not end) comes last.
+      const indexed = state.rows
+        .filter((row) => row.hasIndex || (row.run !== '' && row.run !== 'status') || row.error !== '')
+        .sort((a, b) => (a.synced?.getTime() ?? Infinity) - (b.synced?.getTime() ?? Infinity));
+      const checking = state.rows.filter((row) => !indexed.includes(row) && row.run === 'status');
+      const notSetUp = state.rows.filter((row) => !indexed.includes(row) && !checking.includes(row));
+      const parts = [];
+
+      if (indexed.length > 0) parts.push(h('div', { class: 'panel' }, renderScale(), ...indexed.map(renderRow)));
+      if (checking.length > 0) parts.push(h('p', { class: 'footnote', role: 'status' }, `${t('checking')}: ${checking.map((row) => row.name).join(', ')}`));
+      if (notSetUp.length > 0) {
+        parts.push(
+          h('h2', { class: 'section-title' }, t('notSetUp'), h('span', {}, String(notSetUp.length))),
+          h('div', { class: 'chips' }, ...notSetUp.map((row) => h('span', { class: 'chip' }, row.name, renderPrimary(row, true))))
+        );
+      }
+      if (state.noRepo.length > 0) parts.push(h('p', { class: 'footnote' }, t('noRepo', { names: state.noRepo.join(', ') })));
+      content.replaceChildren(...parts);
+
+      // A new render replaces the elements, so the focus goes back to the element with the same label.
+      if (focusLabel) document.querySelector(`[aria-label="${CSS.escape(focusLabel)}"]`)?.focus();
+    }
+
+    for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
+    reloadButton.replaceChildren(icon('reload'));
+    reloadButton.setAttribute('aria-label', t('Reload'));
+    reloadButton.title = t('Reload');
+    reloadButton.addEventListener('click', load);
+    syncAllButton.addEventListener('click', syncAll);
+    document.addEventListener('click', () => {
+      if (state.openMenu !== '') setState({ openMenu: '' });
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && state.openMenu !== '') setState({ openMenu: '' });
+    });
+
+    render();
+    void load();
+  })();
+</script>
