@@ -17,7 +17,7 @@ Each person can add an entry with a pull request. You do not need an account for
 
 | Folder | Bundle | Version | Content |
 | --- | --- | --- | --- |
-| [`bundles/developers/`](bundles/developers/README.md) | Developers | 1.0.0 | 5 personas, the note `Personas`, and the plugins Git, Worktrees, PR reviews, and Terminal turned on |
+| [`bundles/developers/`](bundles/developers/README.md) | Developers | 1.1.0 | 5 personas, the note `Personas`, and the plugins Git, Worktrees, PR reviews, Code Graph, and Terminal turned on |
 | [`bundles/insights-team/`](bundles/insights-team/README.md) | Insights team | 1.0.0 | 5 personas, 4 skills, and the team `Insights` with 5 members |
 | [`bundles/metabase/`](bundles/metabase/README.md) | Metabase | 1.0.0 | The skill `metabase-query` and the plugin Metabase turned on |
 
