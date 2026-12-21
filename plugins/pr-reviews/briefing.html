@@ -1,0 +1,210 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the card runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-hover: #eaeef2;
+    --fallback-danger: #cf222e;
+    --fallback-warning: #9a6700;
+    --fallback-success: #1a7f37;
+    --fallback-info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-hover: #21262d;
+    --fallback-danger: #f85149;
+    --fallback-warning: #d29922;
+    --fallback-success: #3fb950;
+    --fallback-info: #4493f8;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --warning: var(--opfold-warning, var(--fallback-warning));
+    --success: var(--opfold-success, var(--fallback-success));
+    --info: var(--opfold-info, var(--fallback-info));
+  }
+
+  * { box-sizing: border-box; }
+
+  /* The card of the app gives the padding and the background. The page stays transparent. */
+  body {
+    margin: 0;
+    padding: 2px 0 4px;
+    background: transparent;
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  p, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  code { padding: 1px 5px; border-radius: 4px; background: var(--hover); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .briefing { display: grid; gap: 20px; max-width: 72ch; }
+
+  /* ---------- Verdict ---------- */
+  .verdict { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+  .verdict-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .lead { margin-top: 8px; font-size: 16px; line-height: 1.55; }
+
+  /* ---------- Findings by severity ---------- */
+  .severity { display: grid; gap: 8px; }
+  .bar { display: flex; overflow: hidden; height: 6px; border-radius: 3px; background: var(--hover); }
+  .bar span { height: 100%; background: currentColor; }
+  .bar span + span { margin-left: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 12px; }
+  .legend li { display: inline-flex; gap: 6px; align-items: center; }
+  .legend i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .legend b { color: var(--text); font-weight: 600; }
+  .quiet { color: var(--muted); font-size: 13px; }
+
+  /* ---------- The three answers ---------- */
+  .answers { display: grid; gap: 14px; }
+  .question { margin-bottom: 2px; color: var(--muted); font-size: 12px; font-weight: 600; }
+
+  .is-tone-danger { color: var(--danger); }
+  .is-tone-warning { color: var(--warning); }
+  .is-tone-success { color: var(--success); }
+  .is-tone-info { color: var(--info); }
+  .is-tone-neutral { color: var(--faint); }
+  /* A high finding is between a critical finding and a medium finding, so its color is between red and yellow. */
+  .is-tone-high { color: color-mix(in srgb, var(--danger) 60%, var(--warning)); }
+</style>
+
+<div id="briefing" class="briefing"></div>
+
+<script>
+  (() => {
+    const texts = {
+      en: {
+        changes: 'Request changes',
+        comment: 'Comment',
+        approve: 'Approve',
+        critical: 'Critical',
+        high: 'High',
+        medium: 'Medium',
+        low: 'Low',
+        note: 'Note',
+        noFindings: 'No findings',
+        severityLabel: 'Findings by severity',
+      },
+      de: {
+        changes: 'Änderungen nötig',
+        comment: 'Kommentar',
+        approve: 'Freigabe',
+        critical: 'Kritisch',
+        high: 'Hoch',
+        medium: 'Mittel',
+        low: 'Niedrig',
+        note: 'Hinweis',
+        noFindings: 'Keine Befunde',
+        severityLabel: 'Befunde nach Schweregrad',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key) => texts[language][key];
+
+    const verdictTones = { changes: 'danger', comment: 'warning', approve: 'success' };
+    const severities = [
+      { key: 'critical', tone: 'danger' },
+      { key: 'high', tone: 'high' },
+      { key: 'medium', tone: 'warning' },
+      { key: 'low', tone: 'info' },
+      { key: 'note', tone: 'neutral' },
+    ];
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== ''));
+      return element;
+    };
+
+    /** Shows `code` as inline code and **text** as bold text. Each other character stays a text node. */
+    const inline = (text) =>
+      text
+        .split(/(`[^`]+`|\*\*[^*]+\*\*)/)
+        .filter((part) => part !== '')
+        .map((part) => {
+          if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return h('code', {}, part.slice(1, -1));
+          if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return h('strong', {}, part.slice(2, -2));
+          return part;
+        });
+
+    const toVerdict = (value) => {
+      const text = (value ?? '').toLowerCase();
+      if (text.includes('change')) return 'changes';
+      if (text.startsWith('approve')) return 'approve';
+      if (text.startsWith('comment')) return 'comment';
+      return '';
+    };
+
+    const toCount = (value) => {
+      const count = Number.parseInt(value ?? '', 10);
+      return Number.isFinite(count) && count > 0 ? count : 0;
+    };
+
+    function renderVerdict(fields, parts) {
+      const verdict = toVerdict(fields.verdict);
+      const lead = (parts[0] ?? '').trim();
+      if (verdict === '' && lead === '') return null;
+      return h(
+        'div',
+        {},
+        verdict !== '' ? h('div', { class: `verdict is-tone-${verdictTones[verdict]}` }, h('span', { class: 'verdict-dot', 'aria-hidden': 'true' }), t(verdict)) : null,
+        lead !== '' ? h('p', { class: 'lead' }, ...inline(lead.replace(/\s*\n\s*/g, ' '))) : null
+      );
+    }
+
+    /** A thin bar with one part for each severity, and a legend with the counts. A severity without a finding is not in the legend. */
+    function renderSeverity(fields) {
+      const counts = severities.map((severity) => ({ ...severity, count: toCount(fields[severity.key]) })).filter((severity) => severity.count > 0);
+      const total = counts.reduce((sum, severity) => sum + severity.count, 0);
+      const hasCounts = severities.some((severity) => fields[severity.key] !== undefined);
+      if (!hasCounts) return null;
+      if (total === 0) return h('p', { class: 'quiet' }, t('noFindings'));
+      return h(
+        'div',
+        { class: 'severity', role: 'group', 'aria-label': t('severityLabel') },
+        h('div', { class: 'bar', 'aria-hidden': 'true' }, ...counts.map((severity) => h('span', { class: `is-tone-${severity.tone}`, style: `width: ${(severity.count / total) * 100}%` }))),
+        h('ul', { class: 'legend' }, ...counts.map((severity) => h('li', {}, h('i', { class: `is-tone-${severity.tone}`, 'aria-hidden': 'true' }), t(severity.key), h('b', {}, String(severity.count)))))
+      );
+    }
+
+    /**
+     * Shows the second part of the block. A line "- **Question?** Answer" becomes a question with its answer. Each other line
+     * becomes a paragraph.
+     */
+    function renderAnswers(parts) {
+      const lines = (parts[1] ?? '').split('\n').map((line) => line.trim().replace(/^[-*]\s+/, '')).filter((line) => line !== '');
+      if (lines.length === 0) return null;
+      return h(
+        'div',
+        { class: 'answers' },
+        ...lines.map((line) => {
+          const answer = /^\*\*(.+?)\*\*\s*(.*)$/.exec(line);
+          return answer ? h('div', {}, h('p', { class: 'question' }, answer[1]), h('p', {}, ...inline(answer[2]))) : h('p', {}, ...inline(line));
+        })
+      );
+    }
+
+    const { fields = {}, parts = [] } = window.opfold?.block ?? {};
+    document.getElementById('briefing').replaceChildren(...[renderVerdict(fields, parts), renderSeverity(fields), renderAnswers(parts)].filter((child) => child !== null));
+  })();
+</script>

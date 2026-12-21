@@ -1,17 +1,28 @@
 {
   "id": "pr-reviews",
   "name": "PR Reviews",
-  "version": "1.0.0",
-  "description": "Starts the review of a pull request. The plugin creates the review note first. Then an agent reviews the pull request and writes its findings into that note.",
+  "version": "1.1.0",
+  "description": "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background and writes a briefing and the findings of each file into the review note.",
   "author": "Opfold",
   "keywords": [
     "github",
     "pull request",
     "code review",
-    "review comments"
+    "review comments",
+    "review list"
   ],
   "icon": "github",
   "enabledByDefault": false,
+  "ui": {
+    "title": "PR Reviews",
+    "entry": "view.html"
+  },
+  "permissions": [
+    "vault.read:04 Reviews",
+    "files.open",
+    "actions.open",
+    "events:files:changed"
+  ],
   "contributes": {
     "binaries": [
       {
@@ -60,29 +71,67 @@
     ],
     "blocks": [
       {
+        "language": "pr-review",
+        "titles": [
+          "Review summary"
+        ],
+        "meta": [
+          "{{field.repo}}",
+          "PR #{{field.pr}}"
+        ],
+        "selectable": false,
+        "entry": "briefing.html",
+        "sections": [
+          {
+            "label": "",
+            "part": 1,
+            "format": "markdown"
+          },
+          {
+            "label": "",
+            "part": 2,
+            "format": "markdown"
+          }
+        ],
+        "actions": [
+          {
+            "id": "open-pr",
+            "label": "Open PR",
+            "kind": "open-url",
+            "value": "https://github.com/{{field.repo}}/pull/{{field.pr}}",
+            "requires": [
+              "repo",
+              "pr"
+            ]
+          }
+        ]
+      },
+      {
         "language": "pr-comment",
         "titles": [
+          "{{field.id}}. {{field.title}}",
+          "{{field.title}}",
           "{{field.path}}:{{field.line}}",
           "{{field.path}}",
           "PR discussion"
         ],
         "meta": [
-          "{{field.repo}}",
-          "PR #{{field.pr}}",
-          "{{field.kind}}",
+          "{{field.severity}}",
+          "{{field.priority}}",
+          "line {{field.line}}",
           "{{field.author}}"
         ],
         "selectable": true,
         "sections": [
           {
-            "label": "Comment",
-            "part": 1,
-            "format": "markdown"
-          },
-          {
-            "label": "Context",
+            "label": "",
             "part": 2,
             "format": "diff"
+          },
+          {
+            "label": "",
+            "part": 1,
+            "format": "markdown"
           }
         ],
         "actions": [
@@ -179,7 +228,7 @@
       {
         "id": "review",
         "title": "Review a pull request",
-        "description": "Creates the review note and starts a chat session for the review.",
+        "description": "Creates the review note and runs the review in the background. The view PR Reviews shows the run.",
         "inputs": [
           {
             "key": "project",
@@ -208,7 +257,8 @@
           "name": "{{setting.fileName}}",
           "template": "---\ntitle: \"PR Review: {{input.title}} (#{{number}})\"\nstatus: open\ndate: {{date}}\nproject: \"[[{{project}}]]\"\npr_number: {{number}}\npr: \"{{input.pr}}\"\ntags:\n  - pr-review\n---\n\n# PR Review: {{input.title}} (#{{number}})\n"
         },
-        "prompt": "Review the pull request {{input.pr}} of the project {{project}}. Use the {{setting.skill}} skill. The review note exists already: [[{{file}}]]. Write the review into this file. Keep its frontmatter and add the values that are missing. Do not create another review file. {{settingText.subAgents}}"
+        "prompt": "Review the pull request {{input.pr}} of the project {{project}}. Use the {{setting.skill}} skill. The review note exists already: [[{{file}}]]. Write the review into this file. Keep its frontmatter and add the values that are missing. Do not create another review file. {{settingText.subAgents}}",
+        "background": true
       }
     ]
   }
