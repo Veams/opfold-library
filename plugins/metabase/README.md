@@ -151,3 +151,4 @@ While the plugin is enabled, the plugin **Prompt templates** lists two templates
 | Query skill | An optional skill of the vault with your own rules for queries. The agent uses it when the vault has it. |
 | Rows in a note | The maximum count of result rows that a query note keeps. |
 | Personal data | Where the agent can show rows with personal data, for example a name or an email address. **Never** (default): only aggregated results. **Only in the chat**: the chat shows the rows, and the vault gets only aggregated results. **Also in the notes**: the notes and `params` can hold personal data. Select it only for a private vault. |
+| Agent of a background task | The agent, the model, and the effort of each action in the background: a new query, a run, an import, and a check. The picker is the same as in the chat. Without an agent, the task uses the agent of the chat. An app without this setting always uses the agent of the chat. |
