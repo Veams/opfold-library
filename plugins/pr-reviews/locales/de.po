@@ -6,11 +6,17 @@ msgstr ""
 msgid "PR Reviews"
 msgstr "PR-Reviews"
 
-msgid "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background and writes a briefing and the findings of each file into the review note."
-msgstr "Listet die Reviews der Pull Requests jedes Projekts auf und startet ein neues Review. Ein Agent prüft den Pull Request im Hintergrund und schreibt eine Zusammenfassung und die Befunde jeder Datei in die Review-Notiz."
+msgid "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background with the skill pr-code-review and writes a briefing and the findings of each file into the review note."
+msgstr "Listet die Reviews der Pull Requests jedes Projekts auf und startet ein neues Review. Ein Agent prüft den Pull Request im Hintergrund mit dem Skill pr-code-review und schreibt eine Zusammenfassung und die Befunde jeder Datei in die Review-Notiz."
 
-msgid "Review folder"
+msgid "Folder of a new review"
+msgstr "Ordner für ein neues Review"
+
+msgid "Review folders"
 msgstr "Review-Ordner"
+
+msgid "The view PR Reviews lists the review notes of these folders and of their subfolders. Add the reviews folder of each project. The plugin can read only these folders."
+msgstr "Die Ansicht PR-Reviews listet die Review-Notizen dieser Ordner und ihrer Unterordner. Füge den Review-Ordner jedes Projekts hinzu. Das Plugin kann nur diese Ordner lesen."
 
 msgid "File name"
 msgstr "Dateiname"
@@ -18,8 +24,8 @@ msgstr "Dateiname"
 msgid "Review skill"
 msgstr "Review-Skill"
 
-msgid "The skill of the vault that the agent uses for the review."
-msgstr "Der Skill des Vaults, den der Agent für das Review benutzt."
+msgid "The skill that the agent uses for the review. The plugin installs the skill pr-code-review."
+msgstr "Der Skill, den der Agent für das Review benutzt. Das Plugin installiert den Skill pr-code-review."
 
 msgid "Sub agents"
 msgstr "Sub-Agenten"

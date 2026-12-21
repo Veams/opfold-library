@@ -12,7 +12,7 @@ Das Plugin listet die Reviews deiner Pull Requests und startet ein neues Review.
 
 Das Plugin hat eine Ansicht und eine Karte mit Code. Die App fragt vor dem Start des Codes nach diesen Berechtigungen:
 
-- `vault.read:04 Reviews`: die Review-Notizen im Ordner `04 Reviews` lesen.
+- `vault.read:{{setting.reviewFolders}}`: die Review-Notizen in den Ordnern der Einstellung **Review-Ordner** lesen. Du gibst diese Berechtigung einmal frei. Wenn du der Einstellung später einen Ordner hinzufügst, kann das Plugin auch diesen Ordner lesen. Das Plugin kann die Einstellung nicht ändern.
 - `files.open`: eine Review-Notiz öffnen.
 - `actions.open`: das Formular **Pull Request prüfen** öffnen und die laufenden Reviews sehen.
 - `events:files:changed`: eine Review-Notiz neu zeigen, wenn der Agent sie ändert.
@@ -25,7 +25,7 @@ Jede Zeile zeigt den Titel, die Nummer, den Branch und das Datum des Pull Reques
 
 Das Suchfeld findet ein Review nach Titel, Nummer, Branch oder Projekt.
 
-Die Ansicht liest nur den Ordner `04 Reviews` und seine Unterordner. Wenn die Einstellung **Review-Ordner** einen anderen Ordner nennt, zeigt die Ansicht nur die laufenden Reviews.
+Die Ansicht liest die Ordner der Einstellung **Review-Ordner** und ihre Unterordner. Der Standard ist `04 Reviews`. Ein Projekt kann seine Reviews in einem eigenen Ordner haben, zum Beispiel `02 Projects/Shop/reviews`. Füge diesen Ordner der Einstellung hinzu, einen Ordner pro Zeile. Wenn die Ansicht einen Ordner nicht lesen kann, nennt sie den Ordner in einem Hinweis und listet die Reviews der anderen Ordner.
 
 ## So startest du ein Review
 
@@ -47,7 +47,7 @@ Die Notiz ist eine Zusammenfassung, die du von oben nach unten liest. Danach fol
 5. Der Block `pr-actions` mit den Schaltflächen für den Pull Request.
 6. Die Abschnitte zum Nachschlagen: die Akzeptanzkriterien, die geänderten Dateien, die offenen Fragen und die Details des Reviews.
 
-Der Skill des Reviews schreibt diese Notiz. Der Skill `pr-code-review` des Opfold-Starters für Entwicklung nutzt diese Reihenfolge.
+Der Skill `pr-code-review` schreibt diese Notiz. Das Plugin installiert den Skill.
 
 ### Die Zusammenfassung
 
@@ -115,6 +115,13 @@ Select the comments above. Then post them.
 | Auswahl posten | Postet die ausgewählten Kommentare eines Pull Requests als ein Review. Ein Kommentar zu einer Zeile kommt an diese Zeile. Jeder andere Kommentar kommt in den Text des Reviews. Die App fragt vor dem Posten nach. |
 | PR freigeben | Gibt den Pull Request frei. Die App fragt vor der Freigabe nach. |
 
+## Der Skill pr-code-review
+
+Solange das Plugin aktiv ist, installiert es den Skill `pr-code-review` in den Skill-Ordner des Vaults. Der Skill prüft den Pull Request mit den Personas des Projekts, dem Principal Architect und den Coding Guidelines. Danach schreibt er die Review-Notiz.
+
+- Ein Update des Plugins ersetzt jede Datei des Skills, die du nicht geändert hast. Eine Datei, die du geändert hast, bleibt, wie sie ist.
+- Ein Vault eines älteren Starters für Entwicklung hat eine eigene Kopie des Skills. Wenn du diese Kopie nicht geändert hast, übernimmt das Plugin sie. Sonst behält der Vault seine Kopie. Um die Kopie des Plugins zu nutzen, führe `opfold plugin sync-skills --force pr-code-review` aus. Der Befehl ersetzt die Dateien der Kopie des Vaults.
+
 ## Prompt-Vorlagen
 
 Solange das Plugin aktiv ist, listet das Plugin **Prompt-Vorlagen** zwei Vorlagen dieses Plugins:
@@ -126,12 +133,14 @@ Solange das Plugin aktiv ist, listet das Plugin **Prompt-Vorlagen** zwei Vorlage
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| Review-Ordner | Der Vault-Ordner für die Review-Notizen. |
+| Ordner für ein neues Review | Der Vault-Ordner für eine neue Review-Notiz. `{{reviews}}` ist der Review-Ordner des Projekts. |
+| Review-Ordner | Die Ordner, die die Ansicht listet, ein Ordner pro Zeile. Das Plugin kann nur diese Ordner lesen. |
 | Dateiname | Der Name einer Review-Notiz, mit Platzhaltern wie `{{number}}` und `{{slug}}`. |
 | Review-Skill | Der Skill, den der Agent benutzt. |
 | Sub-Agenten | Ein Review ohne Sub-Agenten ist langsamer und verbraucht weniger Tokens. |
 
 ## Was das Plugin braucht
 
+- Opfold mit der Berechtigung `vault.read:{{setting.<key>}}`. Eine ältere App liest keinen Review-Ordner. Die Ansicht zeigt dann nur die laufenden Reviews.
 - Die GitHub-CLI `gh` liegt in deinem PATH und ist angemeldet.
 - Der Chat der App hat einen Agenten. Ein Review im Hintergrund benutzt diesen Agenten.

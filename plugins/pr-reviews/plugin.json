@@ -2,7 +2,7 @@
   "id": "pr-reviews",
   "name": "PR Reviews",
   "version": "1.1.0",
-  "description": "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background and writes a briefing and the findings of each file into the review note.",
+  "description": "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background with the skill pr-code-review and writes a briefing and the findings of each file into the review note.",
   "author": "Opfold",
   "keywords": [
     "github",
@@ -18,7 +18,7 @@
     "entry": "view.html"
   },
   "permissions": [
-    "vault.read:04 Reviews",
+    "vault.read:{{setting.reviewFolders}}",
     "files.open",
     "actions.open",
     "events:files:changed"
@@ -34,9 +34,16 @@
     "settings": [
       {
         "key": "folder",
-        "label": "Review folder",
-        "hint": "Vault folder for the review notes. {{reviews}} is the reviews folder of the project. {{project}} and {{projectKey}} are also possible.",
+        "label": "Folder of a new review",
+        "hint": "Vault folder for a new review note. {{reviews}} is the reviews folder of the project. {{project}} and {{projectKey}} are also possible.",
         "defaultValue": "{{reviews}}"
+      },
+      {
+        "key": "reviewFolders",
+        "label": "Review folders",
+        "hint": "The view PR Reviews lists the review notes of these folders and of their subfolders. Add the reviews folder of each project. The plugin can read only these folders.",
+        "defaultValue": "04 Reviews",
+        "kind": "folders"
       },
       {
         "key": "fileName",
@@ -47,7 +54,7 @@
       {
         "key": "skill",
         "label": "Review skill",
-        "hint": "The skill of the vault that the agent uses for the review.",
+        "hint": "The skill that the agent uses for the review. The plugin installs the skill pr-code-review.",
         "defaultValue": "pr-code-review"
       },
       {
@@ -210,6 +217,12 @@
             ]
           }
         ]
+      }
+    ],
+    "skills": [
+      {
+        "name": "pr-code-review",
+        "folder": "skills/pr-code-review"
       }
     ],
     "promptTemplates": [

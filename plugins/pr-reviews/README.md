@@ -12,7 +12,7 @@ The plugin lists the reviews of your pull requests and starts a new review. An a
 
 The plugin has a view and a card with code. The app asks for these permissions before the code runs:
 
-- `vault.read:04 Reviews`: read the review notes in the folder `04 Reviews`.
+- `vault.read:{{setting.reviewFolders}}`: read the review notes in the folders of the setting **Review folders**. You approve this permission one time. When you add a folder to the setting later, the plugin can read that folder also. The plugin cannot change the setting.
 - `files.open`: open a review note.
 - `actions.open`: open the form **Review a pull request**, and see the reviews that run now.
 - `events:files:changed`: show a review note again when the agent changes it.
@@ -25,7 +25,7 @@ Each row shows the title, the number, the branch, and the date of the pull reque
 
 The search field finds a review by its title, its number, its branch, or its project.
 
-The view reads only the folder `04 Reviews` and its subfolders. When the setting **Review folder** names another folder, the view shows only the reviews that run now.
+The view reads the folders of the setting **Review folders** and their subfolders. The default is `04 Reviews`. A project can keep its reviews in its own folder, for example `02 Projects/Shop/reviews`. Add that folder to the setting, one folder on each line. When the view cannot read a folder, it shows the folder in a notice and lists the reviews of the other folders.
 
 ## How to start a review
 
@@ -47,7 +47,7 @@ The note is a briefing that you read from the top to the bottom. The findings fo
 5. The block `pr-actions` with the buttons for the pull request.
 6. The reference sections: the acceptance criteria, the changed files, the open questions, and the details of the review.
 
-The skill of the review writes this note. The skill `pr-code-review` of the Opfold developer starter uses this order.
+The skill `pr-code-review` writes this note. The plugin installs the skill.
 
 ### The briefing
 
@@ -115,6 +115,13 @@ Select the comments above. Then post them.
 | Post selected | Posts the selected comments of a pull request as one review. A comment on a line goes to that line. Each other comment goes into the text of the review. The app asks before it posts. |
 | Approve PR | Approves the pull request. The app asks before it approves. |
 
+## The skill pr-code-review
+
+While the plugin is enabled, it installs the skill `pr-code-review` into the skills folder of the vault. The skill reviews the pull request with the personas of the project, the principal architect, and the Coding Guidelines. Then it writes the review note.
+
+- An update of the plugin replaces each file of the skill that you did not change. A file that you changed stays as it is.
+- A vault of an older developer starter has its own copy of the skill. When you did not change that copy, the plugin takes it over. Else the vault keeps its copy. To use the copy of the plugin, run `opfold plugin sync-skills --force pr-code-review`. The command replaces the files of the vault copy.
+
 ## Prompt templates
 
 While the plugin is enabled, the plugin **Prompt templates** lists two templates of this plugin:
@@ -126,12 +133,14 @@ While the plugin is enabled, the plugin **Prompt templates** lists two templates
 
 | Setting | Meaning |
 | --- | --- |
-| Review folder | The vault folder for the review notes. |
+| Folder of a new review | The vault folder for a new review note. `{{reviews}}` is the reviews folder of the project. |
+| Review folders | The folders that the view lists, one folder on each line. The plugin can read only these folders. |
 | File name | The name of a review note, with placeholders such as `{{number}}` and `{{slug}}`. |
 | Review skill | The skill that the agent uses. |
 | Sub agents | A review without sub agents is slower and uses fewer tokens. |
 
 ## What it needs
 
+- Opfold with the permission `vault.read:{{setting.<key>}}`. An older app reads no review folder, so the view shows only the reviews that run now.
 - The GitHub CLI `gh` is on your PATH and has a login.
 - The chat of the app has an agent. A review in the background uses this agent.

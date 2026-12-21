@@ -150,6 +150,8 @@
         reading: 'Reading the reviews…',
         emptyTitle: 'No reviews',
         empty: 'Select "Review a pull request" to start the first review.',
+        noFolders: 'Add a folder to the setting "Review folders" of the plugin. The view lists the review notes of these folders.',
+        folderError: 'The view cannot read the folder {folder}: {error}',
         noMatch: 'No review matches the search.',
         withoutProject: 'Without a project',
         listLabel: 'Reviews of {project}',
@@ -170,6 +172,8 @@
         reading: 'Reviews werden gelesen …',
         emptyTitle: 'Keine Reviews',
         empty: 'Wähle „Pull Request prüfen“, um das erste Review zu starten.',
+        noFolders: 'Füge in der Einstellung „Review-Ordner“ des Plugins einen Ordner hinzu. Die Ansicht listet die Review-Notizen dieser Ordner.',
+        folderError: 'Die Ansicht kann den Ordner {folder} nicht lesen: {error}',
         noMatch: 'Kein Review passt zur Suche.',
         withoutProject: 'Ohne Projekt',
         listLabel: 'Reviews von {project}',
@@ -186,9 +190,7 @@
     const language = document.documentElement.lang === 'de' ? 'de' : 'en';
     const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
 
-    /** The folder of the review notes in a vault of the Opfold starters. The permission vault.read of the manifest names the same folder. */
-    const reviewsFolder = '04 Reviews';
-    /** The deepest subfolder of the reviews folder that the view reads, for example a folder for each project. */
+    /** The deepest subfolder of a review folder that the view reads, for example a folder for each project. */
     const maxFolderDepth = 2;
     /** The count of the notes that the view reads at the same time. Each read starts a process of the app. */
     const maxParallelReads = 4;
@@ -199,10 +201,11 @@
     /**
      * The state of the view:
      *
-     *   - `reviews`: one entry for each review note of the reviews folder.
+     *   - `folders`: the folders of the setting "Review folders". The permission vault.read of the manifest follows this setting.
+     *   - `reviews`: one entry for each review note of these folders.
      *   - `runs`: the background runs of the action "review" that run now.
      */
-    const state = { status: 'loading', reviews: [], runs: [], query: '', error: '' };
+    const state = { status: 'loading', folders: [], reviews: [], runs: [], query: '', error: '' };
     const search = document.getElementById('search');
     const notice = document.getElementById('notice');
     const content = document.getElementById('content');
@@ -366,14 +369,30 @@
       return reviews;
     }
 
+    /** Returns the folders of the setting "Review folders": one folder on each line, each folder one time. */
+    async function readReviewFolders() {
+      const settings = await window.opfold.call('settings.get');
+      const folders = String(settings?.reviewFolders ?? '').split(/\r?\n/).map((line) => line.trim().replace(/\/+$/, ''));
+      return [...new Set(folders.filter((folder) => folder !== ''))];
+    }
+
+    /** Reads the notes of each review folder. A folder that does not load gets a line in the notice, and the other folders still load. */
     async function load() {
       setState({ status: 'loading', error: '' });
       try {
-        setState({ reviews: await readReviews(await listMarkdownFiles(reviewsFolder)), status: 'ready' });
+        const folders = await readReviewFolders();
+        const errors = [];
+        const lists = await Promise.all(folders.map((folder) => listMarkdownFiles(folder).catch((error) => {
+          // A folder that does not exist yet has no reviews.
+          const text = errorText(error);
+          if (!/ENOENT|no such file/i.test(text)) errors.push(t('folderError', { folder, error: text }));
+          return [];
+        })));
+        // Two folders can overlap, for example a folder and its subfolder, so each note is read one time.
+        const reviews = await readReviews([...new Set(lists.flat())]);
+        setState({ folders, reviews, status: 'ready', error: errors.join('\n') });
       } catch (error) {
-        // A vault without the reviews folder has no reviews yet.
-        const text = errorText(error);
-        setState({ reviews: [], status: 'ready', error: /ENOENT|no such file/i.test(text) ? '' : text });
+        setState({ reviews: [], status: 'ready', error: errorText(error) });
       }
     }
 
@@ -470,7 +489,7 @@
 
       const items = toItems();
       if (items.length === 0) {
-        content.replaceChildren(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t('empty')));
+        content.replaceChildren(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t(state.folders.length === 0 ? 'noFolders' : 'empty')));
         return;
       }
 

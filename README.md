@@ -10,7 +10,7 @@ Each person can add an entry with a pull request. You do not need an account for
 | --- | --- | --- | --- |
 | [`plugins/code-graph/`](plugins/code-graph/README.md) | Code Graph | 1.0.0 | Builds a CodeGraph code index in the main checkout of a project repository, for the projects with `code_graph: true`. |
 | [`plugins/pages/`](plugins/pages/README.md) | Interactive pages | 1.1.0 | Shows the interactive pages of the vault as tiles, for example a quiz or a calculator, with a search and a topic filter. |
-| [`plugins/pr-reviews/`](plugins/pr-reviews/README.md) | PR Reviews | 1.1.0 | Lists the reviews of each project, starts a review in the background, and shows a briefing and the findings of each file. |
+| [`plugins/pr-reviews/`](plugins/pr-reviews/README.md) | PR Reviews | 1.1.0 | Lists the reviews of its review folders, starts a review in the background with its skill pr-code-review, and shows a briefing and the findings of each file. |
 | [`plugins/worktrees/`](plugins/worktrees/README.md) | Worktrees | 1.0.0 | Lists the git worktrees of the project repositories and removes a clean worktree. |
 
 ## Bundles

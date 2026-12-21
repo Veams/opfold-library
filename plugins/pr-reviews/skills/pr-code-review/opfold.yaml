@@ -1,0 +1,9 @@
+# The contract of the skill pr-code-review. Opfold reads it: the workflow runner, the chat, and the board.
+# A PR review changes no task state and no workflow state. In a chat with a task, Opfold records the review
+# as a step without a state change. A review without a task gets no step context.
+# The branch and the PR number come from the message, so a pre command cannot prepare the worktree.
+requires:
+  repo: true
+context: [worktree, diff]
+# A review applies each persona in full text in the main thread.
+personas: full
