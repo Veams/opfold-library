@@ -6,11 +6,17 @@ msgstr ""
 msgid "PR Reviews"
 msgstr "PR-Reviews"
 
-msgid "Starts the review of a pull request. The plugin creates the review note first. Then an agent reviews the pull request and writes its findings into that note."
-msgstr "Startet das Review eines Pull Requests. Das Plugin erstellt zuerst die Review-Notiz. Dann prüft ein Agent den Pull Request und schreibt seine Ergebnisse in diese Notiz."
+msgid "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background with the skill pr-code-review and writes a briefing and the findings of each file into the review note."
+msgstr "Listet die Reviews der Pull Requests jedes Projekts auf und startet ein neues Review. Ein Agent prüft den Pull Request im Hintergrund mit dem Skill pr-code-review und schreibt eine Zusammenfassung und die Befunde jeder Datei in die Review-Notiz."
 
-msgid "Review folder"
+msgid "Folder of a new review"
+msgstr "Ordner für ein neues Review"
+
+msgid "Review folders"
 msgstr "Review-Ordner"
+
+msgid "The view PR Reviews lists the review notes of these folders and of their subfolders. Add the reviews folder of each project. The plugin can read only these folders."
+msgstr "Die Ansicht PR-Reviews listet die Review-Notizen dieser Ordner und ihrer Unterordner. Füge den Review-Ordner jedes Projekts hinzu. Das Plugin kann nur diese Ordner lesen."
 
 msgid "File name"
 msgstr "Dateiname"
@@ -18,8 +24,14 @@ msgstr "Dateiname"
 msgid "Review skill"
 msgstr "Review-Skill"
 
-msgid "The skill of the vault that the agent uses for the review."
-msgstr "Der Skill des Vaults, den der Agent für das Review benutzt."
+msgid "Vault folder for a new review note. {{reviews}} is the reviews folder of the project. {{project}} and {{projectKey}} are also possible."
+msgstr "Der Vault-Ordner für eine neue Review-Notiz. {{reviews}} ist der Review-Ordner des Projekts. {{project}} und {{projectKey}} sind auch möglich."
+
+msgid "Name of a review note. Placeholders: {{number}} (pull request number), {{slug}} (title), {{project}}, {{projectKey}}, {{date}}."
+msgstr "Der Name einer Review-Notiz. Platzhalter: {{number}} (Nummer des Pull Requests), {{slug}} (Titel), {{project}}, {{projectKey}}, {{date}}."
+
+msgid "The skill that the agent uses for the review. The plugin installs the skill pr-code-review."
+msgstr "Der Skill, den der Agent für das Review benutzt. Das Plugin installiert den Skill pr-code-review."
 
 msgid "Sub agents"
 msgstr "Sub-Agenten"
@@ -36,11 +48,11 @@ msgstr "Sub-Agenten erlauben"
 msgid "PR discussion"
 msgstr "PR-Diskussion"
 
-msgid "Comment"
-msgstr "Kommentar"
+msgid "Review summary"
+msgstr "Zusammenfassung des Reviews"
 
-msgid "Context"
-msgstr "Kontext"
+msgid "line {{field.line}}"
+msgstr "Zeile {{field.line}}"
 
 msgid "Copy comment"
 msgstr "Kommentar kopieren"
@@ -69,8 +81,8 @@ msgstr "Review-Kommentare bearbeiten"
 msgid "Review a pull request"
 msgstr "Pull Request prüfen"
 
-msgid "Creates the review note and starts a chat session for the review."
-msgstr "Erstellt die Review-Notiz und startet eine Chat-Session für das Review."
+msgid "Creates the review note and runs the review in the background. The view PR Reviews shows the run."
+msgstr "Erstellt die Review-Notiz und führt das Review im Hintergrund aus. Die Ansicht PR-Reviews zeigt den Lauf."
 
 msgid "Project"
 msgstr "Projekt"
@@ -86,3 +98,21 @@ msgstr "Kurzer Titel"
 
 msgid "For the file name"
 msgstr "Für den Dateinamen"
+
+msgid "Agent of a review"
+msgstr "Agent eines Reviews"
+
+msgid "The agent, the model, and the effort of a review in the background. Without an agent, the review uses the agent of the chat."
+msgstr "Der Agent, das Modell und der Denkaufwand eines Reviews im Hintergrund. Ohne Agent nutzt das Review den Agenten des Chats."
+
+msgid "The agent of the chat"
+msgstr "Der Agent des Chats"
+
+msgid "Model of a review"
+msgstr "Modell eines Reviews"
+
+msgid "Effort of a review"
+msgstr "Denkaufwand eines Reviews"
+
+msgid "Details"
+msgstr "Details"

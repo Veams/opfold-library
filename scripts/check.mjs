@@ -33,6 +33,12 @@ const simplePermissions = ['notify', 'files.open', 'pages', 'worktrees', 'action
 /** The core events that a plugin can get with the permission `events:<name>`. */
 const eventNames = ['files:changed', 'chat:session-changed', 'inbox:changed', 'pages:changed'];
 
+/** A read permission that follows the folders of a setting, for example `vault.read:{{setting.reviewFolders}}`. */
+const settingPermissionPattern = /^vault\.read:\{\{setting\.([A-Za-z0-9_-]+)\}\}$/;
+
+/** The kinds of a setting that a setting permission can name. */
+const folderSettingKinds = ['folder', 'folders'];
+
 /** The largest file of an entry, in bytes. A larger file makes each install slow. */
 const maxFileBytes = 2 * 1024 * 1024;
 
@@ -114,11 +120,29 @@ function checkPlugin(entry) {
   for (const skill of manifest.contributes?.skills ?? []) checkSkill(entry, skill);
   for (const item of manifest.contributes?.menuItems ?? []) checkMenuItem(entry, item, manifest.contributes ?? {}, manifest.permissions ?? []);
   checkWidgets(entry, manifest.contributes?.widgets ?? []);
+  checkBlocks(entry, manifest.contributes?.blocks ?? []);
+  checkActions(entry, manifest.contributes?.actions ?? [], manifest.contributes?.settings ?? []);
 
   if (manifest.permissions !== undefined) {
     if (!Array.isArray(manifest.permissions)) report(entry, '"permissions" must be a list of texts');
-    else for (const permission of manifest.permissions) if (!isValidPermission(permission)) report(entry, `unknown permission: ${String(permission)}`);
+    else for (const permission of manifest.permissions) checkPermission(entry, permission, manifest.contributes?.settings ?? []);
   }
+}
+
+/**
+ * Checks one permission. A `vault.read:{{setting.<key>}}` permission must name a setting of the kind `folder` or
+ * `folders`. The rules are the rules of `getPluginCodeError` of the app.
+ */
+function checkPermission(entry, permission, settings) {
+  if (!isValidPermission(permission)) {
+    report(entry, `unknown permission: ${String(permission)}`);
+    return;
+  }
+
+  const key = settingPermissionPattern.exec(permission)?.[1];
+  const setting = key === undefined ? undefined : settings.find((candidate) => candidate?.key === key);
+
+  if (key !== undefined && !folderSettingKinds.includes(setting?.kind)) report(entry, `the permission ${permission} needs a setting of the kind folder or folders`);
 }
 
 /** Checks the fields of a bundle manifest. The command `opfold bundle check` checks the files of the bundle. */
@@ -204,6 +228,30 @@ function checkWidgets(entry, widgets) {
   }
 }
 
+/** Checks the HTML file and the look of each block. A block with the layout `frame` needs an HTML file. */
+function checkBlocks(entry, blocks) {
+  for (const block of blocks) {
+    const language = String(block?.language);
+
+    if (block?.entry !== undefined) checkEntryFile(entry, block.entry, `blocks.${language}.entry`);
+    if (block?.layout !== undefined && !['card', 'frame'].includes(block.layout)) report(entry, `the block ${language} needs the layout "card" or "frame"`);
+    if (block?.layout === 'frame' && block.entry === undefined) report(entry, `the block ${language} has the layout "frame", but no "entry"`);
+    if (block?.group !== undefined && typeof block.group !== 'string') report(entry, `the block ${language} needs a text in "group"`);
+    if (block?.collapsed !== undefined && typeof block.collapsed !== 'boolean') report(entry, `the block ${language} needs true or false in "collapsed"`);
+  }
+}
+
+/** Checks the agent setting of each action. The setting must have the kind `agent-model`. */
+function checkActions(entry, actions, settings) {
+  for (const action of actions) {
+    if (action?.agentSetting === undefined) continue;
+
+    const setting = settings.find((candidate) => candidate?.key === action.agentSetting);
+
+    if (setting?.kind !== 'agent-model') report(entry, `the action ${String(action?.id)} names the agent setting ${String(action.agentSetting)}, which is not a setting of the kind "agent-model"`);
+  }
+}
+
 /** Checks a path of the manifest that names a file of the plugin. */
 function checkEntryFile(entry, value, field) {
   if (typeof value !== 'string' || value.trim() === '' || /^([\\/]|[a-zA-Z]:)/.test(value) || value.split(/[\\/]/).includes('..')) {
@@ -228,6 +276,7 @@ function isValidPermission(permission) {
   if (kind === 'events') return eventNames.includes(value);
   if (kind === 'projects.write') return /^[a-z0-9][a-z0-9_-]*$/.test(value);
   if (kind !== 'vault.read' && kind !== 'vault.write') return false;
+  if (/^\{\{setting\./.test(value)) return settingPermissionPattern.test(permission);
 
   const parts = value.split(/[\\/]/).filter((part) => part !== '' && part !== '.');
 

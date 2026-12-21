@@ -152,3 +152,18 @@ msgstr "Abfrage-Notizen prüfen"
 
 msgid "Starts a chat session. The agent runs each query note of a project with one row and writes a report with each failed query."
 msgstr "Startet eine Chat-Session. Der Agent führt jede Abfrage-Notiz eines Projekts mit einer Zeile aus und schreibt einen Bericht mit jeder fehlgeschlagenen Abfrage."
+
+msgid "Agent of a background task"
+msgstr "Agent einer Aufgabe im Hintergrund"
+
+msgid "The agent, the model, and the effort of a query, a run, an import, and a check in the background. Without an agent, the task uses the agent of the chat."
+msgstr "Der Agent, das Modell und der Denkaufwand einer Abfrage, eines Laufs, eines Imports und einer Prüfung im Hintergrund. Ohne Agent nutzt die Aufgabe den Agenten des Chats."
+
+msgid "The agent of the chat"
+msgstr "Der Agent des Chats"
+
+msgid "Model of a background task"
+msgstr "Modell einer Aufgabe im Hintergrund"
+
+msgid "Effort of a background task"
+msgstr "Denkaufwand einer Aufgabe im Hintergrund"

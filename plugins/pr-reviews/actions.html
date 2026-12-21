@@ -1,0 +1,164 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the card runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-surface: #ffffff;
+    --fallback-raised: #f6f8fa;
+    --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
+    --fallback-accent-contrast: #ffffff;
+    --fallback-danger: #cf222e;
+    --fallback-success: #1a7f37;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-surface: #0d1117;
+    --fallback-raised: #161b22;
+    --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
+    --fallback-accent-contrast: #0d1117;
+    --fallback-danger: #f85149;
+    --fallback-success: #3fb950;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --surface: var(--opfold-surface, var(--fallback-surface));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
+    --accent-contrast: var(--opfold-accent-contrast, var(--fallback-accent-contrast));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --success: var(--opfold-success, var(--fallback-success));
+  }
+
+  * { box-sizing: border-box; }
+
+  body { margin: 0; padding: 4px 0 8px; background: transparent; color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  p { margin: 0; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--raised); }
+  .selection { color: var(--muted); }
+  .spacer { flex: 1; }
+  /* The buttons wrap as one group, so that a narrow note shows them together below the text. */
+  .buttons { display: flex; flex: none; gap: 8px; align-items: center; margin-left: auto; }
+  .btn { display: inline-flex; gap: 6px; align-items: center; height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { color: var(--text); }
+  .btn.success { border-color: var(--success); background: transparent; color: var(--success); }
+  .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  .btn.is-confirming { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .status { margin-top: 8px; padding: 0 4px; color: var(--muted); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .status.is-danger { color: var(--danger); }
+  .status.is-success { color: var(--success); }
+  details { margin-top: 8px; padding: 0 4px; color: var(--muted); font-size: 12px; }
+  summary { cursor: pointer; }
+  details p { margin-top: 4px; color: var(--text); font-size: 13px; }
+</style>
+
+<div id="actions"></div>
+
+<script>
+  (() => {
+    const texts = {
+      en: {
+        none: 'Select the findings above to post them.',
+        one: '1 finding selected',
+        many: '{count} findings selected',
+        openPr: 'Open PR',
+        approve: 'Approve PR',
+        post: 'Post {count} selected',
+        postNone: 'Post selected',
+        confirm: 'Confirm: {label}',
+        approvalText: 'Text of the approval',
+      },
+      de: {
+        none: 'Wähle oben die Befunde aus, die du posten willst.',
+        one: '1 Befund ausgewählt',
+        many: '{count} Befunde ausgewählt',
+        openPr: 'PR öffnen',
+        approve: 'PR freigeben',
+        post: '{count} ausgewählte posten',
+        postNone: 'Auswahl posten',
+        confirm: 'Bestätigen: {label}',
+        approvalText: 'Text der Freigabe',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value === true) element.setAttribute(name, '');
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== '' && child !== undefined));
+      return element;
+    };
+
+    const block = window.opfold?.block ?? { fields: {}, parts: [], actions: [] };
+    const run = (action) => window.opfold.call('block.run', { action }).catch(() => undefined);
+
+    function render(state) {
+      const actions = block.actions ?? [];
+      const count = state.selectedCount ?? 0;
+      const isRunning = state.status?.tone === 'running';
+      // A button with a confirmation shows its question after the first click. The second click starts it.
+      const button = (id, label, kind, disabled = false) =>
+        actions.includes(id)
+          ? h(
+              'button',
+              { class: `btn ${kind} ${state.confirming === id ? 'is-confirming' : ''}`, type: 'button', disabled: disabled || isRunning, onclick: () => run(id) },
+              state.confirming === id ? t('confirm', { label }) : label
+            )
+          : null;
+      const approval = (block.parts?.[0] ?? '').trim();
+      return [
+        h(
+          'div',
+          { class: 'bar' },
+          h('span', { class: 'selection' }, count === 0 ? t('none') : count === 1 ? t('one') : t('many', { count })),
+          h('span', { class: 'spacer' }),
+          h(
+            'div',
+            { class: 'buttons' },
+            button('open-pr', t('openPr'), 'ghost'),
+            button('approve', t('approve'), 'success'),
+            button('post-selected', count === 0 ? t('postNone') : t('post', { count }), 'primary', count === 0)
+          )
+        ),
+        state.status ? h('p', { class: `status is-${state.status.tone}`, role: 'status' }, state.status.message) : null,
+        approval !== '' ? h('details', {}, h('summary', {}, t('approvalText')), h('p', {}, approval)) : null,
+      ];
+    }
+
+    const root = document.getElementById('actions');
+    // An app without the layout "frame" gives no state. Its card shows the buttons around the page, so the page shows only the text.
+    const draw = () => root.replaceChildren(...(block.state === undefined ? [h('p', {}, (block.parts?.[0] ?? '').trim())] : render(block.state)).filter((child) => child !== null));
+    window.opfold?.onBlockChange?.(draw);
+    draw();
+  })();
+</script>

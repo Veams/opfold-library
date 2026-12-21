@@ -1,0 +1,242 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the card runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-surface: #ffffff;
+    --fallback-raised: #f6f8fa;
+    --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
+    --fallback-danger: #cf222e;
+    --fallback-warning: #9a6700;
+    --fallback-success: #1a7f37;
+    --fallback-info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-surface: #0d1117;
+    --fallback-raised: #161b22;
+    --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
+    --fallback-danger: #f85149;
+    --fallback-warning: #d29922;
+    --fallback-success: #3fb950;
+    --fallback-info: #4493f8;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --surface: var(--opfold-surface, var(--fallback-surface));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --warning: var(--opfold-warning, var(--fallback-warning));
+    --success: var(--opfold-success, var(--fallback-success));
+    --info: var(--opfold-info, var(--fallback-info));
+  }
+
+  * { box-sizing: border-box; }
+
+  body { margin: 0; padding: 2px 0 6px; background: transparent; color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  p { margin: 0; }
+  code { padding: 1px 5px; border-radius: 4px; background: var(--hover); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /*
+   * The briefing reads from top to bottom: the facts of the pull request, one lead sentence with the verdict, and the answers
+   * to the three questions. The note title is above the block, and the diagram and the risks of the note are below it.
+   */
+  .kv { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; color: var(--muted); font-size: 13px; }
+  .kv b { color: var(--text); font-weight: 500; }
+  .link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
+  .add { color: var(--success); }
+  .del { color: var(--danger); }
+  .sevdots { display: inline-flex; flex: none; gap: 4px; }
+  .sevdots span { display: inline-flex; min-width: 20px; height: 20px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 5px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-weight: 600; }
+
+  .lead { margin-top: 18px; font-size: 17px; line-height: 1.5; }
+  .verdict { font-weight: 600; }
+  .verdict-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+
+  /* ---------- The three answers ---------- */
+  .answers-title { margin: 28px 0 4px; font-size: 16px; font-weight: 600; }
+  dl { margin: 0; }
+  dt { margin-top: 10px; color: var(--muted); font-size: 12px; }
+  dd { margin: 0; }
+
+  .is-tone-danger { color: var(--danger); }
+  .is-tone-warning { color: var(--warning); }
+  .is-tone-success { color: var(--success); }
+  .is-tone-info { color: var(--info); }
+  .is-tone-neutral { color: var(--faint); }
+  /* A high finding is between a critical finding and a medium finding, so its color is between red and yellow. */
+  .is-tone-high { color: color-mix(in srgb, var(--danger) 60%, var(--warning)); }
+</style>
+
+<div id="briefing"></div>
+
+<script>
+  (() => {
+    const texts = {
+      en: {
+        changes: 'Request changes',
+        comment: 'Comment',
+        approve: 'Approve',
+        critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', note: 'Note',
+        oneFinding: '1 finding',
+        findings: '{count} findings',
+        severityLabel: 'Findings by severity',
+        files: 'files',
+        threeAnswers: 'The pull request in three answers',
+        openPr: 'Open the pull request',
+        answers: 'The pull request in short',
+      },
+      de: {
+        changes: 'Änderungen nötig',
+        comment: 'Kommentar',
+        approve: 'Freigabe',
+        critical: 'Kritisch', high: 'Hoch', medium: 'Mittel', low: 'Niedrig', note: 'Hinweis',
+        oneFinding: '1 Befund',
+        findings: '{count} Befunde',
+        severityLabel: 'Befunde nach Schweregrad',
+        files: 'Dateien',
+        threeAnswers: 'Der Pull Request in drei Antworten',
+        openPr: 'Den Pull Request öffnen',
+        answers: 'Der Pull Request in Kürze',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+
+    const verdictTones = { changes: 'danger', comment: 'warning', approve: 'success' };
+    const severities = [
+      { key: 'critical', short: 'C', tone: 'danger' },
+      { key: 'high', short: 'H', tone: 'high' },
+      { key: 'medium', short: 'M', tone: 'warning' },
+      { key: 'low', short: 'L', tone: 'info' },
+      { key: 'note', short: 'N', tone: 'neutral' },
+    ];
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== '' && child !== undefined));
+      return element;
+    };
+
+    /** Shows `code` as inline code and **text** as bold text. Each other character stays a text node. */
+    const inline = (text) =>
+      text
+        .split(/(`[^`]+`|\*\*[^*]+\*\*)/)
+        .filter((part) => part !== '')
+        .map((part) => {
+          if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return h('code', {}, part.slice(1, -1));
+          if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return h('strong', {}, part.slice(2, -2));
+          return part;
+        });
+
+    const toVerdict = (value) => {
+      const text = (value ?? '').toLowerCase();
+      if (text.includes('change')) return 'changes';
+      if (text.startsWith('approve')) return 'approve';
+      if (text.startsWith('comment')) return 'comment';
+      return '';
+    };
+
+    const toCount = (value) => {
+      const count = Number.parseInt(value ?? '', 10);
+      return Number.isFinite(count) && count > 0 ? count : 0;
+    };
+
+    const block = window.opfold?.block ?? { fields: {}, parts: [] };
+    /** One small box with the count of each severity. */
+    function renderSeverity(counts, total) {
+      if (total === 0) return null;
+      return h(
+        'span',
+        { class: 'sevdots', role: 'img', 'aria-label': `${t('severityLabel')}: ${total === 1 ? t('oneFinding') : t('findings', { count: total })}` },
+        ...counts.map((severity) => h('span', { class: `is-tone-${severity.tone}`, title: t(severity.key) }, `${severity.count}${severity.short}`))
+      );
+    }
+
+    /**
+     * The repository and the number of the pull request. In an app with the layout "frame", the text is a link: a click
+     * runs the button "Open PR" of the card, and the app opens the pull request in the browser.
+     */
+    function renderPullRequest(fields) {
+      if (!fields.repo) return null;
+      const text = fields.pr ? `${fields.repo} #${fields.pr}` : fields.repo;
+      const canOpen = fields.pr && block.state !== undefined && (block.actions ?? []).includes('open-pr');
+      if (!canOpen) return h('span', {}, text);
+      return h('button', { class: 'link', type: 'button', title: t('openPr'), onclick: () => window.opfold.call('block.run', { action: 'open-pr' }).catch(() => undefined) }, text);
+    }
+
+    /** The facts of the pull request: the repository, the branches, the author, the size of the change, and the findings. */
+    function renderFacts(fields, severity) {
+      const items = [
+        renderPullRequest(fields),
+        fields.branch ? h('span', { class: 'mono' }, fields.base ? `${fields.branch} → ${fields.base}` : fields.branch) : null,
+        fields.author ? h('b', {}, fields.author) : null,
+        fields.files ? h('span', {}, h('b', {}, fields.files), ` ${t('files')}`) : null,
+        fields.additions || fields.deletions ? h('span', {}, h('b', { class: 'add' }, `+${fields.additions || 0}`), ' ', h('b', { class: 'del' }, `−${fields.deletions || 0}`)) : null,
+        severity,
+      ].filter((item) => item !== null);
+      return items.length > 0 ? h('div', { class: 'kv' }, ...items) : null;
+    }
+
+    /** The lead sentence: the verdict in its color, then the first part of the block. */
+    function renderLead(fields, parts) {
+      const verdict = toVerdict(fields.verdict);
+      const text = (parts[0] ?? '').trim().replace(/\s*\n\s*/g, ' ');
+      if (verdict === '' && text === '') return null;
+      return h(
+        'p',
+        { class: 'lead' },
+        verdict !== '' ? h('span', { class: `verdict is-tone-${verdictTones[verdict]}` }, h('span', { class: 'verdict-dot', 'aria-hidden': 'true' }), `${t(verdict)}.`) : null,
+        verdict !== '' && text !== '' ? ' ' : null,
+        ...inline(text)
+      );
+    }
+
+    /**
+     * Shows the second part of the block. A line "- **Question?** Answer" becomes a question and its answer.
+     * Each other line becomes an answer without a question.
+     */
+    function renderAnswers(parts) {
+      const lines = (parts[1] ?? '').split('\n').map((line) => line.trim().replace(/^[-*]\s+/, '')).filter((line) => line !== '');
+      if (lines.length === 0) return [];
+      const entries = lines.flatMap((line) => {
+        const answer = /^\*\*(.+?)\*\*\s*(.*)$/.exec(line);
+        return answer ? [h('dt', {}, answer[1]), h('dd', {}, ...inline(answer[2]))] : [h('dd', {}, ...inline(line))];
+      });
+      return [h('p', { class: 'answers-title' }, lines.length === 3 ? t('threeAnswers') : t('answers')), h('dl', {}, ...entries)];
+    }
+
+    const { fields = {}, parts = [] } = block;
+    const counts = severities.map((severity) => ({ ...severity, count: toCount(fields[severity.key]) })).filter((severity) => severity.count > 0);
+    const total = counts.reduce((sum, severity) => sum + severity.count, 0);
+    const root = document.getElementById('briefing');
+    root.replaceChildren(...[renderFacts(fields, renderSeverity(counts, total)), renderLead(fields, parts), ...renderAnswers(parts)].filter((child) => child !== null));
+  })();
+</script>

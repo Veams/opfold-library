@@ -38,6 +38,7 @@
           { "enum": ["notify", "files.open", "pages", "worktrees", "actions.open", "actions.start", "projects", "commands"] },
           { "enum": ["events:files:changed", "events:chat:session-changed", "events:inbox:changed", "events:pages:changed"] },
           { "pattern": "^vault\\.(read|write):(?![\\\\/.])(?![a-zA-Z]:).+" },
+          { "description": "Read access to the folders of a setting of the kind folder or folders. The user changes the folders in the settings.", "pattern": "^vault\\.read:\\{\\{setting\\.[A-Za-z0-9_-]+\\}\\}$" },
           { "pattern": "^projects\\.write:[a-z0-9][a-z0-9_-]*$" }
         ]
       }

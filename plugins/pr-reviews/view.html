@@ -1,0 +1,723 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the view runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-surface: #ffffff;
+    --fallback-raised: #f6f8fa;
+    --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
+    --fallback-accent-contrast: #ffffff;
+    --fallback-danger: #cf222e;
+    --fallback-warning: #9a6700;
+    --fallback-success: #1a7f37;
+    --fallback-info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-surface: #0d1117;
+    --fallback-raised: #161b22;
+    --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
+    --fallback-accent-contrast: #0d1117;
+    --fallback-danger: #f85149;
+    --fallback-warning: #d29922;
+    --fallback-success: #3fb950;
+    --fallback-info: #4493f8;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --surface: var(--opfold-surface, var(--fallback-surface));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
+    --accent-contrast: var(--opfold-accent-contrast, var(--fallback-accent-contrast));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --warning: var(--opfold-warning, var(--fallback-warning));
+    --success: var(--opfold-success, var(--fallback-success));
+    --info: var(--opfold-info, var(--fallback-info));
+  }
+
+  * { box-sizing: border-box; }
+
+  /* The background stays transparent, so the view has the background of the app. */
+  body {
+    margin: 0;
+    padding: 20px 28px 40px;
+    background: transparent;
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h2, p, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Controls ---------- */
+  button { font: inherit; color: inherit; }
+  .btn { display: inline-flex; gap: 6px; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); color: var(--text); cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  .btn.icon { width: 32px; padding: 0; justify-content: center; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .search { width: min(100%, 320px); height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+  .search::placeholder { color: var(--faint); }
+  .search:focus { outline: none; border-color: var(--faint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 8%, transparent); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .toolbar + .toolbar { margin-top: 12px; }
+  .spacer { flex: 1; }
+  .tools { display: flex; gap: 8px; align-items: center; }
+  .label { color: var(--faint); font-size: 12px; }
+  .group-by { display: flex; flex: none; gap: 8px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { background: var(--hover); }
+  .chip[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); }
+  .chip b { color: var(--text); font-weight: 600; }
+  .seg { display: inline-flex; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; }
+  .seg button { height: 28px; padding: 0 10px; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+  .seg button:first-child { border-left: 0; }
+  .seg button[aria-pressed='true'] { background: var(--hover); color: var(--text); font-weight: 600; }
+
+  .notice { margin-top: 16px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .state { padding: 56px 0; color: var(--muted); text-align: center; }
+  .state strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+  /* ---------- Groups ---------- */
+  #content { margin-top: 28px; }
+  section + section { margin-top: 32px; }
+  .group-title { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .group-title span { color: var(--faint); font-weight: 500; }
+
+  .list { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--surface) 60%, transparent); }
+  .list > li + li { border-top: 1px solid var(--border); }
+
+  /* ---------- Rows ---------- */
+  .row { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: transparent; text-align: left; }
+  .row.is-selectable { cursor: pointer; }
+  .row.is-selectable:hover { background: var(--hover); }
+  .row:focus-visible { outline-offset: -2px; }
+  .row-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+  .row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+  .row-subtitle { display: flex; gap: 10px; overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .row-subtitle .mono { overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .tag { display: inline-flex; gap: 5px; align-items: center; }
+  .sevdots { display: inline-flex; gap: 4px; }
+  .sevdots span { display: inline-flex; min-width: 20px; height: 20px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 5px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-weight: 600; }
+  .row-side { display: flex; flex: none; gap: 12px; align-items: center; }
+  .row.is-done .row-title { color: var(--muted); font-weight: 400; }
+
+  /* The mark at the start of a row: a dot with the tone of the verdict, or a spinner while the review runs. */
+  .mark { display: inline-flex; flex: none; justify-content: center; align-items: center; width: 14px; height: 14px; color: var(--faint); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+  .badge { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent); font-size: 12px; font-weight: 500; white-space: nowrap; }
+
+  .is-tone-danger { color: var(--danger); }
+  .is-tone-warning { color: var(--warning); }
+  .is-tone-success { color: var(--success); }
+  .is-tone-info { color: var(--info); }
+  .is-tone-neutral { color: var(--muted); }
+  .is-tone-faint { color: var(--faint); }
+  /* A high finding is between a critical finding and a medium finding, so its color is between red and yellow. */
+  .is-tone-high { color: color-mix(in srgb, var(--danger) 60%, var(--warning)); }
+</style>
+
+<div class="toolbar">
+  <input id="search" class="search" type="search">
+  <span class="spacer"></span>
+  <div class="tools">
+    <button id="reload" class="btn icon" type="button"></button>
+    <button id="review" class="btn primary" type="button"></button>
+  </div>
+</div>
+<div class="toolbar">
+  <div id="stages" class="chips"></div>
+  <div id="projects" class="chips"></div>
+  <span class="spacer"></span>
+  <div class="group-by">
+    <span id="group-label" class="label"></span>
+    <div id="groups" class="seg"></div>
+  </div>
+</div>
+<div id="notice" aria-live="polite"></div>
+<div id="content" aria-live="polite"></div>
+
+<script>
+  (() => {
+    const texts = {
+      en: {
+        search: 'Search the reviews',
+        searchPlaceholder: 'Search by title, number, or branch',
+        review: 'Review a pull request',
+        Reload: 'Reload',
+        reading: 'Reading the reviews…',
+        emptyTitle: 'No reviews',
+        empty: 'Select "Review a pull request" to start the first review.',
+        noFolders: 'Add a folder to the setting "Review folders" of the plugin. The view lists the review notes of these folders.',
+        folderError: 'The view cannot read the folder {folder}: {error}',
+        noMatch: 'No review matches the search and the filters.',
+        withoutProject: 'Without a project',
+        listLabel: 'Reviews: {project}',
+        running: 'The review runs',
+        changes: 'Request changes',
+        comment: 'Comment',
+        approve: 'Approve',
+        done: 'Done',
+        openNote: 'Open the review note',
+        stages: 'Filter by status',
+        projects: 'Filter by project',
+        groupBy: 'Group by',
+        all: 'All',
+        stageRunning: 'Running',
+        stageOpen: 'Open',
+        stageDone: 'Done',
+        groupProject: 'Project',
+        groupStatus: 'Status',
+        groupVerdict: 'Verdict',
+        groupNone: 'None',
+        noVerdict: 'No verdict',
+        allReviews: 'All reviews',
+        critical: 'Critical',
+        high: 'High',
+        medium: 'Medium',
+        low: 'Low',
+        note: 'Note',
+        severityCount: '{count} × {severity}',
+      },
+      de: {
+        search: 'Reviews durchsuchen',
+        searchPlaceholder: 'Nach Titel, Nummer oder Branch suchen',
+        review: 'Pull Request prüfen',
+        Reload: 'Neu laden',
+        reading: 'Reviews werden gelesen …',
+        emptyTitle: 'Keine Reviews',
+        empty: 'Wähle „Pull Request prüfen“, um das erste Review zu starten.',
+        noFolders: 'Füge in der Einstellung „Review-Ordner“ des Plugins einen Ordner hinzu. Die Ansicht listet die Review-Notizen dieser Ordner.',
+        folderError: 'Die Ansicht kann den Ordner {folder} nicht lesen: {error}',
+        noMatch: 'Kein Review passt zur Suche und zu den Filtern.',
+        withoutProject: 'Ohne Projekt',
+        listLabel: 'Reviews: {project}',
+        running: 'Das Review läuft',
+        changes: 'Änderungen nötig',
+        comment: 'Kommentar',
+        approve: 'Freigabe',
+        done: 'Erledigt',
+        openNote: 'Die Review-Notiz öffnen',
+        stages: 'Nach Status filtern',
+        projects: 'Nach Projekt filtern',
+        groupBy: 'Gruppieren nach',
+        all: 'Alle',
+        stageRunning: 'Läuft',
+        stageOpen: 'Offen',
+        stageDone: 'Erledigt',
+        groupProject: 'Projekt',
+        groupStatus: 'Status',
+        groupVerdict: 'Urteil',
+        groupNone: 'Keine',
+        noVerdict: 'Ohne Urteil',
+        allReviews: 'Alle Reviews',
+        critical: 'Kritisch',
+        high: 'Hoch',
+        medium: 'Mittel',
+        low: 'Niedrig',
+        note: 'Hinweis',
+        severityCount: '{count} × {severity}',
+      },
+    };
+    const language = document.documentElement.lang === 'de' ? 'de' : 'en';
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
+
+    /** The deepest subfolder of a review folder that the view reads, for example a folder for each project. */
+    const maxFolderDepth = 2;
+    /** The count of the notes that the view reads at the same time. Each read starts a process of the app. */
+    const maxParallelReads = 4;
+    /** A note with one of these values in the field status shows as done. */
+    const doneStatuses = ['addressed', 'done', 'closed', 'merged', 'completed', 'archived'];
+    const verdicts = ['changes', 'comment', 'approve'];
+    const verdictTones = { changes: 'danger', comment: 'warning', approve: 'success' };
+    /** The short letters are the same in each language, so that they match the letters of the review note. */
+    const severities = [
+      { key: 'critical', short: 'C', tone: 'danger' },
+      { key: 'high', short: 'H', tone: 'high' },
+      { key: 'medium', short: 'M', tone: 'warning' },
+      { key: 'low', short: 'L', tone: 'info' },
+      { key: 'note', short: 'N', tone: 'faint' },
+    ];
+    /** The status of a review: the review runs, the review has open findings, or the review is done. */
+    const stages = [
+      { key: 'running', label: 'stageRunning' },
+      { key: 'open', label: 'stageOpen' },
+      { key: 'done', label: 'stageDone' },
+    ];
+    const groupings = [
+      { key: 'project', label: 'groupProject' },
+      { key: 'status', label: 'groupStatus' },
+      { key: 'verdict', label: 'groupVerdict' },
+      { key: 'none', label: 'groupNone' },
+    ];
+
+    /**
+     * The state of the view:
+     *
+     *   - `folders`: the folders of the setting "Review folders". The permission vault.read of the manifest follows this setting.
+     *   - `reviews`: one entry for each review note of these folders.
+     *   - `runs`: the background runs of the action "review" that run now.
+     *   - `stage`: the status filter, `all` or the key of a stage.
+     *   - `projects`: the project filter. An empty list shows all projects.
+     *   - `grouping`: the key of the grouping of the list.
+     */
+    const state = { status: 'loading', folders: [], reviews: [], runs: [], query: '', stage: 'all', projects: [], grouping: 'project', error: '' };
+    const search = document.getElementById('search');
+    const notice = document.getElementById('notice');
+    const content = document.getElementById('content');
+    const reloadButton = document.getElementById('reload');
+    const reviewButton = document.getElementById('review');
+    const stageChips = document.getElementById('stages');
+    const projectChips = document.getElementById('projects');
+    const groupLabel = document.getElementById('group-label');
+    const groupButtons = document.getElementById('groups');
+
+    /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
+    const h = (tag, attributes = {}, ...children) => {
+      const element = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value === true) element.setAttribute(name, '');
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+      }
+      element.append(...children.filter((child) => child !== null && child !== ''));
+      return element;
+    };
+
+    /** The reload icon: a 24 x 24 outline with the stroke of the text color. */
+    const reloadIcon = () => {
+      const namespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(namespace, 'svg');
+      for (const [name, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(name, value);
+      for (const data of ['M21 12a9 9 0 1 1-2.64-6.36', 'M21 3v6h-6']) {
+        const path = document.createElementNS(namespace, 'path');
+        path.setAttribute('d', data);
+        svg.append(path);
+      }
+      return svg;
+    };
+
+    const errorText = (error) => (error instanceof Error ? error.message : String(error));
+
+    const setState = (changes) => {
+      Object.assign(state, changes);
+      render();
+    };
+
+    // ---------- Read a review note ----------
+
+    /** Removes the quotes around a value. A value without quotes loses its YAML comment. */
+    const unquote = (value) => {
+      const text = value.trim();
+      if (/^(["']).*\1$/.test(text)) return text.slice(1, -1);
+      return text.replace(/\s+#.*$/, '');
+    };
+
+    /** Reads the frontmatter: a text for each value, and a list for a value with list items or with the form [a, b]. */
+    function readFrontmatter(text) {
+      const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+      const values = {};
+      if (!match) return values;
+      let listKey = '';
+      for (const line of match[1].split(/\r?\n/)) {
+        const item = /^\s+-\s*(.*)$/.exec(line);
+        if (item && listKey !== '') {
+          values[listKey].push(unquote(item[1]));
+          continue;
+        }
+        const pair = /^([\w-]+):\s*(.*)$/.exec(line);
+        if (!pair) continue;
+        const [, key, raw] = pair;
+        listKey = raw === '' ? key : '';
+        if (raw === '') values[key] = [];
+        // A value such as [[Echoglobe]] is a wikilink, not a list.
+        else if (raw.startsWith('[') && !raw.startsWith('[[') && raw.endsWith(']')) values[key] = raw.slice(1, -1).split(',').map(unquote).filter((entry) => entry !== '');
+        else values[key] = unquote(raw);
+      }
+      return values;
+    }
+
+    const asText = (value) => (Array.isArray(value) ? '' : String(value ?? '').trim());
+    const asList = (value) => (Array.isArray(value) ? value : asText(value) === '' ? [] : [asText(value)]);
+
+    /** Returns the project name of a wikilink such as [[02 Projects/Echoglobe/Echoglobe|Echoglobe]]. */
+    const toProjectName = (value) => {
+      const target = asText(value).replace(/^\[\[|\]\]$/g, '').split('|')[0];
+      return target.split('/').pop().replace(/\.md$/, '').trim();
+    };
+
+    /** Returns the number of a pull request from a number, from "#42", or from the address of the pull request. */
+    const toPullRequestNumber = (value) => {
+      const match = /^#?(\d+)$/.exec(asText(value)) ?? /\/pull\/(\d+)/.exec(asText(value));
+      return match ? Number(match[1]) : 0;
+    };
+
+    /** Returns the title without the prefix "PR Review:" and without the number at the end. */
+    const toShortTitle = (title) => title.replace(/^PR Review\s*[:—–-]\s*/i, '').replace(/\s*\(#\d+\)\s*$/, '').trim();
+
+    const toVerdict = (value) => {
+      const text = asText(value).toLowerCase();
+      if (text.includes('change')) return 'changes';
+      if (text.startsWith('approve')) return 'approve';
+      if (text.startsWith('comment')) return 'comment';
+      return '';
+    };
+
+    /** Reads the fields of the first block pr-review: the lines "key: value" before the first line "---". */
+    function readBriefingFields(text) {
+      const block = /^(`{3,}|~{3,})pr-review[ \t]*\r?\n([\s\S]*?)^\1[ \t]*$/m.exec(text);
+      const fields = {};
+      if (!block) return fields;
+      for (const line of block[2].split(/\r?\n---\r?\n/)[0].split(/\r?\n/)) {
+        const separator = line.indexOf(':');
+        if (separator > 0) fields[line.slice(0, separator).trim()] = line.slice(separator + 1).trim();
+      }
+      return fields;
+    }
+
+    /** Counts the cards pr-comment of each severity. The severity is the line "severity: value" before the first line "---" of a card. */
+    function countSeverities(text) {
+      const counts = Object.fromEntries(severities.map((severity) => [severity.key, 0]));
+      for (const block of text.matchAll(/^(`{3,}|~{3,})pr-comment[ \t]*\r?\n([\s\S]*?)^\1[ \t]*$/gm)) {
+        const value = /^severity:\s*(.+)$/m.exec(block[2].split(/\r?\n---\r?\n/)[0])?.[1].trim().toLowerCase() ?? '';
+        if (value in counts) counts[value] += 1;
+      }
+      return counts;
+    }
+
+    /**
+     * Reads one note of the reviews folder. Returns `null` for a note without the tag pr-review, for example the review of a decision.
+     * The verdict comes from the block pr-review. An older note has the verdict only in its text, as "**Verdict:** **Request changes.**".
+     */
+    function readReview(path, text) {
+      const frontmatter = readFrontmatter(text);
+      if (!asList(frontmatter.tags).includes('pr-review')) return null;
+      const heading = /^#\s+(.+)$/m.exec(text)?.[1] ?? '';
+      const fileName = path.split('/').pop().replace(/\.md$/, '');
+      const status = asText(frontmatter.status).toLowerCase();
+      return {
+        path,
+        title: toShortTitle(asText(frontmatter.title) || heading) || fileName,
+        project: toProjectName(frontmatter.project),
+        number: toPullRequestNumber(frontmatter.pr_number) || toPullRequestNumber(frontmatter.pr),
+        branch: asText(frontmatter.branch),
+        date: asText(frontmatter.date),
+        isDone: doneStatuses.includes(status),
+        verdict: toVerdict(readBriefingFields(text).verdict) || toVerdict(frontmatter.verdict) || toVerdict(/\*\*Verdict:\*\*\s*\*\*([^*]+)\*\*/i.exec(text)?.[1]),
+        severities: countSeverities(text),
+      };
+    }
+
+    // ---------- Load ----------
+
+    /** Lists the Markdown files of a folder and of its subfolders up to `maxFolderDepth`. */
+    async function listMarkdownFiles(folder, depth = 0) {
+      const entries = await window.opfold.call('vault.list', { folder });
+      const files = entries.filter((entry) => !entry.isDirectory && entry.name.endsWith('.md')).map((entry) => entry.path);
+      if (depth >= maxFolderDepth) return files;
+      const folders = entries.filter((entry) => entry.isDirectory && !entry.name.startsWith('.'));
+      const nested = await Promise.all(folders.map((entry) => listMarkdownFiles(entry.path, depth + 1)));
+      return [...files, ...nested.flat()];
+    }
+
+    /** Reads the notes with at most `maxParallelReads` reads at the same time. A note that does not load is not in the list. */
+    async function readReviews(paths) {
+      const reviews = [];
+      const queue = [...paths];
+      const worker = async () => {
+        while (queue.length > 0) {
+          const path = queue.shift();
+          try {
+            const review = readReview(path, await window.opfold.call('vault.read', { path }));
+            if (review) reviews.push(review);
+          } catch {
+            // The note changed or went away during the read. The next change event reads it again.
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: maxParallelReads }, worker));
+      return reviews;
+    }
+
+    /** Returns the folders of the setting "Review folders": one folder on each line, each folder one time. */
+    async function readReviewFolders() {
+      const settings = await window.opfold.call('settings.get');
+      const folders = String(settings?.reviewFolders ?? '').split(/\r?\n/).map((line) => line.trim().replace(/\/+$/, ''));
+      return [...new Set(folders.filter((folder) => folder !== ''))];
+    }
+
+    /** Reads the notes of each review folder. A folder that does not load gets a line in the notice, and the other folders still load. */
+    async function load() {
+      setState({ status: 'loading', error: '' });
+      try {
+        const folders = await readReviewFolders();
+        const errors = [];
+        const lists = await Promise.all(folders.map((folder) => listMarkdownFiles(folder).catch((error) => {
+          // A folder that does not exist yet has no reviews.
+          const text = errorText(error);
+          if (!/ENOENT|no such file/i.test(text)) errors.push(t('folderError', { folder, error: text }));
+          return [];
+        })));
+        // Two folders can overlap, for example a folder and its subfolder, so each note is read one time.
+        const reviews = await readReviews([...new Set(lists.flat())]);
+        setState({ folders, reviews, status: 'ready', error: errors.join('\n') });
+      } catch (error) {
+        setState({ reviews: [], status: 'ready', error: errorText(error) });
+      }
+    }
+
+    /** Reads the changed notes again. The app sends only the paths that the view can read. */
+    async function reloadPaths(paths) {
+      const changed = paths.filter((path) => path.endsWith('.md'));
+      if (changed.length === 0) return;
+      const reviews = await readReviews(changed);
+      setState({ reviews: [...state.reviews.filter((review) => !changed.includes(review.path)), ...reviews] });
+    }
+
+    /** Reads the running background runs. An older app has no method `actions.runs`, so the view then shows no run. */
+    async function loadRuns() {
+      try {
+        setState({ runs: await window.opfold.call('actions.runs') });
+      } catch {
+        // The app has no background runs.
+      }
+    }
+
+    function openNote(path) {
+      window.opfold.call('files.open', { path }).catch((error) => setState({ error: errorText(error) }));
+    }
+
+    function openReviewForm() {
+      window.opfold.call('actions.open', { action: 'review', inputs: {} }).catch((error) => setState({ error: errorText(error) }));
+    }
+
+    // ---------- Render ----------
+
+    const isSameProject = (left, right) => left.toLowerCase() === right.toLowerCase();
+
+    /**
+     * Joins the reviews and the runs. A run marks the note of its project and its pull request. A run without a note that the
+     * view can read gets its own row, for example a run that writes into another folder.
+     */
+    function toItems() {
+      const runs = state.runs.filter((run) => run.actionId === 'review');
+      const isRunFor = (review) => (run) => isSameProject(run.inputs.project ?? '', review.project) && toPullRequestNumber(run.inputs.pr) === review.number && review.number > 0;
+      const items = state.reviews.map((review) => ({ ...review, isRunning: runs.some(isRunFor(review)) }));
+      const orphanRuns = runs.filter((run) => !state.reviews.some((review) => isRunFor(review)(run)));
+      for (const run of orphanRuns) {
+        const number = toPullRequestNumber(run.inputs.pr);
+        items.push({ path: '', title: run.inputs.title || (number > 0 ? `#${number}` : run.inputs.pr ?? ''), project: run.inputs.project ?? '', number, branch: '', date: run.startedAt.slice(0, 10), isDone: false, verdict: '', severities: {}, isRunning: true });
+      }
+      return items;
+    }
+
+    const matchesQuery = (item) => {
+      const query = state.query.trim().toLowerCase();
+      return query === '' || `${item.title} #${item.number} ${item.branch} ${item.project}`.toLowerCase().includes(query);
+    };
+
+    const stageOf = (item) => (item.isRunning ? 'running' : item.isDone ? 'done' : 'open');
+    const matchesStage = (item) => state.stage === 'all' || stageOf(item) === state.stage;
+    const matchesProject = (item) => state.projects.length === 0 || state.projects.includes(item.project);
+
+    /** Sorts the projects by name. The reviews without a project come last. */
+    const compareProjects = (left, right) => (left === '') - (right === '') || left.localeCompare(right);
+
+    /** A running review comes first. Then the newest review comes first. */
+    const compareItems = (left, right) => Number(right.isRunning) - Number(left.isRunning) || right.date.localeCompare(left.date) || right.number - left.number;
+
+    const formatDay = (isoDate) => {
+      const date = new Date(`${isoDate.slice(0, 10)}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return '';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const days = Math.round((date.getTime() - today.getTime()) / 86_400_000);
+      if (days <= 0 && days > -7) return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(days, 'day');
+      return new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(date);
+    };
+
+    function renderRow(item) {
+      const tone = item.isDone ? 'neutral' : verdictTones[item.verdict] ?? 'neutral';
+      const mark = item.isRunning
+        ? h('span', { class: 'mark is-tone-info' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }))
+        : h('span', { class: `mark is-tone-${tone}` }, h('span', { class: 'dot', 'aria-hidden': 'true' }));
+      // The grouping by project shows the project in the group title, so the row shows the project only in the other groupings.
+      const subtitle = h(
+        'span',
+        { class: 'row-subtitle' },
+        state.grouping !== 'project' && item.project !== '' ? h('span', {}, item.project) : null,
+        item.number > 0 ? h('span', {}, `#${item.number}`) : null,
+        item.branch !== '' ? h('span', { class: 'mono' }, item.branch) : null,
+        h('span', {}, item.isRunning ? t('running') : formatDay(item.date))
+      );
+      // A row shows one badge at most: the verdict of an open review, or "Done". A running review shows only its spinner.
+      const badge = item.isRunning ? null : item.isDone ? h('span', { class: 'badge is-tone-neutral' }, t('done')) : item.verdict !== '' ? h('span', { class: `badge is-tone-${tone}` }, t(item.verdict)) : null;
+      const counts = item.isRunning ? [] : severities.filter((severity) => (item.severities[severity.key] ?? 0) > 0);
+      const dots = counts.length > 0
+        ? h('span', { class: 'sevdots' }, ...counts.map((severity) => h('span', { class: `is-tone-${severity.tone}`, title: t('severityCount', { count: item.severities[severity.key], severity: t(severity.key) }) }, `${item.severities[severity.key]}${severity.short}`)))
+        : null;
+      const children = [
+        mark,
+        h('span', { class: 'row-text' }, h('span', { class: 'row-title' }, item.title), subtitle),
+        dots || badge ? h('span', { class: 'row-side' }, dots, badge) : null,
+      ];
+      const classes = ['row', item.isDone ? 'is-done' : ''];
+      if (item.path === '') return h('li', {}, h('div', { class: classes.join(' ').trim(), role: 'status' }, ...children));
+      return h('li', {}, h('button', { type: 'button', class: [...classes, 'is-selectable'].join(' ').trim(), title: t('openNote'), onclick: () => openNote(item.path) }, ...children));
+    }
+
+    const chip = (label, count, isPressed, onclick) =>
+      h('button', { type: 'button', class: 'chip', 'aria-pressed': String(isPressed), onclick }, label, h('b', {}, String(count)));
+
+    const toggleProject = (project) =>
+      setState({ projects: state.projects.includes(project) ? state.projects.filter((entry) => entry !== project) : [...state.projects, project] });
+
+    /**
+     * Draws the filters. The counts of the status filter follow the search and the project filter. The counts of the project
+     * filter follow the search and the status filter. So each count tells the result of a click on its chip.
+     */
+    function renderFilters(items) {
+      const searched = items.filter(matchesQuery);
+      const byProject = searched.filter(matchesProject);
+      stageChips.setAttribute('aria-label', t('stages'));
+      stageChips.replaceChildren(
+        chip(t('all'), byProject.length, state.stage === 'all', () => setState({ stage: 'all' })),
+        ...stages.map((stage) =>
+          chip(t(stage.label), byProject.filter((item) => stageOf(item) === stage.key).length, state.stage === stage.key, () => setState({ stage: state.stage === stage.key ? 'all' : stage.key }))
+        )
+      );
+
+      // A filter with one project only does not help, so the chips show only for two or more projects.
+      const byStage = searched.filter(matchesStage);
+      const projects = [...new Set(items.map((item) => item.project))].sort(compareProjects);
+      projectChips.setAttribute('aria-label', t('projects'));
+      projectChips.replaceChildren(
+        ...(projects.length < 2
+          ? []
+          : projects.map((project) => chip(project || t('withoutProject'), byStage.filter((item) => item.project === project).length, state.projects.includes(project), () => toggleProject(project))))
+      );
+
+      groupLabel.textContent = t('groupBy');
+      groupButtons.setAttribute('role', 'group');
+      groupButtons.setAttribute('aria-label', t('groupBy'));
+      groupButtons.replaceChildren(
+        ...groupings.map((grouping) =>
+          h('button', { type: 'button', 'aria-pressed': String(state.grouping === grouping.key), onclick: () => setState({ grouping: grouping.key }) }, t(grouping.label))
+        )
+      );
+    }
+
+    /** Returns the groups of the list in their order: a key, a title, and the items. A group without an item does not show. */
+    function toGroups(items) {
+      const groupsOf = (keys, keyOf, titleOf) =>
+        keys.map((key) => ({ key, title: titleOf(key), items: items.filter((item) => keyOf(item) === key) })).filter((group) => group.items.length > 0);
+      if (state.grouping === 'status') return groupsOf(stages.map((stage) => stage.key), stageOf, (key) => t(stages.find((stage) => stage.key === key).label));
+      if (state.grouping === 'verdict') return groupsOf([...verdicts, ''], (item) => item.verdict, (key) => (key === '' ? t('noVerdict') : t(key)));
+      if (state.grouping === 'none') return [{ key: 'all', title: '', items }];
+      const projects = [...new Set(items.map((item) => item.project))].sort(compareProjects);
+      return groupsOf(projects, (item) => item.project, (key) => key || t('withoutProject'));
+    }
+
+    function render() {
+      notice.replaceChildren(...(state.error !== '' ? [h('div', { class: 'notice', role: 'alert' }, state.error)] : []));
+      reloadButton.disabled = state.status === 'loading';
+
+      if (state.status === 'loading') {
+        content.replaceChildren(h('p', { class: 'state', role: 'status' }, t('reading')));
+        return;
+      }
+
+      const items = toItems();
+      renderFilters(items);
+      if (items.length === 0) {
+        content.replaceChildren(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t(state.folders.length === 0 ? 'noFolders' : 'empty')));
+        return;
+      }
+
+      const shown = items.filter((item) => matchesQuery(item) && matchesStage(item) && matchesProject(item)).sort(compareItems);
+      if (shown.length === 0) {
+        content.replaceChildren(h('p', { class: 'state' }, t('noMatch')));
+        return;
+      }
+
+      content.replaceChildren(
+        ...toGroups(shown).map((group) =>
+          h(
+            'section',
+            {},
+            group.title !== '' ? h('h2', { class: 'group-title' }, group.title, h('span', {}, String(group.items.length))) : null,
+            h('ul', { class: 'list', 'aria-label': group.title !== '' ? t('listLabel', { project: group.title }) : t('allReviews') }, ...group.items.map(renderRow))
+          )
+        )
+      );
+    }
+
+    // ---------- Start ----------
+
+    search.placeholder = t('searchPlaceholder');
+    search.setAttribute('aria-label', t('search'));
+    search.addEventListener('input', () => setState({ query: search.value }));
+    reloadButton.replaceChildren(reloadIcon());
+    reloadButton.setAttribute('aria-label', t('Reload'));
+    reloadButton.title = t('Reload');
+    reloadButton.addEventListener('click', () => {
+      void load();
+      void loadRuns();
+    });
+    reviewButton.textContent = t('review');
+    reviewButton.addEventListener('click', openReviewForm);
+
+    let changedPaths = [];
+    let changeTimer = 0;
+    window.opfold.onEvent((name, payload) => {
+      // The app sends the runs after each start and each end of a background run.
+      if (name === 'actions:runs') {
+        setState({ runs: Array.isArray(payload) ? payload : [] });
+        return;
+      }
+      if (name !== 'files:changed' || !Array.isArray(payload)) return;
+      // The agent writes the note many times during a review, so the view waits for a pause in the changes.
+      changedPaths = [...new Set([...changedPaths, ...payload])];
+      clearTimeout(changeTimer);
+      changeTimer = setTimeout(() => {
+        const paths = changedPaths;
+        changedPaths = [];
+        void reloadPaths(paths);
+      }, 400);
+    });
+
+    void load();
+    void loadRuns();
+  })();
+</script>
