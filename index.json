@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-20T18:50:43.912Z",
+  "generatedAt": "2026-12-21T10:59:50.401Z",
   "entries": [
     {
       "kind": "bundle",
@@ -123,7 +123,7 @@
     {
       "kind": "plugin",
       "id": "metabase",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "name": {
         "en": "Metabase"
       },
@@ -157,8 +157,8 @@
       ],
       "hasCode": true,
       "folder": "plugins/metabase",
-      "tag": "plugins/metabase/v0.6.0",
-      "commit": "5e738e7c7f79d485738a7ce65fca242bc4d09540"
+      "tag": "plugins/metabase/v0.7.0",
+      "commit": "81699a969c05098470e2d0a7bb5b6b831da9f860"
     },
     {
       "kind": "plugin",
@@ -193,27 +193,33 @@
     {
       "kind": "plugin",
       "id": "pr-reviews",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": {
         "en": "PR Reviews",
         "de": "PR-Reviews"
       },
       "description": {
-        "en": "Starts the review of a pull request. The plugin creates the review note first. Then an agent reviews the pull request and writes its findings into that note.",
-        "de": "Startet das Review eines Pull Requests. Das Plugin erstellt zuerst die Review-Notiz. Dann prüft ein Agent den Pull Request und schreibt seine Ergebnisse in diese Notiz."
+        "en": "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background with the skill pr-code-review and writes a briefing and the findings of each file into the review note.",
+        "de": "Listet die Reviews der Pull Requests jedes Projekts auf und startet ein neues Review. Ein Agent prüft den Pull Request im Hintergrund mit dem Skill pr-code-review und schreibt eine Zusammenfassung und die Befunde jeder Datei in die Review-Notiz."
       },
       "author": "Opfold",
       "keywords": [
         "github",
         "pull request",
         "code review",
-        "review comments"
+        "review comments",
+        "review list"
       ],
-      "permissions": [],
-      "hasCode": false,
+      "permissions": [
+        "vault.read:{{setting.reviewFolders}}",
+        "files.open",
+        "actions.open",
+        "events:files:changed"
+      ],
+      "hasCode": true,
       "folder": "plugins/pr-reviews",
-      "tag": "plugins/pr-reviews/v1.0.0",
-      "commit": "8bc69d15a3a53839addf0d96a0452d11acdac3c8"
+      "tag": "plugins/pr-reviews/v1.1.0",
+      "commit": "81699a969c05098470e2d0a7bb5b6b831da9f860"
     },
     {
       "kind": "plugin",
