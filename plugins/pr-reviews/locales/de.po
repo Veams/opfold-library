@@ -24,6 +24,12 @@ msgstr "Dateiname"
 msgid "Review skill"
 msgstr "Review-Skill"
 
+msgid "Vault folder for a new review note. {{reviews}} is the reviews folder of the project. {{project}} and {{projectKey}} are also possible."
+msgstr "Der Vault-Ordner für eine neue Review-Notiz. {{reviews}} ist der Review-Ordner des Projekts. {{project}} und {{projectKey}} sind auch möglich."
+
+msgid "Name of a review note. Placeholders: {{number}} (pull request number), {{slug}} (title), {{project}}, {{projectKey}}, {{date}}."
+msgstr "Der Name einer Review-Notiz. Platzhalter: {{number}} (Nummer des Pull Requests), {{slug}} (Titel), {{project}}, {{projectKey}}, {{date}}."
+
 msgid "The skill that the agent uses for the review. The plugin installs the skill pr-code-review."
 msgstr "Der Skill, den der Agent für das Review benutzt. Das Plugin installiert den Skill pr-code-review."
 
@@ -92,3 +98,21 @@ msgstr "Kurzer Titel"
 
 msgid "For the file name"
 msgstr "Für den Dateinamen"
+
+msgid "Agent of a review"
+msgstr "Agent eines Reviews"
+
+msgid "The agent, the model, and the effort of a review in the background. Without an agent, the review uses the agent of the chat."
+msgstr "Der Agent, das Modell und der Denkaufwand eines Reviews im Hintergrund. Ohne Agent nutzt das Review den Agenten des Chats."
+
+msgid "The agent of the chat"
+msgstr "Der Agent des Chats"
+
+msgid "Model of a review"
+msgstr "Modell eines Reviews"
+
+msgid "Effort of a review"
+msgstr "Denkaufwand eines Reviews"
+
+msgid "Details"
+msgstr "Details"

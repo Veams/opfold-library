@@ -116,7 +116,7 @@ Rules:
 - **you MUST read `references/card-comment-style.md` before drafting any comment body** — it is a required precondition, not an optional reference
 - prefer one clear action or question in natural language, ideally within the first sentence
 - opener-led phrasing is encouraged when it sounds natural, for example `Why not use...`, `Can we move...`, `I think we could...`, or `I would just...`
-- prefer short reviewer voice over explanatory report voice; keep the evidence and the effect in at most two sentences above the card, not inside the card body
+- prefer short reviewer voice over explanatory report voice; after the action, keep the evidence and the effect in at most two sentences
 
 #### Inline style examples (from card-comment-style.md)
 
@@ -134,7 +134,7 @@ Bad — report voice, too long:
 This change introduces an inconsistency in the validation approach between the leasing and credit forms. The current implementation should likely be revisited to align both patterns.
 ```
 
-The card body carries only what GitHub needs. The evidence and the effect go in at most two sentences above the block.
+The card body carries only what GitHub needs: the action, then at most two sentences with the evidence and the effect. Do not write text above a card or between two cards. A text between two cards of one file splits the box of the file in the note.
 - include a `suggestion` block only when the fix is small, concrete, and safe
 - include the diff hunk in the second `---` section when available; it gives the card context in Obsidian, but it is not posted to GitHub
 - if a finding is not tied to a specific file/line, do not force it into a fake card; keep it under `Risks` or `Open questions`

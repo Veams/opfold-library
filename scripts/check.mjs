@@ -120,6 +120,8 @@ function checkPlugin(entry) {
   for (const skill of manifest.contributes?.skills ?? []) checkSkill(entry, skill);
   for (const item of manifest.contributes?.menuItems ?? []) checkMenuItem(entry, item, manifest.contributes ?? {}, manifest.permissions ?? []);
   checkWidgets(entry, manifest.contributes?.widgets ?? []);
+  checkBlocks(entry, manifest.contributes?.blocks ?? []);
+  checkActions(entry, manifest.contributes?.actions ?? [], manifest.contributes?.settings ?? []);
 
   if (manifest.permissions !== undefined) {
     if (!Array.isArray(manifest.permissions)) report(entry, '"permissions" must be a list of texts');
@@ -223,6 +225,30 @@ function checkWidgets(entry, widgets) {
     if (widget?.defaultColumns !== undefined && (!Number.isInteger(widget.defaultColumns) || widget.defaultColumns < min || widget.defaultColumns > 12)) {
       report(entry, `the widget ${id} needs "defaultColumns" from "minColumns" to 12`);
     }
+  }
+}
+
+/** Checks the HTML file and the look of each block. A block with the layout `frame` needs an HTML file. */
+function checkBlocks(entry, blocks) {
+  for (const block of blocks) {
+    const language = String(block?.language);
+
+    if (block?.entry !== undefined) checkEntryFile(entry, block.entry, `blocks.${language}.entry`);
+    if (block?.layout !== undefined && !['card', 'frame'].includes(block.layout)) report(entry, `the block ${language} needs the layout "card" or "frame"`);
+    if (block?.layout === 'frame' && block.entry === undefined) report(entry, `the block ${language} has the layout "frame", but no "entry"`);
+    if (block?.group !== undefined && typeof block.group !== 'string') report(entry, `the block ${language} needs a text in "group"`);
+    if (block?.collapsed !== undefined && typeof block.collapsed !== 'boolean') report(entry, `the block ${language} needs true or false in "collapsed"`);
+  }
+}
+
+/** Checks the agent setting of each action. The setting must have the kind `agent-model`. */
+function checkActions(entry, actions, settings) {
+  for (const action of actions) {
+    if (action?.agentSetting === undefined) continue;
+
+    const setting = settings.find((candidate) => candidate?.key === action.agentSetting);
+
+    if (setting?.kind !== 'agent-model') report(entry, `the action ${String(action?.id)} names the agent setting ${String(action.agentSetting)}, which is not a setting of the kind "agent-model"`);
   }
 }
 

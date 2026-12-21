@@ -8,7 +8,7 @@ Write the final review into the reviews folder of the project: `reviews.path` in
 
 The view PR Reviews lists the notes of the folders in its setting "Review folders". When the reviews folder of the project is not in this setting, tell the user to add the folder.
 
-The note is a briefing that the reader reads from the top to the bottom. The findings follow the briefing, sorted by file. The reference sections come last.
+The note is a briefing that the reader reads from the top to the bottom. The findings follow the briefing, sorted by file. The reference sections come last, in closed cards.
 
 ### Suggested file name
 ```text
@@ -49,12 +49,13 @@ The note contains these parts, in this order:
 1. The block `pr-review` (the briefing)
 2. How the change works
 3. Risks
-4. Findings, with one heading for each file
+4. Findings by file: the `pr-comment` cards
 5. The block `pr-actions`
-6. Acceptance criteria
-7. Files changed
-8. Open questions
-9. Details
+6. More: one `pr-details` block for each of these parts:
+   1. Acceptance criteria
+   2. Files changed
+   3. Open questions
+   4. Details
 
 Do not add a reviewer checklist section. The persona checklists are evaluated in full, but the note does not list them.
 
@@ -66,13 +67,19 @@ Do not add a section "Summary" or a table "Recommended Actions". The block `pr-r
 
 ### The block `pr-review`
 
-Put the block directly below the H1 heading. The plugin PR Reviews shows the block as the briefing of the note. The first part holds the fields. The verdict text and the three answers follow, each after a line with `---`.
+Put the block directly below the H1 heading. The plugin PR Reviews shows the block as the briefing of the note: a line with the facts of the pull request, the verdict with its text, and the three answers. The first part holds the fields. The verdict text and the three answers follow, each after a line with `---`.
 
 ~~~~text
 ~~~pr-review
 repo: owner/repo
 pr: 123
 verdict: changes
+branch: feat/cart-discount
+base: main
+author: octocat
+files: 16
+additions: 1219
+deletions: 68
 critical: 0
 high: 0
 medium: 1
@@ -89,6 +96,7 @@ One or two sentences with the main reason of the verdict. Name the most importan
 
 Rules:
 - `repo` and `pr` are the verified `repository` and `pr_number` of the review.
+- `branch`, `base`, `author`, `files`, `additions`, and `deletions` are the facts of the pull request. Take them from the section `## Pull request` of the prompt, or from `gh pr view --json headRefName,baseRefName,author,changedFiles,additions,deletions`. Leave out a field that you cannot verify.
 - `verdict` is one of these values:
   - `changes`: a finding has the priority `must fix`.
   - `comment`: the review has findings, but no finding has the priority `must fix`.
@@ -133,19 +141,19 @@ Rules:
 
 Write at most three risks, as a list. Each item starts with a short bold name. A risk is a concern that does not belong to one file only: a contract gap, a data flow risk, a rollout risk, missing tests across an area, or a design choice that affects more than one module. Reference the related findings by number. Write "None." when the review found no cross-cutting risk.
 
-### Findings
+### Findings by file
 
-Sort the findings by file:
-- Write one H3 heading for each file with a finding. The heading is the file path as inline code, for example ``### `src/cart.ts` ``.
+Write the heading `## Findings by file`. Below the heading, put the `pr-comment` cards, sorted by file:
+- Put the cards of one file directly after each other, sorted by line. Put only empty lines between them. The plugin shows the neighbor cards of one file as one box with the path of the file at the top.
 - Put the file with the most severe finding first. Sort two files with the same severity by their path.
-- Below the heading, put the `pr-comment` cards of the file, sorted by line.
-- Put each general PR comment card last, below the heading `### General`.
+- Put the general PR comment cards last, also directly after each other. The plugin shows them as one box "General comments".
+- Do not write a heading for a file. Do not write a sentence between two cards. A sentence or a heading between two cards of one file splits the box of the file.
 
-Each actionable finding is one `pr-comment` card. See `references/finding-and-card-format.md` for the fields and the body of a card.
+Each actionable finding is one `pr-comment` card. See `references/finding-and-card-format.md` for the fields and the body of a card. The body of the card holds the evidence and the effect. Do not write severity, category, or confidence lines outside a card. The card holds them.
 
 Number the findings from 1 in the order of the note. Write the number into the field `id` of the card. The verdict text, the risks, and the other sections reference a finding by this number.
 
-Above a card, write at most two sentences with the evidence and the effect. Skip these sentences when the comment of the card says enough. Do not write severity, category, or confidence lines above a card. The card holds them.
+When the review has no finding, write "The review found no problem." below the heading.
 
 Every `pr-comment` block must repeat the resolved `repository` and `pr_number` values from the review metadata.
 When a finding references untouched files or dead code outside the diff, emit it as a general PR comment card without `path`/`line`.
@@ -168,9 +176,30 @@ Rules:
 - keep the body short and suitable as an approval note if the reviewer chooses to use it
 - do not treat the existence of the block as an approval; it is only a manual action affordance
 
+### More
+
+Write the heading `## More`. Below the heading, put one `pr-details` block for each reference part, in this order: Acceptance criteria, Files changed, Open questions, Details. The plugin shows each block as a closed card. The reader opens a card to read it.
+
+~~~~text
+~~~pr-details
+title: Acceptance criteria
+summary: 3 of 5 met
+---
+| Criterion | Code path | Result |
+|---|---|---|
+| AC1. The lane checks a file again after 7 days. | `crawler/gazette/checks.ts` | met |
+~~~
+~~~~
+
+Rules:
+- `title` is the name of the part. `summary` is one short line that the closed card shows, for example `3 of 5 met`, `16 files, +1219 −68`, `2 questions`, or `None`.
+- The part after the line `---` is Markdown. It can hold tables, lists, H3 headings, and code blocks.
+- When the content holds a line with `~~~`, open and close the block with `~~~~`.
+- Do not put a Mermaid diagram into a `pr-details` block. Diagrams belong in "How the change works".
+
 ### Acceptance criteria
 
-Write this section when the ticket has acceptance criteria. Use one table with one row for each criterion:
+Write this part when the ticket has acceptance criteria. Use one table with one row for each criterion:
 
 | Criterion | Code path | Result |
 |---|---|---|
@@ -189,7 +218,7 @@ Include genuine uncertainties only. Also include each conflict between a rule an
 
 ### Details
 
-The reader opens this section only to check the review. Use these H3 headings:
+The reader opens this part only to check the review. Use these H3 headings:
 
 - **PR context**: the PR title and number, a short summary of the PR description, the linked references that this review fetched in full, the blocked or inaccessible links, and the rollout notes or constraints from Jira or the docs. Put a named link that the review did not fetch under the blocked links.
 - **Review scope**: what the review read. List the PR description and the linked context, the diff against the base branch, the nearby impacted code, and the architectural implications.
@@ -248,9 +277,8 @@ Sections the pass must cover, in order:
 1. The `pr-review` block: the verdict text and the three answers
 2. How the change works (text only, not the diagram labels)
 3. Risks
-4. Every finding: the sentences above the card, the card title, and the `pr-comment` body (conversational voice and STE are compatible: short, direct, named actor)
+4. Every finding: the card title and the `pr-comment` body (conversational voice and STE are compatible: short, direct, named actor)
 5. The `pr-actions` body
-6. Acceptance criteria and Files changed
-7. Open questions and Details
+6. The `pr-details` blocks: Acceptance criteria, Files changed, Open questions, and Details
 
 Exempt from the pass: quoted error text, ticket quotes, code, identifiers, diagram labels, and German copy.

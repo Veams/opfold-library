@@ -111,10 +111,10 @@ Run the passes of `skills/pr-code-review/references/review-passes.md`: one pass 
 
 ## Step 8: Write the note
 
-- Fill the template with the layout of `references/review-note-structure.md`: the block `pr-review`, then `How the change works`, `Risks`, and the findings with one heading for each file.
+- Fill the template with the layout of `references/review-note-structure.md`: the block `pr-review`, then `How the change works`, `Risks`, and `Findings by file` with the cards of each file directly after each other.
 - Add one Mermaid diagram of the changed flow to `How the change works`. Add a before and after diagram when the PR changes the structure.
 - Add the table "New units" when the PR adds a new unit.
-- Add the `pr-actions` block after the findings. Then add the reference sections.
+- Add the `pr-actions` block after the findings. Then add the section `More` with one `pr-details` block for each reference part.
 - Write the whole note in ASD-STE100, also each `pr-comment` body.
 - Run the STE pass of `references/review-note-structure.md` over the complete note before the save. Write each sentence that fails again.
 - Save the note in the project.
@@ -137,10 +137,11 @@ A review is complete only when each item is true:
 - [ ] The review read the PR body. Each relevant link was fetched in full or recorded as not accessible.
 - [ ] The review checked the own commit subjects of the PR and ignored the merge commits from the base branch.
 - [ ] The wiki read stayed in its limit. The note says so when the index mapped nothing.
-- [ ] The block `pr-review` is below the H1 heading. It has the verdict, the counts of the cards, the verdict text, and the three answers.
+- [ ] The block `pr-review` is below the H1 heading. It has the facts of the pull request, the verdict, the counts of the cards, the verdict text, and the three answers.
 - [ ] The section `How the change works` has a minimum of one Mermaid diagram.
 - [ ] Each actionable finding for a file is a valid `pr-comment` block with `id`, `title`, `severity`, and `priority`. A finding without a diff line is a general PR comment card.
-- [ ] The findings have one heading for each file, and the general PR comment cards come last.
+- [ ] The cards of each file follow each other with only empty lines between them. No heading and no sentence is between two cards. The general PR comment cards come last.
+- [ ] The section `More` has one `pr-details` block for each reference part: Acceptance criteria, Files changed, Open questions, and Details.
 - [ ] The note and each `pr-comment` block hold the verified `repository` and `pr_number`.
 - [ ] The whole note is in ASD-STE100, and the STE pass ran before the save.
 - [ ] The note is saved in the project.

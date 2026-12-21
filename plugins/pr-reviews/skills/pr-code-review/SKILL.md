@@ -57,7 +57,7 @@ Review the code changes of a pull request or a branch with the personas of the p
 
 ## Output
 
-- The review note in the reviews folder of the project. The note is a briefing, and the findings follow it, sorted by file. It holds the block `pr-review`, `How the change works` with a Mermaid diagram, `Risks`, the `pr-comment` cards below one heading for each file, the `pr-actions` block, and the reference sections. The block `pr-review` has the verdict and answers three questions: Why is the PR necessary? Which problem does it solve? Does a cheaper alternative solve the same problem?
+- The review note in the reviews folder of the project. The note is a briefing, and the findings follow it, sorted by file. It holds the block `pr-review`, `How the change works` with a Mermaid diagram, `Risks`, the `pr-comment` cards sorted by file, the `pr-actions` block, and the reference parts as `pr-details` blocks. The block `pr-review` has the verdict and answers three questions: Why is the PR necessary? Which problem does it solve? Does a cheaper alternative solve the same problem?
 - In a step with a task, the result `success` when the note is saved. The review changes no task state.
 - The result `blocked` when the review cannot continue. Name the blocker. Write a short note with the blocker when possible. Do not show a partial review as complete. Examples of a blocker:
   - the branch or the repository does not exist;

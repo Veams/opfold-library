@@ -2,7 +2,7 @@
 
 The plugin lists the reviews of your pull requests and starts a new review. An agent reviews the pull request in the background. The agent writes a briefing and the findings of each file into the review note. You read each finding, select the good ones, and post them to GitHub from the note.
 
-![Review cards in a review note](docs/review-cards.png)
+![The briefing and the findings by file in a review note](docs/review-note.png)
 
 ## Install
 
@@ -21,9 +21,13 @@ The plugin has a view and a card with code. The app asks for these permissions b
 
 Select the icon of the plugin in the icon bar. The view shows one list for each project. The newest review is at the top.
 
-Each row shows the title, the number, the branch, and the date of the pull request. The side of the row shows the count of the findings and the verdict. A finished review shows **Done**. A spinner shows a review that runs now. Select a row to open the review note.
+Each row shows the title, the number, the branch, and the date of the pull request. The side of the row shows one small box for each severity with findings, for example `1M 3L`, and the verdict. A finished review shows **Done**. A spinner shows a review that runs now. Select a row to open the review note.
 
-The search field finds a review by its title, its number, its branch, or its project.
+The search field finds a review by its title, its number, its branch, or its project. Below the search field, two filters and one switch change the list:
+
+- **Status**: all reviews, or only the reviews that run, the open reviews, or the reviews that are done. Each chip shows its count.
+- **Project**: select one or more projects. The chips show only when the reviews have two or more projects.
+- **Group by**: the project, the status, the verdict, or no group.
 
 The view reads the folders of the setting **Review folders** and their subfolders. The default is `04 Reviews`. A project can keep its reviews in its own folder, for example `02 Projects/Shop/reviews`. Add that folder to the setting, one folder on each line. When the view cannot read a folder, it shows the folder in a notice and lists the reviews of the other folders.
 
@@ -34,7 +38,9 @@ The view reads the folders of the setting **Review folders** and their subfolder
 3. Select the project and the pull request.
 4. Select **Start**.
 
-The plugin creates the review note first. Then the review runs in the background, and the window stays on its view. The agent uses the chat agent of the app. The view shows the run with a spinner. When the review ends, the row shows the verdict and the findings.
+The plugin creates the review note first. Then the review runs in the background, and the window stays on its view. The view shows the run with a spinner. When the review ends, the row shows the verdict and the findings.
+
+The setting **Agent of a review** selects the agent, the model, and the effort of the review. The default is the agent of the chat.
 
 Before the review starts, the app reads the pull request with `gh`. The note gets the repository, the branch, and the base branch in its frontmatter. The prompt of the agent gets the section **Pull request**: the facts, the description, and the commits. Thus the agent does not fetch them again.
 
@@ -42,23 +48,29 @@ Before the review starts, the app reads the pull request with `gh`. The note get
 
 The note is a briefing that you read from the top to the bottom. The findings follow, sorted by file:
 
-1. The block `pr-review` with the verdict, the findings by severity, and three answers about the pull request.
+1. The block `pr-review`: a line with the facts of the pull request, the verdict in one sentence, and three answers about the pull request.
 2. **How the change works**: a Mermaid diagram of the changed code.
 3. **Risks**: the risks that affect more than one file.
-4. **Findings**: one heading for each file, with the cards of its findings. The comments without a line come last, below **General**.
-5. The block `pr-actions` with the buttons for the pull request.
-6. The reference sections: the acceptance criteria, the changed files, the open questions, and the details of the review.
+4. **Findings by file**: one box for each file. The box shows the path of the file, and for each finding the line, the code, and the comment. The comments without a line come last, in the box **General comments**.
+5. The block `pr-actions`: the bar with the buttons for the pull request.
+6. **More**: one closed card for each reference part: the acceptance criteria, the changed files, the open questions, and the details of the review.
 
 The skill `pr-code-review` writes this note. The plugin installs the skill.
 
 ### The briefing
 
-A block with the language `pr-review` shows the verdict. The first part holds the fields. The verdict text and the three answers follow, each after a line with `---`.
+A block with the language `pr-review` shows the briefing. The first part holds the fields. The verdict text and the three answers follow, each after a line with `---`.
 
 ```pr-review
 repo: acme/shop
 pr: 42
 verdict: changes
+branch: feat/discount
+base: main
+author: octocat
+files: 4
+additions: 120
+deletions: 8
 critical: 0
 high: 0
 medium: 1
@@ -75,11 +87,14 @@ The total ignores the discount. The checkout thus charges too much for each disc
 | Field | Values |
 | --- | --- |
 | `verdict` | `changes` (request changes), `comment`, or `approve`. |
+| `branch`, `base`, `author`, `files`, `additions`, `deletions` | The facts of the pull request. Each field is optional. |
 | `critical`, `high`, `medium`, `low`, `note` | The count of the findings of each severity. |
 
 ### The finding cards
 
-A finding is a code block with the language `pr-comment`. The first part holds the fields. The comment and the code context follow, each after a line with `---`. The card shows the code context first and the comment below it.
+A finding is a code block with the language `pr-comment`. The first part holds the fields. The comment and the code context follow, each after a line with `---`. The card shows the line, the code context, and the comment below it.
+
+The neighbor cards of one file show as one box with the path of the file at the top. Two cards are neighbors when only empty lines are between them. A heading or a sentence between two cards starts a new box.
 
 ```pr-comment
 repo: acme/shop
@@ -99,7 +114,7 @@ The total ignores the discount. Subtract the discount before the tax.
 +  const total = (price - discount) * quantity;
 ```
 
-The title of the card is the number and the title of the finding. A card without a title shows the file and the line. The line below the title shows the severity, the priority, the line, and the reviewer.
+The head of the comment shows the checkbox, the severity, the number, and the title of the finding. The priority and the reviewer are on the right. A card without a title shows the file and the line.
 
 A block with the language `pr-actions` shows the buttons for the pull request:
 
@@ -116,6 +131,15 @@ Select the comments above. Then post them.
 | Open PR | Opens the pull request in the browser. |
 | Post selected | Posts the selected comments of a pull request as one review. A comment on a line goes to that line. Each other comment goes into the text of the review. The app asks before it posts. |
 | Approve PR | Approves the pull request. The app asks before it approves. |
+
+A block with the language `pr-details` shows a closed card with a title and one short line. Open the card to read the Markdown of its second part:
+
+```pr-details
+title: Open questions
+summary: 1 question
+---
+1. Does the discount apply to the shipping costs?
+```
 
 ## The skill pr-code-review
 
@@ -139,11 +163,14 @@ While the plugin is enabled, the plugin **Prompt templates** lists two templates
 | Review folders | The folders that the view lists, one folder on each line. The plugin can read only these folders. |
 | File name | The name of a review note, with placeholders such as `{{number}}` and `{{slug}}`. |
 | Review skill | The skill that the agent uses. |
+| Agent of a review | The agent, the model, and the effort of a review in the background. The default is the agent of the chat. |
 | Sub agents | A review without sub agents is slower and uses fewer tokens. |
 
 ## What it needs
 
 - Opfold with the permission `vault.read:{{setting.<key>}}`. An older app reads no review folder, so the view shows only the reviews that run now.
 - Opfold with the placeholders `{{pr.*}}` of an action. An older app does not read the pull request before the review. Then the agent reads it with `gh pr view`.
+- Opfold with the card layout `frame`. An older app shows the briefing, the findings, and the bar in its own cards, with less design.
+- Opfold with the field `agentSetting` of an action. An older app ignores the setting **Agent of a review** and uses the agent of the chat.
 - The GitHub CLI `gh` is on your PATH and has a login.
-- The chat of the app has an agent. A review in the background uses this agent.
+- The chat of the app has an agent, or the setting **Agent of a review** names one.

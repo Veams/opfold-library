@@ -8,7 +8,11 @@
     --fallback-text: #1f2328;
     --fallback-muted: #656d76;
     --fallback-faint: #8c959f;
+    --fallback-surface: #ffffff;
+    --fallback-raised: #f6f8fa;
     --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
     --fallback-danger: #cf222e;
     --fallback-warning: #9a6700;
     --fallback-success: #1a7f37;
@@ -20,7 +24,11 @@
     --fallback-text: #e6edf3;
     --fallback-muted: #8d96a0;
     --fallback-faint: #6e7681;
+    --fallback-surface: #0d1117;
+    --fallback-raised: #161b22;
     --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
     --fallback-danger: #f85149;
     --fallback-warning: #d29922;
     --fallback-success: #3fb950;
@@ -31,7 +39,11 @@
     --text: var(--opfold-text, var(--fallback-text));
     --muted: var(--opfold-text-muted, var(--fallback-muted));
     --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --surface: var(--opfold-surface, var(--fallback-surface));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
     --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
     --danger: var(--opfold-danger, var(--fallback-danger));
     --warning: var(--opfold-warning, var(--fallback-warning));
     --success: var(--opfold-success, var(--fallback-success));
@@ -40,40 +52,32 @@
 
   * { box-sizing: border-box; }
 
-  /* The card of the app gives the padding and the background. The page stays transparent. */
-  body {
-    margin: 0;
-    padding: 2px 0 4px;
-    background: transparent;
-    color: var(--text);
-    font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-
-  p, ul { margin: 0; padding: 0; }
-  ul { list-style: none; }
+  body { margin: 0; padding: 2px 0 6px; background: transparent; color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  p { margin: 0; }
   code { padding: 1px 5px; border-radius: 4px; background: var(--hover); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .briefing { display: grid; gap: 20px; max-width: 72ch; }
+  /*
+   * The briefing reads from top to bottom: the facts of the pull request, one lead sentence with the verdict, and the answers
+   * to the three questions. The note title is above the block, and the diagram and the risks of the note are below it.
+   */
+  .kv { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; color: var(--muted); font-size: 13px; }
+  .kv b { color: var(--text); font-weight: 500; }
+  .add { color: var(--success); }
+  .del { color: var(--danger); }
+  .sevdots { display: inline-flex; flex: none; gap: 4px; }
+  .sevdots span { display: inline-flex; min-width: 20px; height: 20px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 5px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-weight: 600; }
 
-  /* ---------- Verdict ---------- */
-  .verdict { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
-  .verdict-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  .lead { margin-top: 8px; font-size: 16px; line-height: 1.55; }
-
-  /* ---------- Findings by severity ---------- */
-  .severity { display: grid; gap: 8px; }
-  .bar { display: flex; overflow: hidden; height: 6px; border-radius: 3px; background: var(--hover); }
-  .bar span { height: 100%; background: currentColor; }
-  .bar span + span { margin-left: 2px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 12px; }
-  .legend li { display: inline-flex; gap: 6px; align-items: center; }
-  .legend i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  .legend b { color: var(--text); font-weight: 600; }
-  .quiet { color: var(--muted); font-size: 13px; }
+  .lead { margin-top: 18px; font-size: 17px; line-height: 1.5; }
+  .verdict { font-weight: 600; }
+  .verdict-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
 
   /* ---------- The three answers ---------- */
-  .answers { display: grid; gap: 14px; }
-  .question { margin-bottom: 2px; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .answers-title { margin: 28px 0 4px; font-size: 16px; font-weight: 600; }
+  dl { margin: 0; }
+  dt { margin-top: 10px; color: var(--muted); font-size: 12px; }
+  dd { margin: 0; }
 
   .is-tone-danger { color: var(--danger); }
   .is-tone-warning { color: var(--warning); }
@@ -84,7 +88,7 @@
   .is-tone-high { color: color-mix(in srgb, var(--danger) 60%, var(--warning)); }
 </style>
 
-<div id="briefing" class="briefing"></div>
+<div id="briefing"></div>
 
 <script>
   (() => {
@@ -93,46 +97,47 @@
         changes: 'Request changes',
         comment: 'Comment',
         approve: 'Approve',
-        critical: 'Critical',
-        high: 'High',
-        medium: 'Medium',
-        low: 'Low',
-        note: 'Note',
-        noFindings: 'No findings',
+        critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', note: 'Note',
+        oneFinding: '1 finding',
+        findings: '{count} findings',
         severityLabel: 'Findings by severity',
+        files: 'files',
+        threeAnswers: 'The pull request in three answers',
+        answers: 'The pull request in short',
       },
       de: {
         changes: 'Änderungen nötig',
         comment: 'Kommentar',
         approve: 'Freigabe',
-        critical: 'Kritisch',
-        high: 'Hoch',
-        medium: 'Mittel',
-        low: 'Niedrig',
-        note: 'Hinweis',
-        noFindings: 'Keine Befunde',
+        critical: 'Kritisch', high: 'Hoch', medium: 'Mittel', low: 'Niedrig', note: 'Hinweis',
+        oneFinding: '1 Befund',
+        findings: '{count} Befunde',
         severityLabel: 'Befunde nach Schweregrad',
+        files: 'Dateien',
+        threeAnswers: 'Der Pull Request in drei Antworten',
+        answers: 'Der Pull Request in Kürze',
       },
     };
     const language = document.documentElement.lang === 'de' ? 'de' : 'en';
-    const t = (key) => texts[language][key];
+    const t = (key, values = {}) => texts[language][key].replace(/\{(\w+)\}/g, (match, name) => (name in values ? String(values[name]) : match));
 
     const verdictTones = { changes: 'danger', comment: 'warning', approve: 'success' };
     const severities = [
-      { key: 'critical', tone: 'danger' },
-      { key: 'high', tone: 'high' },
-      { key: 'medium', tone: 'warning' },
-      { key: 'low', tone: 'info' },
-      { key: 'note', tone: 'neutral' },
+      { key: 'critical', short: 'C', tone: 'danger' },
+      { key: 'high', short: 'H', tone: 'high' },
+      { key: 'medium', short: 'M', tone: 'warning' },
+      { key: 'low', short: 'L', tone: 'info' },
+      { key: 'note', short: 'N', tone: 'neutral' },
     ];
 
     /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
     const h = (tag, attributes = {}, ...children) => {
       const element = document.createElement(tag);
       for (const [name, value] of Object.entries(attributes)) {
-        if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
+        if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+        else if (value !== false && value !== null && value !== undefined) element.setAttribute(name, String(value));
       }
-      element.append(...children.filter((child) => child !== null && child !== ''));
+      element.append(...children.filter((child) => child !== null && child !== '' && child !== undefined));
       return element;
     };
 
@@ -160,51 +165,62 @@
       return Number.isFinite(count) && count > 0 ? count : 0;
     };
 
-    function renderVerdict(fields, parts) {
-      const verdict = toVerdict(fields.verdict);
-      const lead = (parts[0] ?? '').trim();
-      if (verdict === '' && lead === '') return null;
+    const block = window.opfold?.block ?? { fields: {}, parts: [] };
+    /** One small box with the count of each severity. */
+    function renderSeverity(counts, total) {
+      if (total === 0) return null;
       return h(
-        'div',
-        {},
-        verdict !== '' ? h('div', { class: `verdict is-tone-${verdictTones[verdict]}` }, h('span', { class: 'verdict-dot', 'aria-hidden': 'true' }), t(verdict)) : null,
-        lead !== '' ? h('p', { class: 'lead' }, ...inline(lead.replace(/\s*\n\s*/g, ' '))) : null
+        'span',
+        { class: 'sevdots', role: 'img', 'aria-label': `${t('severityLabel')}: ${total === 1 ? t('oneFinding') : t('findings', { count: total })}` },
+        ...counts.map((severity) => h('span', { class: `is-tone-${severity.tone}`, title: t(severity.key) }, `${severity.count}${severity.short}`))
       );
     }
 
-    /** A thin bar with one part for each severity, and a legend with the counts. A severity without a finding is not in the legend. */
-    function renderSeverity(fields) {
-      const counts = severities.map((severity) => ({ ...severity, count: toCount(fields[severity.key]) })).filter((severity) => severity.count > 0);
-      const total = counts.reduce((sum, severity) => sum + severity.count, 0);
-      const hasCounts = severities.some((severity) => fields[severity.key] !== undefined);
-      if (!hasCounts) return null;
-      if (total === 0) return h('p', { class: 'quiet' }, t('noFindings'));
+    /** The facts of the pull request: the repository, the branches, the author, the size of the change, and the findings. */
+    function renderFacts(fields, severity) {
+      const items = [
+        fields.repo ? h('span', {}, fields.repo, fields.pr ? ` #${fields.pr}` : '') : null,
+        fields.branch ? h('span', { class: 'mono' }, fields.base ? `${fields.branch} → ${fields.base}` : fields.branch) : null,
+        fields.author ? h('b', {}, fields.author) : null,
+        fields.files ? h('span', {}, h('b', {}, fields.files), ` ${t('files')}`) : null,
+        fields.additions || fields.deletions ? h('span', {}, h('b', { class: 'add' }, `+${fields.additions || 0}`), ' ', h('b', { class: 'del' }, `−${fields.deletions || 0}`)) : null,
+        severity,
+      ].filter((item) => item !== null);
+      return items.length > 0 ? h('div', { class: 'kv' }, ...items) : null;
+    }
+
+    /** The lead sentence: the verdict in its color, then the first part of the block. */
+    function renderLead(fields, parts) {
+      const verdict = toVerdict(fields.verdict);
+      const text = (parts[0] ?? '').trim().replace(/\s*\n\s*/g, ' ');
+      if (verdict === '' && text === '') return null;
       return h(
-        'div',
-        { class: 'severity', role: 'group', 'aria-label': t('severityLabel') },
-        h('div', { class: 'bar', 'aria-hidden': 'true' }, ...counts.map((severity) => h('span', { class: `is-tone-${severity.tone}`, style: `width: ${(severity.count / total) * 100}%` }))),
-        h('ul', { class: 'legend' }, ...counts.map((severity) => h('li', {}, h('i', { class: `is-tone-${severity.tone}`, 'aria-hidden': 'true' }), t(severity.key), h('b', {}, String(severity.count)))))
+        'p',
+        { class: 'lead' },
+        verdict !== '' ? h('span', { class: `verdict is-tone-${verdictTones[verdict]}` }, h('span', { class: 'verdict-dot', 'aria-hidden': 'true' }), `${t(verdict)}.`) : null,
+        verdict !== '' && text !== '' ? ' ' : null,
+        ...inline(text)
       );
     }
 
     /**
-     * Shows the second part of the block. A line "- **Question?** Answer" becomes a question with its answer. Each other line
-     * becomes a paragraph.
+     * Shows the second part of the block. A line "- **Question?** Answer" becomes a question and its answer.
+     * Each other line becomes an answer without a question.
      */
     function renderAnswers(parts) {
       const lines = (parts[1] ?? '').split('\n').map((line) => line.trim().replace(/^[-*]\s+/, '')).filter((line) => line !== '');
-      if (lines.length === 0) return null;
-      return h(
-        'div',
-        { class: 'answers' },
-        ...lines.map((line) => {
-          const answer = /^\*\*(.+?)\*\*\s*(.*)$/.exec(line);
-          return answer ? h('div', {}, h('p', { class: 'question' }, answer[1]), h('p', {}, ...inline(answer[2]))) : h('p', {}, ...inline(line));
-        })
-      );
+      if (lines.length === 0) return [];
+      const entries = lines.flatMap((line) => {
+        const answer = /^\*\*(.+?)\*\*\s*(.*)$/.exec(line);
+        return answer ? [h('dt', {}, answer[1]), h('dd', {}, ...inline(answer[2]))] : [h('dd', {}, ...inline(line))];
+      });
+      return [h('p', { class: 'answers-title' }, lines.length === 3 ? t('threeAnswers') : t('answers')), h('dl', {}, ...entries)];
     }
 
-    const { fields = {}, parts = [] } = window.opfold?.block ?? {};
-    document.getElementById('briefing').replaceChildren(...[renderVerdict(fields, parts), renderSeverity(fields), renderAnswers(parts)].filter((child) => child !== null));
+    const { fields = {}, parts = [] } = block;
+    const counts = severities.map((severity) => ({ ...severity, count: toCount(fields[severity.key]) })).filter((severity) => severity.count > 0);
+    const total = counts.reduce((sum, severity) => sum + severity.count, 0);
+    const root = document.getElementById('briefing');
+    root.replaceChildren(...[renderFacts(fields, renderSeverity(counts, total)), renderLead(fields, parts), ...renderAnswers(parts)].filter((child) => child !== null));
   })();
 </script>

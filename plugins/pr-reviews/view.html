@@ -85,8 +85,21 @@
   .search:focus { outline: none; border-color: var(--faint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 8%, transparent); }
 
   /* ---------- Toolbar ---------- */
-  .toolbar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .toolbar + .toolbar { margin-top: 12px; }
+  .spacer { flex: 1; }
   .tools { display: flex; gap: 8px; align-items: center; }
+  .label { color: var(--faint); font-size: 12px; }
+  .group-by { display: flex; flex: none; gap: 8px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .chip:hover { background: var(--hover); }
+  .chip[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); }
+  .chip b { color: var(--text); font-weight: 600; }
+  .seg { display: inline-flex; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; }
+  .seg button { height: 28px; padding: 0 10px; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+  .seg button:first-child { border-left: 0; }
+  .seg button[aria-pressed='true'] { background: var(--hover); color: var(--text); font-weight: 600; }
 
   .notice { margin-top: 16px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); white-space: pre-wrap; overflow-wrap: anywhere; }
   .state { padding: 56px 0; color: var(--muted); text-align: center; }
@@ -108,9 +121,12 @@
   .row:focus-visible { outline-offset: -2px; }
   .row-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
   .row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .row-subtitle { overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .row-subtitle { display: flex; gap: 10px; overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .row-subtitle .mono { overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .tag { display: inline-flex; gap: 5px; align-items: center; }
+  .sevdots { display: inline-flex; gap: 4px; }
+  .sevdots span { display: inline-flex; min-width: 20px; height: 20px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 5px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-weight: 600; }
   .row-side { display: flex; flex: none; gap: 12px; align-items: center; }
-  .row-count { color: var(--faint); font-size: 12px; white-space: nowrap; }
   .row.is-done .row-title { color: var(--muted); font-weight: 400; }
 
   /* The mark at the start of a row: a dot with the tone of the verdict, or a spinner while the review runs. */
@@ -127,13 +143,26 @@
   .is-tone-success { color: var(--success); }
   .is-tone-info { color: var(--info); }
   .is-tone-neutral { color: var(--muted); }
+  .is-tone-faint { color: var(--faint); }
+  /* A high finding is between a critical finding and a medium finding, so its color is between red and yellow. */
+  .is-tone-high { color: color-mix(in srgb, var(--danger) 60%, var(--warning)); }
 </style>
 
 <div class="toolbar">
   <input id="search" class="search" type="search">
+  <span class="spacer"></span>
   <div class="tools">
     <button id="reload" class="btn icon" type="button"></button>
     <button id="review" class="btn primary" type="button"></button>
+  </div>
+</div>
+<div class="toolbar">
+  <div id="stages" class="chips"></div>
+  <div id="projects" class="chips"></div>
+  <span class="spacer"></span>
+  <div class="group-by">
+    <span id="group-label" class="label"></span>
+    <div id="groups" class="seg"></div>
   </div>
 </div>
 <div id="notice" aria-live="polite"></div>
@@ -152,17 +181,34 @@
         empty: 'Select "Review a pull request" to start the first review.',
         noFolders: 'Add a folder to the setting "Review folders" of the plugin. The view lists the review notes of these folders.',
         folderError: 'The view cannot read the folder {folder}: {error}',
-        noMatch: 'No review matches the search.',
+        noMatch: 'No review matches the search and the filters.',
         withoutProject: 'Without a project',
-        listLabel: 'Reviews of {project}',
+        listLabel: 'Reviews: {project}',
         running: 'The review runs',
-        oneFinding: '1 finding',
-        findings: '{count} findings',
         changes: 'Request changes',
         comment: 'Comment',
         approve: 'Approve',
         done: 'Done',
         openNote: 'Open the review note',
+        stages: 'Filter by status',
+        projects: 'Filter by project',
+        groupBy: 'Group by',
+        all: 'All',
+        stageRunning: 'Running',
+        stageOpen: 'Open',
+        stageDone: 'Done',
+        groupProject: 'Project',
+        groupStatus: 'Status',
+        groupVerdict: 'Verdict',
+        groupNone: 'None',
+        noVerdict: 'No verdict',
+        allReviews: 'All reviews',
+        critical: 'Critical',
+        high: 'High',
+        medium: 'Medium',
+        low: 'Low',
+        note: 'Note',
+        severityCount: '{count} × {severity}',
       },
       de: {
         search: 'Reviews durchsuchen',
@@ -174,17 +220,34 @@
         empty: 'Wähle „Pull Request prüfen“, um das erste Review zu starten.',
         noFolders: 'Füge in der Einstellung „Review-Ordner“ des Plugins einen Ordner hinzu. Die Ansicht listet die Review-Notizen dieser Ordner.',
         folderError: 'Die Ansicht kann den Ordner {folder} nicht lesen: {error}',
-        noMatch: 'Kein Review passt zur Suche.',
+        noMatch: 'Kein Review passt zur Suche und zu den Filtern.',
         withoutProject: 'Ohne Projekt',
-        listLabel: 'Reviews von {project}',
+        listLabel: 'Reviews: {project}',
         running: 'Das Review läuft',
-        oneFinding: '1 Befund',
-        findings: '{count} Befunde',
         changes: 'Änderungen nötig',
         comment: 'Kommentar',
         approve: 'Freigabe',
         done: 'Erledigt',
         openNote: 'Die Review-Notiz öffnen',
+        stages: 'Nach Status filtern',
+        projects: 'Nach Projekt filtern',
+        groupBy: 'Gruppieren nach',
+        all: 'Alle',
+        stageRunning: 'Läuft',
+        stageOpen: 'Offen',
+        stageDone: 'Erledigt',
+        groupProject: 'Projekt',
+        groupStatus: 'Status',
+        groupVerdict: 'Urteil',
+        groupNone: 'Keine',
+        noVerdict: 'Ohne Urteil',
+        allReviews: 'Alle Reviews',
+        critical: 'Kritisch',
+        high: 'Hoch',
+        medium: 'Mittel',
+        low: 'Niedrig',
+        note: 'Hinweis',
+        severityCount: '{count} × {severity}',
       },
     };
     const language = document.documentElement.lang === 'de' ? 'de' : 'en';
@@ -196,7 +259,28 @@
     const maxParallelReads = 4;
     /** A note with one of these values in the field status shows as done. */
     const doneStatuses = ['addressed', 'done', 'closed', 'merged', 'completed', 'archived'];
+    const verdicts = ['changes', 'comment', 'approve'];
     const verdictTones = { changes: 'danger', comment: 'warning', approve: 'success' };
+    /** The short letters are the same in each language, so that they match the letters of the review note. */
+    const severities = [
+      { key: 'critical', short: 'C', tone: 'danger' },
+      { key: 'high', short: 'H', tone: 'high' },
+      { key: 'medium', short: 'M', tone: 'warning' },
+      { key: 'low', short: 'L', tone: 'info' },
+      { key: 'note', short: 'N', tone: 'faint' },
+    ];
+    /** The status of a review: the review runs, the review has open findings, or the review is done. */
+    const stages = [
+      { key: 'running', label: 'stageRunning' },
+      { key: 'open', label: 'stageOpen' },
+      { key: 'done', label: 'stageDone' },
+    ];
+    const groupings = [
+      { key: 'project', label: 'groupProject' },
+      { key: 'status', label: 'groupStatus' },
+      { key: 'verdict', label: 'groupVerdict' },
+      { key: 'none', label: 'groupNone' },
+    ];
 
     /**
      * The state of the view:
@@ -204,13 +288,20 @@
      *   - `folders`: the folders of the setting "Review folders". The permission vault.read of the manifest follows this setting.
      *   - `reviews`: one entry for each review note of these folders.
      *   - `runs`: the background runs of the action "review" that run now.
+     *   - `stage`: the status filter, `all` or the key of a stage.
+     *   - `projects`: the project filter. An empty list shows all projects.
+     *   - `grouping`: the key of the grouping of the list.
      */
-    const state = { status: 'loading', folders: [], reviews: [], runs: [], query: '', error: '' };
+    const state = { status: 'loading', folders: [], reviews: [], runs: [], query: '', stage: 'all', projects: [], grouping: 'project', error: '' };
     const search = document.getElementById('search');
     const notice = document.getElementById('notice');
     const content = document.getElementById('content');
     const reloadButton = document.getElementById('reload');
     const reviewButton = document.getElementById('review');
+    const stageChips = document.getElementById('stages');
+    const projectChips = document.getElementById('projects');
+    const groupLabel = document.getElementById('group-label');
+    const groupButtons = document.getElementById('groups');
 
     /** Creates an element with its attributes and its children. A text child becomes a text node, so no text is HTML. */
     const h = (tag, attributes = {}, ...children) => {
@@ -315,6 +406,16 @@
       return fields;
     }
 
+    /** Counts the cards pr-comment of each severity. The severity is the line "severity: value" before the first line "---" of a card. */
+    function countSeverities(text) {
+      const counts = Object.fromEntries(severities.map((severity) => [severity.key, 0]));
+      for (const block of text.matchAll(/^(`{3,}|~{3,})pr-comment[ \t]*\r?\n([\s\S]*?)^\1[ \t]*$/gm)) {
+        const value = /^severity:\s*(.+)$/m.exec(block[2].split(/\r?\n---\r?\n/)[0])?.[1].trim().toLowerCase() ?? '';
+        if (value in counts) counts[value] += 1;
+      }
+      return counts;
+    }
+
     /**
      * Reads one note of the reviews folder. Returns `null` for a note without the tag pr-review, for example the review of a decision.
      * The verdict comes from the block pr-review. An older note has the verdict only in its text, as "**Verdict:** **Request changes.**".
@@ -334,7 +435,7 @@
         date: asText(frontmatter.date),
         isDone: doneStatuses.includes(status),
         verdict: toVerdict(readBriefingFields(text).verdict) || toVerdict(frontmatter.verdict) || toVerdict(/\*\*Verdict:\*\*\s*\*\*([^*]+)\*\*/i.exec(text)?.[1]),
-        findings: (text.match(/^(`{3,}|~{3,})pr-comment[ \t]*$/gm) ?? []).length,
+        severities: countSeverities(text),
       };
     }
 
@@ -436,7 +537,7 @@
       const orphanRuns = runs.filter((run) => !state.reviews.some((review) => isRunFor(review)(run)));
       for (const run of orphanRuns) {
         const number = toPullRequestNumber(run.inputs.pr);
-        items.push({ path: '', title: run.inputs.title || (number > 0 ? `#${number}` : run.inputs.pr ?? ''), project: run.inputs.project ?? '', number, branch: '', date: run.startedAt.slice(0, 10), isDone: false, verdict: '', findings: 0, isRunning: true });
+        items.push({ path: '', title: run.inputs.title || (number > 0 ? `#${number}` : run.inputs.pr ?? ''), project: run.inputs.project ?? '', number, branch: '', date: run.startedAt.slice(0, 10), isDone: false, verdict: '', severities: {}, isRunning: true });
       }
       return items;
     }
@@ -445,6 +546,13 @@
       const query = state.query.trim().toLowerCase();
       return query === '' || `${item.title} #${item.number} ${item.branch} ${item.project}`.toLowerCase().includes(query);
     };
+
+    const stageOf = (item) => (item.isRunning ? 'running' : item.isDone ? 'done' : 'open');
+    const matchesStage = (item) => state.stage === 'all' || stageOf(item) === state.stage;
+    const matchesProject = (item) => state.projects.length === 0 || state.projects.includes(item.project);
+
+    /** Sorts the projects by name. The reviews without a project come last. */
+    const compareProjects = (left, right) => (left === '') - (right === '') || left.localeCompare(right);
 
     /** A running review comes first. Then the newest review comes first. */
     const compareItems = (left, right) => Number(right.isRunning) - Number(left.isRunning) || right.date.localeCompare(left.date) || right.number - left.number;
@@ -464,18 +572,81 @@
       const mark = item.isRunning
         ? h('span', { class: 'mark is-tone-info' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }))
         : h('span', { class: `mark is-tone-${tone}` }, h('span', { class: 'dot', 'aria-hidden': 'true' }));
-      const subtitle = [item.number > 0 ? `#${item.number}` : '', item.branch, item.isRunning ? t('running') : formatDay(item.date)].filter((part) => part !== '').join(' · ');
+      // The grouping by project shows the project in the group title, so the row shows the project only in the other groupings.
+      const subtitle = h(
+        'span',
+        { class: 'row-subtitle' },
+        state.grouping !== 'project' && item.project !== '' ? h('span', {}, item.project) : null,
+        item.number > 0 ? h('span', {}, `#${item.number}`) : null,
+        item.branch !== '' ? h('span', { class: 'mono' }, item.branch) : null,
+        h('span', {}, item.isRunning ? t('running') : formatDay(item.date))
+      );
       // A row shows one badge at most: the verdict of an open review, or "Done". A running review shows only its spinner.
       const badge = item.isRunning ? null : item.isDone ? h('span', { class: 'badge is-tone-neutral' }, t('done')) : item.verdict !== '' ? h('span', { class: `badge is-tone-${tone}` }, t(item.verdict)) : null;
-      const count = !item.isRunning && item.findings > 0 ? h('span', { class: 'row-count' }, item.findings === 1 ? t('oneFinding') : t('findings', { count: item.findings })) : null;
+      const counts = item.isRunning ? [] : severities.filter((severity) => (item.severities[severity.key] ?? 0) > 0);
+      const dots = counts.length > 0
+        ? h('span', { class: 'sevdots' }, ...counts.map((severity) => h('span', { class: `is-tone-${severity.tone}`, title: t('severityCount', { count: item.severities[severity.key], severity: t(severity.key) }) }, `${item.severities[severity.key]}${severity.short}`)))
+        : null;
       const children = [
         mark,
-        h('span', { class: 'row-text' }, h('span', { class: 'row-title' }, item.title), h('span', { class: 'row-subtitle' }, subtitle)),
-        count || badge ? h('span', { class: 'row-side' }, count, badge) : null,
+        h('span', { class: 'row-text' }, h('span', { class: 'row-title' }, item.title), subtitle),
+        dots || badge ? h('span', { class: 'row-side' }, dots, badge) : null,
       ];
       const classes = ['row', item.isDone ? 'is-done' : ''];
       if (item.path === '') return h('li', {}, h('div', { class: classes.join(' ').trim(), role: 'status' }, ...children));
       return h('li', {}, h('button', { type: 'button', class: [...classes, 'is-selectable'].join(' ').trim(), title: t('openNote'), onclick: () => openNote(item.path) }, ...children));
+    }
+
+    const chip = (label, count, isPressed, onclick) =>
+      h('button', { type: 'button', class: 'chip', 'aria-pressed': String(isPressed), onclick }, label, h('b', {}, String(count)));
+
+    const toggleProject = (project) =>
+      setState({ projects: state.projects.includes(project) ? state.projects.filter((entry) => entry !== project) : [...state.projects, project] });
+
+    /**
+     * Draws the filters. The counts of the status filter follow the search and the project filter. The counts of the project
+     * filter follow the search and the status filter. So each count tells the result of a click on its chip.
+     */
+    function renderFilters(items) {
+      const searched = items.filter(matchesQuery);
+      const byProject = searched.filter(matchesProject);
+      stageChips.setAttribute('aria-label', t('stages'));
+      stageChips.replaceChildren(
+        chip(t('all'), byProject.length, state.stage === 'all', () => setState({ stage: 'all' })),
+        ...stages.map((stage) =>
+          chip(t(stage.label), byProject.filter((item) => stageOf(item) === stage.key).length, state.stage === stage.key, () => setState({ stage: state.stage === stage.key ? 'all' : stage.key }))
+        )
+      );
+
+      // A filter with one project only does not help, so the chips show only for two or more projects.
+      const byStage = searched.filter(matchesStage);
+      const projects = [...new Set(items.map((item) => item.project))].sort(compareProjects);
+      projectChips.setAttribute('aria-label', t('projects'));
+      projectChips.replaceChildren(
+        ...(projects.length < 2
+          ? []
+          : projects.map((project) => chip(project || t('withoutProject'), byStage.filter((item) => item.project === project).length, state.projects.includes(project), () => toggleProject(project))))
+      );
+
+      groupLabel.textContent = t('groupBy');
+      groupButtons.setAttribute('role', 'group');
+      groupButtons.setAttribute('aria-label', t('groupBy'));
+      groupButtons.replaceChildren(
+        ...groupings.map((grouping) =>
+          h('button', { type: 'button', 'aria-pressed': String(state.grouping === grouping.key), onclick: () => setState({ grouping: grouping.key }) }, t(grouping.label))
+        )
+      );
+    }
+
+    /** Returns the groups of the list in their order: a key, a title, and the items. A group without an item does not show. */
+    function toGroups(items) {
+      const groupsOf = (keys, keyOf, titleOf) =>
+        keys.map((key) => ({ key, title: titleOf(key), items: items.filter((item) => keyOf(item) === key) })).filter((group) => group.items.length > 0);
+      if (state.grouping === 'status') return groupsOf(stages.map((stage) => stage.key), stageOf, (key) => t(stages.find((stage) => stage.key === key).label));
+      if (state.grouping === 'verdict') return groupsOf([...verdicts, ''], (item) => item.verdict, (key) => (key === '' ? t('noVerdict') : t(key)));
+      if (state.grouping === 'none') return [{ key: 'all', title: '', items }];
+      const projects = [...new Set(items.map((item) => item.project))].sort(compareProjects);
+      return groupsOf(projects, (item) => item.project, (key) => key || t('withoutProject'));
     }
 
     function render() {
@@ -488,29 +659,27 @@
       }
 
       const items = toItems();
+      renderFilters(items);
       if (items.length === 0) {
         content.replaceChildren(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t(state.folders.length === 0 ? 'noFolders' : 'empty')));
         return;
       }
 
-      const shown = items.filter(matchesQuery).sort(compareItems);
+      const shown = items.filter((item) => matchesQuery(item) && matchesStage(item) && matchesProject(item)).sort(compareItems);
       if (shown.length === 0) {
         content.replaceChildren(h('p', { class: 'state' }, t('noMatch')));
         return;
       }
 
-      const projects = [...new Set(shown.map((item) => item.project))].sort((left, right) => (left === '') - (right === '') || left.localeCompare(right));
       content.replaceChildren(
-        ...projects.map((project) => {
-          const group = shown.filter((item) => item.project === project);
-          const name = project || t('withoutProject');
-          return h(
+        ...toGroups(shown).map((group) =>
+          h(
             'section',
             {},
-            h('h2', { class: 'group-title' }, name, h('span', {}, String(group.length))),
-            h('ul', { class: 'list', 'aria-label': t('listLabel', { project: name }) }, ...group.map(renderRow))
-          );
-        })
+            group.title !== '' ? h('h2', { class: 'group-title' }, group.title, h('span', {}, String(group.items.length))) : null,
+            h('ul', { class: 'list', 'aria-label': group.title !== '' ? t('listLabel', { project: group.title }) : t('allReviews') }, ...group.items.map(renderRow))
+          )
+        )
       );
     }
 

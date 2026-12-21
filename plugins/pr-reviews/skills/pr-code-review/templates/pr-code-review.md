@@ -22,6 +22,12 @@ related_jira: {{related_jira}}
 repo: {{repository}}
 pr: {{pr_number}}
 verdict: {{verdict}}
+branch: {{branch}}
+base: {{base_branch}}
+author: {{pr_author}}
+files: {{files_changed_count}}
+additions: {{additions}}
+deletions: {{deletions}}
 critical: {{count_critical}}
 high: {{count_high}}
 medium: {{count_medium}}
@@ -45,11 +51,9 @@ note: {{count_note}}
 
 {{risks}}
 
-## Findings
+## Findings by file
 
-{{findings_by_file}}
-
-### General
+{{comment_cards_by_file}}
 
 {{general_comment_cards}}
 
@@ -60,20 +64,33 @@ pr: {{pr_number}}
 {{approval_summary}}
 ~~~
 
-## Acceptance criteria
+## More
 
+~~~pr-details
+title: Acceptance criteria
+summary: {{acceptance_criteria_summary}}
+---
 {{acceptance_criteria_trace}}
+~~~
 
-## Files changed
-
+~~~pr-details
+title: Files changed
+summary: {{files_changed_count}} files, +{{additions}} −{{deletions}}
+---
 {{files_changed_table}}
+~~~
 
-## Open questions
-
+~~~pr-details
+title: Open questions
+summary: {{open_questions_summary}}
+---
 {{open_questions}}
+~~~
 
-## Details
-
+~~~pr-details
+title: Details
+summary: The context, the scope, and the metadata of the review
+---
 ### PR context
 
 {{pr_description_summary}}
@@ -108,3 +125,4 @@ This review covers the code changes on `{{branch}}` compared against `{{base_bra
 ### Notes
 
 {{notes}}
+~~~

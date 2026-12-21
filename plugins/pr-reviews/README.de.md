@@ -2,7 +2,7 @@
 
 Das Plugin listet die Reviews deiner Pull Requests und startet ein neues Review. Ein Agent prüft den Pull Request im Hintergrund. Er schreibt eine Zusammenfassung und die Befunde jeder Datei in die Review-Notiz. Du liest jeden Befund, wählst die guten aus und postest sie aus der Notiz auf GitHub.
 
-![Review-Karten in einer Review-Notiz](docs/review-cards.png)
+![Die Zusammenfassung und die Befunde nach Datei in einer Review-Notiz](docs/review-note.png)
 
 ## Installieren
 
@@ -21,9 +21,13 @@ Das Plugin hat eine Ansicht und eine Karte mit Code. Die App fragt vor dem Start
 
 Wähle das Symbol des Plugins in der Symbolleiste. Die Ansicht zeigt eine Liste für jedes Projekt. Das neueste Review steht oben.
 
-Jede Zeile zeigt den Titel, die Nummer, den Branch und das Datum des Pull Requests. Rechts stehen die Anzahl der Befunde und das Urteil. Ein abgeschlossenes Review zeigt **Erledigt**. Ein Ladekreis zeigt ein Review, das gerade läuft. Wähle eine Zeile, um die Review-Notiz zu öffnen.
+Jede Zeile zeigt den Titel, die Nummer, den Branch und das Datum des Pull Requests. Rechts stehen ein kleines Kästchen für jeden Schweregrad mit Befunden, zum Beispiel `1M 3L`, und das Urteil. Ein abgeschlossenes Review zeigt **Erledigt**. Ein Ladekreis zeigt ein Review, das gerade läuft. Wähle eine Zeile, um die Review-Notiz zu öffnen.
 
-Das Suchfeld findet ein Review nach Titel, Nummer, Branch oder Projekt.
+Das Suchfeld findet ein Review nach Titel, Nummer, Branch oder Projekt. Unter dem Suchfeld ändern zwei Filter und ein Schalter die Liste:
+
+- **Status**: alle Reviews oder nur die Reviews, die laufen, die offen sind oder die erledigt sind. Jeder Chip zeigt seine Anzahl.
+- **Projekt**: Wähle ein oder mehrere Projekte. Die Chips erscheinen nur, wenn die Reviews zwei oder mehr Projekte haben.
+- **Gruppieren nach**: Projekt, Status, Urteil oder keine Gruppe.
 
 Die Ansicht liest die Ordner der Einstellung **Review-Ordner** und ihre Unterordner. Der Standard ist `04 Reviews`. Ein Projekt kann seine Reviews in einem eigenen Ordner haben, zum Beispiel `02 Projects/Shop/reviews`. Füge diesen Ordner der Einstellung hinzu, einen Ordner pro Zeile. Wenn die Ansicht einen Ordner nicht lesen kann, nennt sie den Ordner in einem Hinweis und listet die Reviews der anderen Ordner.
 
@@ -34,7 +38,9 @@ Die Ansicht liest die Ordner der Einstellung **Review-Ordner** und ihre Unterord
 3. Wähle das Projekt und den Pull Request aus.
 4. Wähle **Starten**.
 
-Das Plugin erstellt zuerst die Review-Notiz. Danach läuft das Review im Hintergrund, und das Fenster bleibt auf seiner Ansicht. Der Agent ist der Chat-Agent der App. Die Ansicht zeigt den Lauf mit einem Ladekreis. Wenn das Review endet, zeigt die Zeile das Urteil und die Befunde.
+Das Plugin erstellt zuerst die Review-Notiz. Danach läuft das Review im Hintergrund, und das Fenster bleibt auf seiner Ansicht. Die Ansicht zeigt den Lauf mit einem Ladekreis. Wenn das Review endet, zeigt die Zeile das Urteil und die Befunde.
+
+Die Einstellung **Agent eines Reviews** wählt den Agenten, das Modell und den Aufwand des Reviews. Ohne Auswahl benutzt das Review den Agenten des Chats.
 
 Bevor das Review startet, liest die App den Pull Request mit `gh`. Die Notiz bekommt das Repository, den Branch und den Basis-Branch in ihre Frontmatter. Der Prompt des Agenten bekommt den Abschnitt **Pull request**: die Fakten, die Beschreibung und die Commits. So holt der Agent sie nicht noch einmal.
 
@@ -42,23 +48,29 @@ Bevor das Review startet, liest die App den Pull Request mit `gh`. Die Notiz bek
 
 Die Notiz ist eine Zusammenfassung, die du von oben nach unten liest. Danach folgen die Befunde, sortiert nach Datei:
 
-1. Der Block `pr-review` mit dem Urteil, den Befunden nach Schweregrad und drei Antworten zum Pull Request.
+1. Der Block `pr-review`: eine Zeile mit den Fakten des Pull Requests, das Urteil in einem Satz und drei Antworten zum Pull Request.
 2. **How the change works**: ein Mermaid-Diagramm des geänderten Codes.
 3. **Risks**: die Risiken, die mehr als eine Datei betreffen.
-4. **Findings**: eine Überschrift für jede Datei mit den Karten ihrer Befunde. Die Kommentare ohne Zeile stehen am Ende unter **General**.
-5. Der Block `pr-actions` mit den Schaltflächen für den Pull Request.
-6. Die Abschnitte zum Nachschlagen: die Akzeptanzkriterien, die geänderten Dateien, die offenen Fragen und die Details des Reviews.
+4. **Findings by file**: ein Kasten für jede Datei. Der Kasten zeigt den Pfad der Datei und für jeden Befund die Zeile, den Code und den Kommentar. Die Kommentare ohne Zeile stehen am Ende im Kasten **Allgemeine Kommentare**.
+5. Der Block `pr-actions`: die Leiste mit den Schaltflächen für den Pull Request.
+6. **More**: eine geschlossene Karte für jeden Teil zum Nachschlagen: die Akzeptanzkriterien, die geänderten Dateien, die offenen Fragen und die Details des Reviews.
 
 Der Skill `pr-code-review` schreibt diese Notiz. Das Plugin installiert den Skill.
 
 ### Die Zusammenfassung
 
-Ein Block mit der Sprache `pr-review` zeigt das Urteil. Der erste Teil enthält die Felder. Danach folgen der Text des Urteils und die drei Antworten, jeweils nach einer Zeile mit `---`.
+Ein Block mit der Sprache `pr-review` zeigt die Zusammenfassung. Der erste Teil enthält die Felder. Danach folgen der Text des Urteils und die drei Antworten, jeweils nach einer Zeile mit `---`.
 
 ```pr-review
 repo: acme/shop
 pr: 42
 verdict: changes
+branch: feat/discount
+base: main
+author: octocat
+files: 4
+additions: 120
+deletions: 8
 critical: 0
 high: 0
 medium: 1
@@ -75,11 +87,14 @@ The total ignores the discount. The checkout thus charges too much for each disc
 | Feld | Werte |
 | --- | --- |
 | `verdict` | `changes` (Änderungen nötig), `comment` oder `approve`. |
+| `branch`, `base`, `author`, `files`, `additions`, `deletions` | Die Fakten des Pull Requests. Jedes Feld ist optional. |
 | `critical`, `high`, `medium`, `low`, `note` | Die Anzahl der Befunde jedes Schweregrads. |
 
 ### Die Karten der Befunde
 
-Ein Befund ist ein Codeblock mit der Sprache `pr-comment`. Der erste Teil enthält die Felder. Danach folgen der Kommentar und der Code-Kontext, jeweils nach einer Zeile mit `---`. Die Karte zeigt zuerst den Code-Kontext und darunter den Kommentar.
+Ein Befund ist ein Codeblock mit der Sprache `pr-comment`. Der erste Teil enthält die Felder. Danach folgen der Kommentar und der Code-Kontext, jeweils nach einer Zeile mit `---`. Die Karte zeigt die Zeile, den Code-Kontext und darunter den Kommentar.
+
+Die benachbarten Karten einer Datei erscheinen als ein Kasten mit dem Pfad der Datei oben. Zwei Karten sind benachbart, wenn zwischen ihnen nur leere Zeilen stehen. Eine Überschrift oder ein Satz zwischen zwei Karten beginnt einen neuen Kasten.
 
 ```pr-comment
 repo: acme/shop
@@ -99,7 +114,7 @@ The total ignores the discount. Subtract the discount before the tax.
 +  const total = (price - discount) * quantity;
 ```
 
-Der Titel der Karte ist die Nummer und der Titel des Befunds. Eine Karte ohne Titel zeigt die Datei und die Zeile. Die Zeile unter dem Titel zeigt den Schweregrad, die Priorität, die Zeile und den Reviewer.
+Der Kopf des Kommentars zeigt das Kontrollkästchen, den Schweregrad, die Nummer und den Titel des Befunds. Rechts stehen die Priorität und der Reviewer. Eine Karte ohne Titel zeigt die Datei und die Zeile.
 
 Ein Block mit der Sprache `pr-actions` zeigt die Schaltflächen für den Pull Request:
 
@@ -116,6 +131,15 @@ Select the comments above. Then post them.
 | PR öffnen | Öffnet den Pull Request im Browser. |
 | Auswahl posten | Postet die ausgewählten Kommentare eines Pull Requests als ein Review. Ein Kommentar zu einer Zeile kommt an diese Zeile. Jeder andere Kommentar kommt in den Text des Reviews. Die App fragt vor dem Posten nach. |
 | PR freigeben | Gibt den Pull Request frei. Die App fragt vor der Freigabe nach. |
+
+Ein Block mit der Sprache `pr-details` zeigt eine geschlossene Karte mit einem Titel und einer kurzen Zeile. Öffne die Karte, um das Markdown des zweiten Teils zu lesen:
+
+```pr-details
+title: Open questions
+summary: 1 question
+---
+1. Does the discount apply to the shipping costs?
+```
 
 ## Der Skill pr-code-review
 
@@ -139,11 +163,14 @@ Solange das Plugin aktiv ist, listet das Plugin **Prompt-Vorlagen** zwei Vorlage
 | Review-Ordner | Die Ordner, die die Ansicht listet, ein Ordner pro Zeile. Das Plugin kann nur diese Ordner lesen. |
 | Dateiname | Der Name einer Review-Notiz, mit Platzhaltern wie `{{number}}` und `{{slug}}`. |
 | Review-Skill | Der Skill, den der Agent benutzt. |
+| Agent eines Reviews | Der Agent, das Modell und der Aufwand eines Reviews im Hintergrund. Ohne Auswahl ist es der Agent des Chats. |
 | Sub-Agenten | Ein Review ohne Sub-Agenten ist langsamer und verbraucht weniger Tokens. |
 
 ## Was das Plugin braucht
 
 - Opfold mit der Berechtigung `vault.read:{{setting.<key>}}`. Eine ältere App liest keinen Review-Ordner. Die Ansicht zeigt dann nur die laufenden Reviews.
 - Opfold mit den Platzhaltern `{{pr.*}}` einer Aktion. Eine ältere App liest den Pull Request nicht vor dem Review. Dann liest der Agent ihn mit `gh pr view`.
+- Opfold mit dem Karten-Layout `frame`. Eine ältere App zeigt die Zusammenfassung, die Befunde und die Leiste in eigenen Karten, mit weniger Design.
+- Opfold mit dem Feld `agentSetting` einer Aktion. Eine ältere App ignoriert die Einstellung **Agent eines Reviews** und benutzt den Agenten des Chats.
 - Die GitHub-CLI `gh` liegt in deinem PATH und ist angemeldet.
-- Der Chat der App hat einen Agenten. Ein Review im Hintergrund benutzt diesen Agenten.
+- Der Chat der App hat einen Agenten, oder die Einstellung **Agent eines Reviews** nennt einen.

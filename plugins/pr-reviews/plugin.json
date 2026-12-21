@@ -58,6 +58,35 @@
         "defaultValue": "pr-code-review"
       },
       {
+        "key": "agent",
+        "label": "Agent of a review",
+        "hint": "The agent, the model, and the effort of a review in the background. Without an agent, the review uses the agent of the chat.",
+        "defaultValue": "",
+        "kind": "agent-model",
+        "modelKey": "agentModel",
+        "effortKey": "agentEffort",
+        "choices": [
+          {
+            "value": "",
+            "label": "The agent of the chat"
+          }
+        ]
+      },
+      {
+        "key": "agentModel",
+        "label": "Model of a review",
+        "hint": "",
+        "defaultValue": "",
+        "kind": "hidden"
+      },
+      {
+        "key": "agentEffort",
+        "label": "Effort of a review",
+        "hint": "",
+        "defaultValue": "",
+        "kind": "hidden"
+      },
+      {
         "key": "subAgents",
         "label": "Sub agents",
         "hint": "A review without sub agents runs each review pass in one session. It is slower and uses fewer tokens.",
@@ -111,7 +140,8 @@
               "pr"
             ]
           }
-        ]
+        ],
+        "layout": "frame"
       },
       {
         "language": "pr-comment",
@@ -167,7 +197,10 @@
               "url"
             ]
           }
-        ]
+        ],
+        "entry": "comment.html",
+        "layout": "frame",
+        "group": "{{field.path}}"
       },
       {
         "language": "pr-actions",
@@ -216,7 +249,29 @@
               "pr"
             ]
           }
-        ]
+        ],
+        "entry": "actions.html",
+        "layout": "frame"
+      },
+      {
+        "language": "pr-details",
+        "titles": [
+          "{{field.title}}",
+          "Details"
+        ],
+        "meta": [
+          "{{field.summary}}"
+        ],
+        "selectable": false,
+        "collapsed": true,
+        "sections": [
+          {
+            "label": "",
+            "part": 1,
+            "format": "markdown"
+          }
+        ],
+        "actions": []
       }
     ],
     "skills": [
@@ -271,7 +326,8 @@
           "template": "---\ntitle: \"PR Review: {{input.title}} (#{{number}})\"\nstatus: open\ndate: {{date}}\nproject: \"[[{{project}}]]\"\npr_number: {{number}}\npr: \"{{input.pr}}\"\nrepository: \"{{pr.repo}}\"\nbranch: \"{{pr.branch}}\"\nbase_branch: \"{{pr.baseBranch}}\"\ntags:\n  - pr-review\n---\n\n# PR Review: {{input.title}} (#{{number}})\n"
         },
         "prompt": "Review the pull request {{input.pr}} of the project {{project}}. Use the {{setting.skill}} skill. The review note exists already: [[{{file}}]]. Write the review into this file. Keep its frontmatter and add the values that are missing. Do not create another review file. The section \"Pull request\" below holds the description, the branches, and the commits of the pull request. When the section is there, use it and do not fetch them again. {{settingText.subAgents}}\n\n{{pr.context}}",
-        "background": true
+        "background": true,
+        "agentSetting": "agent"
       }
     ]
   }
