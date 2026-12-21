@@ -36,6 +36,8 @@ Die Ansicht liest die Ordner der Einstellung **Review-Ordner** und ihre Unterord
 
 Das Plugin erstellt zuerst die Review-Notiz. Danach läuft das Review im Hintergrund, und das Fenster bleibt auf seiner Ansicht. Der Agent ist der Chat-Agent der App. Die Ansicht zeigt den Lauf mit einem Ladekreis. Wenn das Review endet, zeigt die Zeile das Urteil und die Befunde.
 
+Bevor das Review startet, liest die App den Pull Request mit `gh`. Die Notiz bekommt das Repository, den Branch und den Basis-Branch in ihre Frontmatter. Der Prompt des Agenten bekommt den Abschnitt **Pull request**: die Fakten, die Beschreibung und die Commits. So holt der Agent sie nicht noch einmal.
+
 ## Die Review-Notiz
 
 Die Notiz ist eine Zusammenfassung, die du von oben nach unten liest. Danach folgen die Befunde, sortiert nach Datei:
@@ -142,5 +144,6 @@ Solange das Plugin aktiv ist, listet das Plugin **Prompt-Vorlagen** zwei Vorlage
 ## Was das Plugin braucht
 
 - Opfold mit der Berechtigung `vault.read:{{setting.<key>}}`. Eine ältere App liest keinen Review-Ordner. Die Ansicht zeigt dann nur die laufenden Reviews.
+- Opfold mit den Platzhaltern `{{pr.*}}` einer Aktion. Eine ältere App liest den Pull Request nicht vor dem Review. Dann liest der Agent ihn mit `gh pr view`.
 - Die GitHub-CLI `gh` liegt in deinem PATH und ist angemeldet.
 - Der Chat der App hat einen Agenten. Ein Review im Hintergrund benutzt diesen Agenten.

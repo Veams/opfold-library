@@ -36,6 +36,8 @@ The view reads the folders of the setting **Review folders** and their subfolder
 
 The plugin creates the review note first. Then the review runs in the background, and the window stays on its view. The agent uses the chat agent of the app. The view shows the run with a spinner. When the review ends, the row shows the verdict and the findings.
 
+Before the review starts, the app reads the pull request with `gh`. The note gets the repository, the branch, and the base branch in its frontmatter. The prompt of the agent gets the section **Pull request**: the facts, the description, and the commits. Thus the agent does not fetch them again.
+
 ## The review note
 
 The note is a briefing that you read from the top to the bottom. The findings follow, sorted by file:
@@ -142,5 +144,6 @@ While the plugin is enabled, the plugin **Prompt templates** lists two templates
 ## What it needs
 
 - Opfold with the permission `vault.read:{{setting.<key>}}`. An older app reads no review folder, so the view shows only the reviews that run now.
+- Opfold with the placeholders `{{pr.*}}` of an action. An older app does not read the pull request before the review. Then the agent reads it with `gh pr view`.
 - The GitHub CLI `gh` is on your PATH and has a login.
 - The chat of the app has an agent. A review in the background uses this agent.

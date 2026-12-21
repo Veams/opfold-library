@@ -8,7 +8,9 @@ Reference for the skill `pr-code-review`. Read it at the start of a review. It h
 - Resolve the repository slug in the form `owner/name` from the canonical remote or the project metadata. Do not guess.
 - Resolve the PR number of the branch from the user, the project metadata, or a verified lookup of the branch. A review with postable `pr-comment` cards needs the number.
 - When the branch has no PR, ask the user to select one of two options: a branch review note without postable cards, or a wait for the PR number.
-- Fetch the PR title and the body with `gh pr view <pr_number> --repo <owner/name> --json title,body`. The GitHub CLI uses its own login, so the command works with a private repository.
+- Use the section `## Pull request` of the prompt when it exists. The app writes it when the plugin PR Reviews starts the review. It holds the repository, the number, the title, the URL, the base branch, the head branch, the head commit, the description, the commits, and the linked issues. Do not fetch these values again.
+- Without that section, or when the section names an error, fetch the values with `gh pr view <pr_number> --repo <owner/name> --json title,body,url,baseRefName,headRefName,headRefOid,commits,closingIssuesReferences`. The GitHub CLI uses its own login, so the command works with a private repository.
+- When a frontmatter value of the note still holds a placeholder, for example `{{pr.branch}}`, replace it with the verified value.
 - Use the template `skills/pr-code-review/templates/pr-code-review.md`.
 
 ## Step 2: Read the PR context

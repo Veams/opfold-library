@@ -268,9 +268,9 @@
         "file": {
           "folder": "{{setting.folder}}",
           "name": "{{setting.fileName}}",
-          "template": "---\ntitle: \"PR Review: {{input.title}} (#{{number}})\"\nstatus: open\ndate: {{date}}\nproject: \"[[{{project}}]]\"\npr_number: {{number}}\npr: \"{{input.pr}}\"\ntags:\n  - pr-review\n---\n\n# PR Review: {{input.title}} (#{{number}})\n"
+          "template": "---\ntitle: \"PR Review: {{input.title}} (#{{number}})\"\nstatus: open\ndate: {{date}}\nproject: \"[[{{project}}]]\"\npr_number: {{number}}\npr: \"{{input.pr}}\"\nrepository: \"{{pr.repo}}\"\nbranch: \"{{pr.branch}}\"\nbase_branch: \"{{pr.baseBranch}}\"\ntags:\n  - pr-review\n---\n\n# PR Review: {{input.title}} (#{{number}})\n"
         },
-        "prompt": "Review the pull request {{input.pr}} of the project {{project}}. Use the {{setting.skill}} skill. The review note exists already: [[{{file}}]]. Write the review into this file. Keep its frontmatter and add the values that are missing. Do not create another review file. {{settingText.subAgents}}",
+        "prompt": "Review the pull request {{input.pr}} of the project {{project}}. Use the {{setting.skill}} skill. The review note exists already: [[{{file}}]]. Write the review into this file. Keep its frontmatter and add the values that are missing. Do not create another review file. The section \"Pull request\" below holds the description, the branches, and the commits of the pull request. When the section is there, use it and do not fetch them again. {{settingText.subAgents}}\n\n{{pr.context}}",
         "background": true
       }
     ]

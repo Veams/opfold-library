@@ -9,7 +9,7 @@ This package contains:
 - `references/`: the detail of each step, the passes, the finding and card format, the card style, and the layout of the note
 - `templates/pr-code-review.md`: the template of the review note
 
-The skill needs the GitHub CLI `gh` with a login. It reads the title and the body of a pull request with `gh pr view`.
+The skill needs the GitHub CLI `gh` with a login. When the action "Review a pull request" starts the review, the prompt holds the description, the branches, and the commits of the pull request. Without that section, the skill reads them with `gh pr view`.
 
 ## Files
 

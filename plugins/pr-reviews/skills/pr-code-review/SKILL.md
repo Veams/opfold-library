@@ -15,7 +15,7 @@ Review the code changes of a pull request or a branch with the personas of the p
 ## Inputs
 
 - **Step context.** In a task context, use the block `## Step context` of the prompt: the task, the project, the `worktree` block, the `diff` block, and the full text of each persona. Without the block, run `opfold kit resolve project "<project>"`. Then run `opfold kit resolve persona "<name>" --project "<project>"` for each name in `personas` of the project.
-- **Review target.** Before a file write, resolve the project, the branch, the base branch, the repository slug `owner/name`, the PR number, and the PR title and body. Step 1 of `references/review-process-detail.md` names the sources. Do not guess a value.
+- **Review target.** Before a file write, resolve the project, the branch, the base branch, the repository slug `owner/name`, the PR number, and the PR title and body. The section `## Pull request` of the prompt holds these values when the plugin PR Reviews started the review. Step 1 of `references/review-process-detail.md` names the other sources. Do not guess a value.
 - **Context folder.** The context folder of the vault holds `Personas.md`, `Writing Style.md`, and the folder `engineering/`. Its path is the folder of `genericPersonas.path` in the answer of `opfold kit resolve project`, for example `00 Context`.
 - **Personas.** Read [[Persona Lens]]. Use only the generic and the project-specific personas of this project. Use [[Personas]] only when the project does not define a necessary persona. When no persona resolves, say so and continue with the principal architect.
 - **References.** Read each file at its trigger:
