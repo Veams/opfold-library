@@ -64,6 +64,8 @@
    */
   .kv { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; color: var(--muted); font-size: 13px; }
   .kv b { color: var(--text); font-weight: 500; }
+  .link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+  .link:hover { text-decoration: underline; }
   .add { color: var(--success); }
   .del { color: var(--danger); }
   .sevdots { display: inline-flex; flex: none; gap: 4px; }
@@ -103,6 +105,7 @@
         severityLabel: 'Findings by severity',
         files: 'files',
         threeAnswers: 'The pull request in three answers',
+        openPr: 'Open the pull request',
         answers: 'The pull request in short',
       },
       de: {
@@ -115,6 +118,7 @@
         severityLabel: 'Befunde nach Schweregrad',
         files: 'Dateien',
         threeAnswers: 'Der Pull Request in drei Antworten',
+        openPr: 'Den Pull Request öffnen',
         answers: 'Der Pull Request in Kürze',
       },
     };
@@ -176,10 +180,22 @@
       );
     }
 
+    /**
+     * The repository and the number of the pull request. In an app with the layout "frame", the text is a link: a click
+     * runs the button "Open PR" of the card, and the app opens the pull request in the browser.
+     */
+    function renderPullRequest(fields) {
+      if (!fields.repo) return null;
+      const text = fields.pr ? `${fields.repo} #${fields.pr}` : fields.repo;
+      const canOpen = fields.pr && block.state !== undefined && (block.actions ?? []).includes('open-pr');
+      if (!canOpen) return h('span', {}, text);
+      return h('button', { class: 'link', type: 'button', title: t('openPr'), onclick: () => window.opfold.call('block.run', { action: 'open-pr' }).catch(() => undefined) }, text);
+    }
+
     /** The facts of the pull request: the repository, the branches, the author, the size of the change, and the findings. */
     function renderFacts(fields, severity) {
       const items = [
-        fields.repo ? h('span', {}, fields.repo, fields.pr ? ` #${fields.pr}` : '') : null,
+        renderPullRequest(fields),
         fields.branch ? h('span', { class: 'mono' }, fields.base ? `${fields.branch} → ${fields.base}` : fields.branch) : null,
         fields.author ? h('b', {}, fields.author) : null,
         fields.files ? h('span', {}, h('b', {}, fields.files), ` ${t('files')}`) : null,

@@ -59,7 +59,7 @@ Der Skill `pr-code-review` schreibt diese Notiz. Das Plugin installiert den Skil
 
 ### Die Zusammenfassung
 
-Ein Block mit der Sprache `pr-review` zeigt die Zusammenfassung. Der erste Teil enthält die Felder. Danach folgen der Text des Urteils und die drei Antworten, jeweils nach einer Zeile mit `---`.
+Ein Block mit der Sprache `pr-review` zeigt die Zusammenfassung. Wähle das Repository und die Nummer in der Zeile mit den Fakten, um den Pull Request zu öffnen. Der erste Teil enthält die Felder. Danach folgen der Text des Urteils und die drei Antworten, jeweils nach einer Zeile mit `---`.
 
 ```pr-review
 repo: acme/shop

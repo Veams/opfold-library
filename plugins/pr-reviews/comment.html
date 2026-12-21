@@ -81,8 +81,7 @@
   .is-del { background: color-mix(in srgb, var(--danger) 14%, transparent); }
 
   /* ---------- The comment ---------- */
-  .bubble { margin: 8px 0 0 28px; padding: 10px 12px; border: 1px solid var(--border); border-left: 3px solid currentColor; border-radius: 10px; background: var(--surface); }
-  .bubble > * { color: var(--text); }
+  .bubble { margin: 8px 0 0 28px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
   .bubble.is-selected { box-shadow: 0 0 0 1px var(--accent); }
   /* In a narrow note, the priority and the reviewer go to the next line, so the title keeps its width. */
   .bubble-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-bottom: 6px; }
@@ -103,7 +102,9 @@
   .btn:disabled { opacity: 0.45; cursor: default; }
 
   /* ---------- Badges ---------- */
-  .badge { display: inline-flex; flex: none; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .badge { display: inline-flex; flex: none; gap: 6px; align-items: center; height: 21px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, currentColor 13%, transparent); font-size: 12px; font-weight: 500; white-space: nowrap; }
+  /* The dot in the badge of the severity shows the color of the severity. The box of the comment stays neutral. */
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .sevdots { display: inline-flex; flex: none; gap: 4px; }
   .sevdots span { display: inline-flex; min-width: 20px; height: 20px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 5px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-weight: 600; }
 
@@ -255,7 +256,7 @@
       const diff = renderDiff(parts[1] ?? '');
       const body = h('div', { class: 'body' }, ...renderMarkdown(parts[0] ?? ''));
 
-      if (!isFramed) return h('div', { class: 'item' }, lineText, diff, h('div', { class: 'bubble is-tone-neutral' }, body));
+      if (!isFramed) return h('div', { class: 'item' }, lineText, diff, h('div', { class: 'bubble' }, body));
 
       const status = state.status;
       const isPosted = status?.tone === 'success' && /^https?:\/\//.test(status.message);
@@ -265,7 +266,7 @@
         { class: 'bubble-head' },
         // The block pr-comment is selectable, so each card has a checkbox for the post.
         h('input', { type: 'checkbox', checked: state.selected, 'aria-label': t('select', { title }), onchange: (event) => call('block.select', { selected: event.target.checked }) }),
-        severity ? h('span', { class: `badge is-tone-${severity.tone}` }, t(severity.key)) : null,
+        severity ? h('span', { class: `badge is-tone-${severity.tone}` }, h('span', { class: 'badge-dot', 'aria-hidden': 'true' }), t(severity.key)) : null,
         h('span', { class: 'title' }, title),
         who !== '' ? h('span', { class: 'who' }, who) : null
       );
@@ -274,7 +275,7 @@
         block.actions.includes('open-comment') ? h('button', { class: 'btn', type: 'button', onclick: () => call('block.run', { action: 'open-comment' }) }, t('openComment')) : null,
       ];
       const message = isPosted ? h('span', { class: 'badge is-tone-success' }, t('posted')) : status ? h('span', { class: `message is-tone-${status.tone === 'danger' ? 'danger' : 'neutral'}` }, status.message) : null;
-      const bubble = h('div', { class: `bubble is-tone-${severity?.tone ?? 'neutral'} ${state.selected ? 'is-selected' : ''}` }, head, body, h('div', { class: 'foot' }, message, ...buttons));
+      const bubble = h('div', { class: `bubble ${state.selected ? 'is-selected' : ''}`.trim() }, head, body, h('div', { class: 'foot' }, message, ...buttons));
       const filehead = isFirst
         ? h(
             'div',

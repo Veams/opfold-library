@@ -59,7 +59,7 @@ The skill `pr-code-review` writes this note. The plugin installs the skill.
 
 ### The briefing
 
-A block with the language `pr-review` shows the briefing. The first part holds the fields. The verdict text and the three answers follow, each after a line with `---`.
+A block with the language `pr-review` shows the briefing. Select the repository and the number in the line of the facts to open the pull request. The first part holds the fields. The verdict text and the three answers follow, each after a line with `---`.
 
 ```pr-review
 repo: acme/shop
