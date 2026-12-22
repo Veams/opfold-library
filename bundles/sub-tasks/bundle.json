@@ -1,0 +1,16 @@
+{
+  "id": "sub-tasks",
+  "version": "1.0.0",
+  "kind": "pack",
+  "author": "Opfold",
+  "keywords": ["sub-tasks", "child tasks", "tasks", "task types", "checklist", "breakdown"],
+  "name": {
+    "en": "Sub-tasks",
+    "de": "Unteraufgaben"
+  },
+  "description": {
+    "en": "Two task types for work in parts: a task with sub-tasks, with a section of sub-tasks and a progress bar, and a sub-task, whose title starts with the id of its parent task. Both types extend the default type of the vault, so they keep its states, its properties, and its files.",
+    "de": "Zwei Aufgabentypen für Arbeit in Teilen: eine Aufgabe mit Unteraufgaben, mit einem Abschnitt der Unteraufgaben und einem Fortschrittsbalken, und eine Unteraufgabe, deren Titel mit der ID ihrer übergeordneten Aufgabe beginnt. Beide Typen erweitern den Standardtyp des Vaults und behalten so seine Status, seine Eigenschaften und seine Dateien."
+  },
+  "languages": ["en", "de"]
+}

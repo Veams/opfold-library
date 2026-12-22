@@ -1,0 +1,5 @@
+# A child task of a task with sub-tasks. The type extends the default type of the vault.
+# Its title starts with the id of the parent task.
+name: Sub-task
+extends: default
+titleTemplate: "{{parent}} › {{headline}}"

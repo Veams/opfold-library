@@ -1,0 +1,51 @@
+# Sub-tasks
+
+A bundle for Opfold. It adds two task types for work in parts: a task with sub-tasks, and a sub-task.
+
+## Content
+
+| Kind | Name | Target in the vault |
+| --- | --- | --- |
+| Task type | Task with sub-tasks (`breakdown`) | `<context>/task-types/breakdown.yaml` |
+| Task type | Sub-task (`subtask`) | `<context>/task-types/subtask.yaml` |
+
+`<context>` is the context folder of the vault, for example `00 Context`. A vault in German gets the German names, state titles, and headings.
+
+## The task types
+
+**Task with sub-tasks.** The task page shows the section "Sub-tasks" as a check list with a progress bar. Each item of the check list can become a sub-task:
+
+- A **step** is a file in the task folder. Its check mark is its state.
+- A **child task** is a full task with its own state, card, and files. The child gets the type Sub-task, because the type names it in the key `childType`.
+
+**Sub-task.** The title of a new sub-task starts with the id of its parent task, for example `task-002 › Map the account fields`. The key `titleTemplate` sets this title. The task page of a sub-task shows a link to its parent task.
+
+Both types extend the default type of the vault with `extends: default`. Each type file holds only its changes. The types keep the states, the properties, the files, and the areas of the default type:
+
+- In a vault of the developer starter, the types have the states and the files of the development flow.
+- In a vault without its own default type, the types have the states of the built-in type: `created`, `in-progress`, and `completed`.
+
+A change of the default type also changes the two types.
+
+## Install
+
+This bundle is the folder `bundles/sub-tasks/` of the Opfold library `Veams/opfold-library`. The tag `bundles/sub-tasks/v1.0.0` marks the version 1.0.0.
+
+In the app, open **Bundles**, select **Add a bundle**, and search for **Sub-tasks** in the section **Opfold library**.
+
+With the CLI:
+
+```sh
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/sub-tasks#bundles/sub-tasks/v1.0.0' --dry-run yes
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/sub-tasks#bundles/sub-tasks/v1.0.0'
+```
+
+The first command shows each resource and each conflict. The second command installs.
+
+Warning: `--dry-run` needs the value `yes`. Without the value, the command installs.
+
+## Notes
+
+- **Opfold version:** the key `extends` needs an Opfold version with task types that extend a type. An older version shows a problem for each of the two type files. The keys `childType` and `titleTemplate` need an Opfold version with sub-tasks.
+- **Board:** a board shows a task in the lane that names its state. When no lane names `in-progress`, the board shows the task in the column of the other states. Add `in-progress` to a lane in **Settings > Tasks > Lanes**.
+- **Remove:** `opfold bundle remove sub-tasks` removes the type files that you did not change. The tasks keep their type. A task with a type that the vault does not have uses the default type.
