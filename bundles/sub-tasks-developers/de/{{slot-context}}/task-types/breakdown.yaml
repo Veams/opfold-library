@@ -1,0 +1,48 @@
+# A development task that splits its work into sub-tasks. It has the states, the files, and the areas of the built-in task type.
+# The section of the sub-tasks shows its progress as a bar. A new child task of this type gets the type subtask.
+name: Aufgabe mit Unteraufgaben
+childType: subtask
+states:
+  - { id: created, title: Angelegt, kind: start }
+  - { id: planning, title: Planung }
+  - { id: planned, title: Geplant }
+  - { id: reviewing-plan, title: Plan im Review }
+  - { id: implementing, title: Umsetzung }
+  - { id: implemented, title: Umgesetzt }
+  - { id: reviewing, title: Review }
+  - { id: finalizing, title: Abschluss }
+  - { id: in-review, title: Im Review }
+  - { id: completed, title: Erledigt, kind: end }
+properties:
+  - { id: estimate, label: Schätzung, type: text }
+  - { id: persona, label: Personas, type: persona }
+  - { id: jira, label: Jira, type: text }
+  - { id: pr, label: Pull Request, type: url }
+  - { id: branch, label: Branch, type: text }
+  - { id: worktree, label: Worktree, type: boolean }
+  - { id: plan_review, label: Plan-Review, type: select, options: [light, deep, skip] }
+files:
+  - { id: concept, file: concept.md, title: Konzept, create: on-demand, area: plan, owner: [task-planning] }
+  - { id: instructions, file: instructions.md, title: Anweisungen, create: on-demand, area: plan, owner: [task-planning] }
+  - { id: reviews, file: reviews.md, title: Reviews, create: always, area: review, owner: [task-plan-review, code-review] }
+  - { id: comments, file: comments.md, title: Kommentare, create: always, area: review, owner: [address-pr-findings] }
+  - { id: pr-comments, file: pr-comments.md, title: PR-Kommentare, create: on-demand, area: ship, owner: [address-pr-findings] }
+  - { id: decisions, file: decisions.md, title: Entscheidungen, create: always, area: build, owner: [code-implementation, task-finalize] }
+  - { id: knowledge, file: knowledge.md, title: Wissen, create: always, area: build, owner: [code-implementation, code-review] }
+  - { id: clarification, file: clarification.md, title: Klärung, create: on-demand, area: plan, owner: [task-planning] }
+  - { id: alternatives, file: alternatives.md, title: Alternativen, create: on-demand, area: plan, owner: [task-planning] }
+areas:
+  - { id: plan, title: Plan, icon: target, tone: info, states: [planning, planned, reviewing-plan] }
+  - { id: build, title: Umsetzung, icon: tool, tone: accent, states: [implementing, implemented] }
+  - { id: review, title: Review, icon: eye, tone: warning, states: [reviewing] }
+  - { id: ship, title: Auslieferung, icon: flag, tone: success, states: [finalizing, in-review, completed] }
+sections:
+  - { id: goal, headings: [Goal, Working Goal, Story, Ziel] }
+  - { id: subtasks, headings: [Unteraufgaben, Sub-tasks] }
+  - { id: criteria, headings: [Acceptance Criteria, Akzeptanzkriterien] }
+  - { id: memory, headings: [Working Memory] }
+  - { id: next, headings: [Next Steps, Nächste Schritte] }
+page:
+  extends: cockpit
+  blocks:
+    - { id: subtasks, source: "section:subtasks", view: checklist, after: lead, with: { summary: bar } }

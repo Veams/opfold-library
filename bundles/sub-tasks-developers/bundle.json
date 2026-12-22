@@ -1,0 +1,16 @@
+{
+  "id": "sub-tasks-developers",
+  "version": "1.0.0",
+  "kind": "pack",
+  "author": "Opfold",
+  "keywords": ["sub-tasks", "child tasks", "tasks", "task types", "development", "breakdown"],
+  "name": {
+    "en": "Sub-tasks for developers",
+    "de": "Unteraufgaben für Entwicklung"
+  },
+  "description": {
+    "en": "Two task types for development work in parts: a task with sub-tasks and a sub-task. Both have the states, the files, and the working areas of the built-in task type, so the skills of the developer starter work with them.",
+    "de": "Zwei Aufgabentypen für Entwicklungsarbeit in Teilen: eine Aufgabe mit Unteraufgaben und eine Unteraufgabe. Beide haben die Status, die Dateien und die Arbeitsbereiche des eingebauten Aufgabentyps, damit die Skills des Entwicklungs-Starters mit ihnen arbeiten."
+  },
+  "languages": ["en", "de"]
+}
