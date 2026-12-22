@@ -1,0 +1,18 @@
+# A child task of a task with sub-tasks. Its title starts with the id of the parent task.
+name: Unteraufgabe
+titleTemplate: "{{parent}} › {{headline}}"
+states:
+  - { id: created, title: Angelegt, kind: start }
+  - { id: in-progress, title: In Arbeit }
+  - { id: done, title: Erledigt, kind: end }
+properties:
+  - { id: dueDate, label: Fällig, type: date }
+sections:
+  - { id: goal, headings: [Ziel, Goal] }
+  - { id: next, headings: [Nächste Schritte, Next Steps] }
+page:
+  blocks:
+    - { id: lead, source: "section:goal", view: lead }
+    - { id: next, source: "section:next", view: checklist }
+    - { id: areas, source: folder, view: areas }
+    - { id: progress, source: timeline, view: journey, place: rail }

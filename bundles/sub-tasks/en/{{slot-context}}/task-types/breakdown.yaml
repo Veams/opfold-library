@@ -1,0 +1,21 @@
+# A task that splits its work into sub-tasks. The section of the sub-tasks shows its progress as a bar.
+# A new child task of this type gets the type subtask.
+name: Task with sub-tasks
+childType: subtask
+states:
+  - { id: created, title: Created, kind: start }
+  - { id: in-progress, title: In progress }
+  - { id: done, title: Done, kind: end }
+properties:
+  - { id: dueDate, label: Due, type: date }
+sections:
+  - { id: goal, headings: [Goal, Ziel] }
+  - { id: subtasks, headings: [Sub-tasks, Unteraufgaben] }
+  - { id: next, headings: [Next Steps, Nächste Schritte] }
+page:
+  blocks:
+    - { id: lead, source: "section:goal", view: lead }
+    - { id: subtasks, source: "section:subtasks", view: checklist, with: { summary: bar } }
+    - { id: next, source: "section:next", view: checklist }
+    - { id: areas, source: folder, view: areas }
+    - { id: progress, source: timeline, view: journey, place: rail }
