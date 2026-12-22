@@ -1,21 +1,11 @@
-# A task that splits its work into sub-tasks. The section of the sub-tasks shows its progress as a bar.
+# A task that splits its work into sub-tasks. The type extends the default type of the vault: it keeps its states,
+# its properties, and its files. It adds the section of the sub-tasks with a progress bar.
 # A new child task of this type gets the type subtask.
 name: Aufgabe mit Unteraufgaben
+extends: default
 childType: subtask
-states:
-  - { id: created, title: Angelegt, kind: start }
-  - { id: in-progress, title: In Arbeit }
-  - { id: done, title: Erledigt, kind: end }
-properties:
-  - { id: dueDate, label: Fällig, type: date }
 sections:
-  - { id: goal, headings: [Ziel, Goal] }
-  - { id: subtasks, headings: [Unteraufgaben, Sub-tasks] }
-  - { id: next, headings: [Nächste Schritte, Next Steps] }
+  - { id: subtasks, headings: [Unteraufgaben, Sub-tasks], after: goal }
 page:
   blocks:
-    - { id: lead, source: "section:goal", view: lead }
-    - { id: subtasks, source: "section:subtasks", view: checklist, with: { summary: bar } }
-    - { id: next, source: "section:next", view: checklist }
-    - { id: areas, source: folder, view: areas }
-    - { id: progress, source: timeline, view: journey, place: rail }
+    - { id: subtasks, source: "section:subtasks", view: checklist, with: { summary: bar }, after: lead }

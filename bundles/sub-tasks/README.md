@@ -20,7 +20,12 @@ A bundle for Opfold. It adds two task types for work in parts: a task with sub-t
 
 **Sub-task.** The title of a new sub-task starts with the id of its parent task, for example `task-002 › Map the account fields`. The key `titleTemplate` sets this title. The task page of a sub-task shows a link to its parent task.
 
-Both types have the states `created`, `in-progress`, and `done`.
+Both types extend the default type of the vault with `extends: default`. Each type file holds only its changes. The types keep the states, the properties, the files, and the areas of the default type:
+
+- In a vault of the developer starter, the types have the states and the files of the development flow.
+- In a vault without its own default type, the types have the states of the built-in type: `created`, `in-progress`, and `completed`.
+
+A change of the default type also changes the two types.
 
 ## Install
 
@@ -41,7 +46,6 @@ Warning: `--dry-run` needs the value `yes`. Without the value, the command insta
 
 ## Notes
 
-- **Opfold version:** the keys `childType` and `titleTemplate` need an Opfold version with sub-tasks. An older version ignores the keys.
+- **Opfold version:** the key `extends` needs an Opfold version with task types that extend a type. An older version shows a problem for each of the two type files. The keys `childType` and `titleTemplate` need an Opfold version with sub-tasks.
 - **Board:** a board shows a task in the lane that names its state. When no lane names `in-progress`, the board shows the task in the column of the other states. Add `in-progress` to a lane in **Settings > Tasks > Lanes**.
-- **Developers:** the bundle Sub-tasks for developers has the same two types with the states and the files of the developer starter. Install only one of the two bundles. The install skips a type file that the vault has already.
 - **Remove:** `opfold bundle remove sub-tasks` removes the type files that you did not change. The tasks keep their type. A task with a type that the vault does not have uses the default type.
