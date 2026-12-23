@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-22T21:06:05.372Z",
+  "generatedAt": "2026-12-23T08:47:48.606Z",
   "entries": [
     {
       "kind": "bundle",
@@ -90,7 +90,7 @@
     {
       "kind": "bundle",
       "id": "sub-tasks",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": {
         "en": "Sub-tasks",
         "de": "Unteraufgaben"
@@ -111,8 +111,8 @@
       "permissions": [],
       "hasCode": false,
       "folder": "bundles/sub-tasks",
-      "tag": "bundles/sub-tasks/v1.0.0",
-      "commit": "36e777da0973b33dde4722075dd565afff3f8940"
+      "tag": "bundles/sub-tasks/v1.0.1",
+      "commit": "7ee23492a49c4a768a16ec1a68797583f6b2cad4"
     },
     {
       "kind": "plugin",
