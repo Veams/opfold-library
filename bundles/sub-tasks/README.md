@@ -30,11 +30,11 @@ A change of the default type also changes the two types.
 ## Use
 
 1. Create a task of the type **Task with sub-tasks**.
-2. Write the sub-tasks into the field **Sub-tasks** of the task form, one on each line.
-3. Select what each line becomes:
+2. Select what each sub-task becomes:
    - **Check list**: an item of the check list. This is the default. You can make a step or a child task from each item later.
-   - **Steps**: a step file for each line.
-   - **Child tasks**: a child task of the type Sub-task for each line.
+   - **Steps**: a step file for each sub-task.
+   - **Child tasks**: a child task of the type Sub-task for each sub-task.
+3. Type a sub-task into the field below **Sub-tasks**, and press Enter or the plus button. Do this for each sub-task. The button ✕ removes a sub-task from the list.
 4. On the task page, the field at the end of the check list "Sub-tasks" adds more sub-tasks. Type the text and press Enter.
 5. Point to an item to show its two buttons: one makes a step file, and one makes a child task.
 
