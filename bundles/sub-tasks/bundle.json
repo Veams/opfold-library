@@ -1,6 +1,6 @@
 {
   "id": "sub-tasks",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kind": "pack",
   "author": "Opfold",
   "keywords": ["sub-tasks", "child tasks", "tasks", "task types", "checklist", "breakdown"],

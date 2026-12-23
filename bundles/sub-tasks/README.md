@@ -42,15 +42,15 @@ The skill `task-creation` also asks for the sub-tasks when you create a task of 
 
 ## Install
 
-This bundle is the folder `bundles/sub-tasks/` of the Opfold library `Veams/opfold-library`. The tag `bundles/sub-tasks/v1.0.0` marks the version 1.0.0.
+This bundle is the folder `bundles/sub-tasks/` of the Opfold library `Veams/opfold-library`. The tag `bundles/sub-tasks/v1.0.1` marks the version 1.0.1.
 
 In the app, open **Bundles**, select **Add a bundle**, and search for **Sub-tasks** in the section **Opfold library**.
 
 With the CLI:
 
 ```sh
-opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/sub-tasks#bundles/sub-tasks/v1.0.0' --dry-run yes
-opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/sub-tasks#bundles/sub-tasks/v1.0.0'
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/sub-tasks#bundles/sub-tasks/v1.0.1' --dry-run yes
+opfold bundle add 'https://github.com/Veams/opfold-library.git//bundles/sub-tasks#bundles/sub-tasks/v1.0.1'
 ```
 
 The first command shows each resource and each conflict. The second command installs.
