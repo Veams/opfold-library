@@ -77,6 +77,7 @@
   .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
   .btn.icon { width: 32px; padding: 0; justify-content: center; }
   .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.small { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; }
   .btn svg { width: 15px; height: 15px; flex: none; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -107,17 +108,18 @@
 
   /* ---------- Groups ---------- */
   #content { margin-top: 28px; }
-  section + section { margin-top: 32px; }
+  section + section, .more + section, .state + section { margin-top: 32px; }
   .group-title { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
   .group-title span { color: var(--faint); font-weight: 500; }
 
   .list { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: color-mix(in srgb, var(--surface) 60%, transparent); }
+  .list > li { display: flex; align-items: center; }
   .list > li + li { border-top: 1px solid var(--border); }
+  .list > li:has(> .is-selectable):hover { background: var(--hover); }
 
   /* ---------- Rows ---------- */
-  .row { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: transparent; text-align: left; }
+  .row { display: flex; flex: 1; gap: 14px; align-items: center; min-width: 0; min-height: 60px; padding: 10px 16px; border: 0; background: transparent; text-align: left; }
   .row.is-selectable { cursor: pointer; }
-  .row.is-selectable:hover { background: var(--hover); }
   .row:focus-visible { outline-offset: -2px; }
   .row-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
   .row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
@@ -127,7 +129,15 @@
   .sevdots { display: inline-flex; gap: 4px; }
   .sevdots span { display: inline-flex; min-width: 20px; height: 20px; padding: 0 5px; align-items: center; justify-content: center; border-radius: 5px; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 11px; font-weight: 600; }
   .row-side { display: flex; flex: none; gap: 12px; align-items: center; }
+  .row-hint { color: var(--faint); font-size: 12px; }
+  .row-actions { display: flex; flex: none; gap: 8px; align-items: center; padding-right: 16px; }
   .row.is-done .row-title { color: var(--muted); font-weight: 400; }
+
+  /* ---------- Below a list ---------- */
+  .more { display: flex; justify-content: center; margin-top: 12px; }
+  .disclosure::before { width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; content: ''; transform: rotate(-45deg); }
+  .disclosure[aria-expanded='true']::before { transform: rotate(45deg); }
+  .disclosure + .list { margin-top: 10px; }
 
   /* The mark at the start of a row: a dot with the tone of the verdict, or a spinner while the review runs. */
   .mark { display: inline-flex; flex: none; justify-content: center; align-items: center; width: 14px; height: 14px; color: var(--faint); }
@@ -166,7 +176,7 @@
   </div>
 </div>
 <div id="notice" aria-live="polite"></div>
-<div id="content" aria-live="polite"></div>
+<div id="content"></div>
 
 <script>
   (() => {
@@ -209,6 +219,22 @@
         low: 'Low',
         note: 'Note',
         severityCount: '{count} × {severity}',
+        loadingNote: 'Loading…',
+        noteError: 'The note did not load.',
+        retry: 'Try again',
+        notLoaded: 'Not loaded',
+        loadMore: 'Load more',
+        loadMoreArchived: 'Load more archived reviews',
+        archive: 'Archive',
+        archiveNote: 'Archive: {title}',
+        restore: 'Restore',
+        restoreNote: 'Restore: {title}',
+        archiveError: 'The view cannot change the note {path}: {error}',
+        showArchived: 'Show archived ({count})',
+        archivedReviews: 'Archived reviews',
+        showUnchecked: 'Show unchecked notes ({count})',
+        uncheckedNotes: 'Unchecked notes',
+        uncheckedHint: 'The app did not read the properties of these notes. A note can be a review, and it can be archived.',
       },
       de: {
         search: 'Reviews durchsuchen',
@@ -248,6 +274,22 @@
         low: 'Niedrig',
         note: 'Hinweis',
         severityCount: '{count} × {severity}',
+        loadingNote: 'Wird geladen …',
+        noteError: 'Die Notiz wurde nicht geladen.',
+        retry: 'Erneut versuchen',
+        notLoaded: 'Nicht geladen',
+        loadMore: 'Mehr laden',
+        loadMoreArchived: 'Mehr archivierte Reviews laden',
+        archive: 'Archivieren',
+        archiveNote: 'Archivieren: {title}',
+        restore: 'Wiederherstellen',
+        restoreNote: 'Wiederherstellen: {title}',
+        archiveError: 'Die Ansicht kann die Notiz {path} nicht ändern: {error}',
+        showArchived: 'Archivierte zeigen ({count})',
+        archivedReviews: 'Archivierte Reviews',
+        showUnchecked: 'Ungeprüfte Notizen zeigen ({count})',
+        uncheckedNotes: 'Ungeprüfte Notizen',
+        uncheckedHint: 'Die App hat die Eigenschaften dieser Notizen nicht gelesen. Eine Notiz kann ein Review sein, und sie kann archiviert sein.',
       },
     };
     const language = document.documentElement.lang === 'de' ? 'de' : 'en';
@@ -257,6 +299,8 @@
     const maxFolderDepth = 2;
     /** The count of the notes that the view reads at the same time. Each read starts a process of the app. */
     const maxParallelReads = 4;
+    /** The count of the review notes that one step shows and reads. */
+    const pageSize = 25;
     /** A note with one of these values in the field status shows as done. */
     const doneStatuses = ['addressed', 'done', 'closed', 'merged', 'completed', 'archived'];
     const verdicts = ['changes', 'comment', 'approve'];
@@ -286,13 +330,32 @@
      * The state of the view:
      *
      *   - `folders`: the folders of the setting "Review folders". The permission vault.read of the manifest follows this setting.
-     *   - `reviews`: one entry for each review note of these folders.
+     *   - `listings`: the notes of each listed folder, with the number of the listing. See `listFolder`.
      *   - `runs`: the background runs of the action "review" that run now.
      *   - `stage`: the status filter, `all` or the key of a stage.
      *   - `projects`: the project filter. An empty list shows all projects.
      *   - `grouping`: the key of the grouping of the list.
+     *   - `limit` and `archivedLimit`: the count of the notes that the list and the archived list show.
+     *   - `savingPaths`: the notes whose archive state the app writes now.
+     *   - `error`: the error of the last load. `actionError`: the error of the last action of the user.
      */
-    const state = { status: 'loading', folders: [], reviews: [], runs: [], query: '', stage: 'all', projects: [], grouping: 'project', error: '' };
+    const state = {
+      status: 'loading',
+      folders: [],
+      listings: new Map(),
+      runs: [],
+      query: '',
+      stage: 'all',
+      projects: [],
+      grouping: 'project',
+      limit: pageSize,
+      archivedLimit: pageSize,
+      isArchiveShown: false,
+      isUncheckedShown: false,
+      savingPaths: new Set(),
+      error: '',
+      actionError: '',
+    };
     const search = document.getElementById('search');
     const notice = document.getElementById('notice');
     const content = document.getElementById('content');
@@ -333,7 +396,11 @@
     const setState = (changes) => {
       Object.assign(state, changes);
       render();
+      readVisibleNotes();
     };
+
+    /** Changes the search or a filter. The list then starts with its first step again. */
+    const setFilter = (changes) => setState({ ...changes, limit: pageSize });
 
     // ---------- Read a review note ----------
 
@@ -344,13 +411,11 @@
       return text.replace(/\s+#.*$/, '');
     };
 
-    /** Reads the frontmatter: a text for each value, and a list for a value with list items or with the form [a, b]. */
-    function readFrontmatter(text) {
-      const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+    /** Reads the lines of the frontmatter: a text for each value, and a list for a value with list items or with the form [a, b]. */
+    function readFrontmatter(lines) {
       const values = {};
-      if (!match) return values;
       let listKey = '';
-      for (const line of match[1].split(/\r?\n/)) {
+      for (const line of lines.split(/\r?\n/)) {
         const item = /^\s+-\s*(.*)$/.exec(line);
         if (item && listKey !== '') {
           values[listKey].push(unquote(item[1]));
@@ -417,92 +482,210 @@
     }
 
     /**
-     * Reads one note of the reviews folder. Returns `null` for a note without the tag pr-review, for example the review of a decision.
-     * The verdict comes from the block pr-review. An older note has the verdict only in its text, as "**Verdict:** **Request changes.**".
+     * Makes a note from an entry of `vault.list`. Returns `null` for a note without the tag pr-review, for example the review of a decision.
+     *
+     * An entry without the key `frontmatter` gives an unchecked note. The app did not read its frontmatter, so the note can be
+     * archived. The view never reads the text of an unchecked note.
+     *
+     * `listingNumber` is the number of the listing that made the note. `loadNumber` is the number of the last read of its text.
+     * `body` holds the values from the text. It is `null` until the text loads.
      */
-    function readReview(path, text) {
-      const frontmatter = readFrontmatter(text);
-      if (!asList(frontmatter.tags).includes('pr-review')) return null;
-      const heading = /^#\s+(.+)$/m.exec(text)?.[1] ?? '';
-      const fileName = path.split('/').pop().replace(/\.md$/, '');
-      const status = asText(frontmatter.status).toLowerCase();
+    function toNote(entry, listingNumber) {
+      const note = { path: entry.path, fileName: entry.name.replace(/\.md$/, ''), frontmatter: entry.frontmatter, listingNumber };
+      if (typeof entry.frontmatter !== 'string') return { ...note, isUnchecked: true };
+      const values = readFrontmatter(entry.frontmatter);
+      if (!asList(values.tags).includes('pr-review')) return null;
       return {
-        path,
-        title: toShortTitle(asText(frontmatter.title) || heading) || fileName,
-        project: toProjectName(frontmatter.project),
-        number: toPullRequestNumber(frontmatter.pr_number) || toPullRequestNumber(frontmatter.pr),
-        branch: asText(frontmatter.branch),
-        date: asText(frontmatter.date),
-        isDone: doneStatuses.includes(status),
-        verdict: toVerdict(readBriefingFields(text).verdict) || toVerdict(frontmatter.verdict) || toVerdict(/\*\*Verdict:\*\*\s*\*\*([^*]+)\*\*/i.exec(text)?.[1]),
+        ...note,
+        isUnchecked: false,
+        isArchived: asText(values.archived).toLowerCase() === 'true',
+        title: toShortTitle(asText(values.title)),
+        project: toProjectName(values.project),
+        number: toPullRequestNumber(values.pr_number) || toPullRequestNumber(values.pr),
+        branch: asText(values.branch),
+        date: asText(values.date),
+        isDone: doneStatuses.includes(asText(values.status).toLowerCase()),
+        verdict: toVerdict(values.verdict),
+        loadState: 'notLoaded',
+        loadNumber: 0,
+        body: null,
+      };
+    }
+
+    /**
+     * Reads the values that only the text of a note has. The verdict comes from the block pr-review. An older note has the
+     * verdict in its frontmatter, or only in its text, as "**Verdict:** **Request changes.**".
+     */
+    function readBody(note, text) {
+      return {
+        heading: toShortTitle(/^#\s+(.+)$/m.exec(text)?.[1] ?? ''),
+        verdict: toVerdict(readBriefingFields(text).verdict) || note.verdict || toVerdict(/\*\*Verdict:\*\*\s*\*\*([^*]+)\*\*/i.exec(text)?.[1]),
         severities: countSeverities(text),
       };
     }
 
     // ---------- Load ----------
 
-    /** Lists the Markdown files of a folder and of its subfolders up to `maxFolderDepth`. */
-    async function listMarkdownFiles(folder, depth = 0) {
-      const entries = await window.opfold.call('vault.list', { folder });
-      const files = entries.filter((entry) => !entry.isDirectory && entry.name.endsWith('.md')).map((entry) => entry.path);
-      if (depth >= maxFolderDepth) return files;
-      const folders = entries.filter((entry) => entry.isDirectory && !entry.name.startsWith('.'));
-      const nested = await Promise.all(folders.map((entry) => listMarkdownFiles(entry.path, depth + 1)));
-      return [...files, ...nested.flat()];
+    /** Each listing and each read gets the next number. A result with an older number does not replace a newer result. */
+    let lastNumber = 0;
+    /** The number of the last change of each changed note. A note from an older listing is not current. */
+    const changeNumbers = new Map();
+
+    const allNotes = () => [...state.listings.values()].flatMap((listing) => listing.notes);
+    const isReview = (note) => !note.isUnchecked && !note.isArchived;
+    const isArchivedReview = (note) => !note.isUnchecked && note.isArchived;
+
+    /** Lists one folder: its Markdown files with their frontmatter, and the paths of its subfolders. */
+    async function listFolder(folder) {
+      const entries = await window.opfold.call('vault.list', { folder, frontmatter: true });
+      return {
+        files: entries.filter((entry) => !entry.isDirectory && entry.name.endsWith('.md')),
+        folders: entries.filter((entry) => entry.isDirectory && !entry.name.startsWith('.')).map((entry) => entry.path),
+      };
     }
 
-    /** Reads the notes with at most `maxParallelReads` reads at the same time. A note that does not load is not in the list. */
-    async function readReviews(paths) {
-      const reviews = [];
-      const queue = [...paths];
-      const worker = async () => {
-        while (queue.length > 0) {
-          const path = queue.shift();
-          try {
-            const review = readReview(path, await window.opfold.call('vault.read', { path }));
-            if (review) reviews.push(review);
-          } catch {
-            // The note changed or went away during the read. The next change event reads it again.
-          }
-        }
-      };
-      await Promise.all(Array.from({ length: maxParallelReads }, worker));
-      return reviews;
+    /** Lists a folder and its subfolders up to `maxFolderDepth`. Returns a pair for each folder: its path and its files. */
+    async function listFolders(folder, depth = 0) {
+      const { files, folders } = await listFolder(folder);
+      if (depth >= maxFolderDepth) return [[folder, files]];
+      const nested = await Promise.all(folders.map((path) => listFolders(path, depth + 1)));
+      return [[folder, files], ...nested.flat()];
     }
+
+    /** Returns `true` for a folder that `load` lists: a review folder, or a subfolder up to `maxFolderDepth`. */
+    const isListedFolder = (folder) =>
+      state.folders.some((root) => {
+        if (folder === root) return true;
+        if (!folder.startsWith(`${root}/`)) return false;
+        const parts = folder.slice(root.length + 1).split('/');
+        return parts.length <= maxFolderDepth && !parts.some((part) => part.startsWith('.'));
+      });
+
+    // A folder that does not exist has no reviews.
+    const isMissingFolder = (error) => /ENOENT|no such file/i.test(errorText(error));
 
     /** Returns the folders of the setting "Review folders": one folder on each line, each folder one time. */
     async function readReviewFolders() {
       const settings = await window.opfold.call('settings.get');
-      const folders = String(settings?.reviewFolders ?? '').split(/\r?\n/).map((line) => line.trim().replace(/\/+$/, ''));
+      const folders = String(settings?.reviewFolders ?? '').split(/\r?\n/).map((line) => line.trim().replace(/^(\.\/+)+/, '').replace(/\/+$/, ''));
       return [...new Set(folders.filter((folder) => folder !== ''))];
     }
 
-    /** Reads the notes of each review folder. A folder that does not load gets a line in the notice, and the other folders still load. */
+    /**
+     * Lists the notes of each review folder. The listing gives the frontmatter of each note, so the view reads no text here.
+     * A folder that does not load gets a line in the notice, and the other folders still load.
+     */
     async function load() {
-      setState({ status: 'loading', error: '' });
+      const number = ++lastNumber;
+      setState({ status: 'loading', error: '', actionError: '', limit: pageSize, archivedLimit: pageSize });
       try {
         const folders = await readReviewFolders();
+        state.folders = folders;
         const errors = [];
-        const lists = await Promise.all(folders.map((folder) => listMarkdownFiles(folder).catch((error) => {
-          // A folder that does not exist yet has no reviews.
-          const text = errorText(error);
-          if (!/ENOENT|no such file/i.test(text)) errors.push(t('folderError', { folder, error: text }));
+        const lists = await Promise.all(folders.map((folder) => listFolders(folder).catch((error) => {
+          if (!isMissingFolder(error)) errors.push(t('folderError', { folder, error: errorText(error) }));
           return [];
         })));
-        // Two folders can overlap, for example a folder and its subfolder, so each note is read one time.
-        const reviews = await readReviews([...new Set(lists.flat())]);
-        setState({ folders, reviews, status: 'ready', error: errors.join('\n') });
+        // A changed folder can have a newer listing already. That listing stays.
+        const listings = new Map([...state.listings].filter(([, listing]) => listing.number > number));
+        // Two folders can overlap, for example a folder and its subfolder. The map holds each folder one time.
+        for (const [folder, files] of lists.flat()) {
+          if (!listings.has(folder)) listings.set(folder, { number, notes: files.map((entry) => toNote(entry, number)).filter((note) => note !== null) });
+        }
+        setState({ listings, status: 'ready', error: errors.join('\n') });
       } catch (error) {
-        setState({ reviews: [], status: 'ready', error: errorText(error) });
+        setState({ listings: new Map(), status: 'ready', error: errorText(error) });
       }
     }
 
-    /** Reads the changed notes again. The app sends only the paths that the view can read. */
-    async function reloadPaths(paths) {
+    /**
+     * Lists one folder again. A note that did not change keeps its text. A changed note shows its old values until its text
+     * loads again, so the row does not flicker while an agent writes the note.
+     */
+    async function reloadFolder(folder) {
+      const number = ++lastNumber;
+      let files = [];
+      try {
+        files = (await listFolder(folder)).files;
+      } catch (error) {
+        if (!isMissingFolder(error)) {
+          setState({ actionError: t('folderError', { folder, error: errorText(error) }) });
+          return;
+        }
+      }
+      const current = state.listings.get(folder);
+      if (current && current.number > number) return;
+      const oldNotes = new Map((current?.notes ?? []).map((note) => [note.path, note]));
+      const notes = files.map((entry) => {
+        const old = oldNotes.get(entry.path);
+        if (old && old.frontmatter === entry.frontmatter && old.listingNumber > (changeNumbers.get(entry.path) ?? 0)) return old;
+        const note = toNote(entry, number);
+        return note && !note.isUnchecked ? { ...note, body: old?.body ?? null } : note;
+      });
+      setState({ listings: new Map(state.listings).set(folder, { number, notes: notes.filter((note) => note !== null) }) });
+    }
+
+    /** Lists the folders of the changed notes again. The app sends only the paths that the view can read. */
+    function reloadPaths(paths) {
       const changed = paths.filter((path) => path.endsWith('.md'));
-      if (changed.length === 0) return;
-      const reviews = await readReviews(changed);
-      setState({ reviews: [...state.reviews.filter((review) => !changed.includes(review.path)), ...reviews] });
+      const number = ++lastNumber;
+      for (const path of changed) changeNumbers.set(path, number);
+      const folders = new Set(changed.map((path) => path.split('/').slice(0, -1).join('/')));
+      return Promise.all([...folders].filter(isListedFolder).map(reloadFolder));
+    }
+
+    let activeReads = 0;
+
+    /** Reads the text of one note. The view ignores the result when the note changed or started a newer read. */
+    async function readNote(note) {
+      const number = ++lastNumber;
+      Object.assign(note, { loadState: 'loading', loadNumber: number });
+      activeReads += 1;
+      let result;
+      try {
+        result = { loadState: 'ready', body: readBody(note, await window.opfold.call('vault.read', { path: note.path })) };
+      } catch {
+        result = { loadState: 'error' };
+      }
+      activeReads -= 1;
+      const current = allNotes().find((candidate) => candidate.path === note.path);
+      if (current?.loadNumber === number) {
+        Object.assign(current, result);
+        updateRow(current);
+      }
+      readVisibleNotes();
+    }
+
+    /** Reads the visible notes that have no text yet, with at most `maxParallelReads` reads at the same time. */
+    function readVisibleNotes() {
+      if (state.status !== 'ready') return;
+      const { visible, archivedVisible } = toView();
+      for (const { note } of [...visible, ...archivedVisible]) {
+        if (activeReads >= maxParallelReads) return;
+        if (note?.loadState === 'notLoaded') void readNote(note);
+      }
+    }
+
+    /** Reads a note again after an error. */
+    function retryNote(note) {
+      note.loadState = 'notLoaded';
+      updateRow(note);
+      readVisibleNotes();
+    }
+
+    /** Writes the archive state into the frontmatter of a note. The field `status` keeps its value. */
+    async function setArchived(path, isArchived) {
+      setState({ savingPaths: new Set(state.savingPaths).add(path), actionError: '' });
+      let actionError = '';
+      try {
+        await window.opfold.call('notes.setProperty', { path, key: 'archived', value: String(isArchived) });
+        await reloadFolder(path.split('/').slice(0, -1).join('/'));
+      } catch (error) {
+        actionError = t('archiveError', { path, error: errorText(error) });
+      }
+      const savingPaths = new Set(state.savingPaths);
+      savingPaths.delete(path);
+      setState({ savingPaths, ...(actionError === '' ? {} : { actionError }) });
     }
 
     /** Reads the running background runs. An older app has no method `actions.runs`, so the view then shows no run. */
@@ -515,36 +698,84 @@
     }
 
     function openNote(path) {
-      window.opfold.call('files.open', { path }).catch((error) => setState({ error: errorText(error) }));
+      window.opfold.call('files.open', { path }).catch((error) => setState({ actionError: errorText(error) }));
     }
 
     function openReviewForm() {
-      window.opfold.call('actions.open', { action: 'review', inputs: {} }).catch((error) => setState({ error: errorText(error) }));
+      window.opfold.call('actions.open', { action: 'review', inputs: {} }).catch((error) => setState({ actionError: errorText(error) }));
     }
 
     // ---------- Render ----------
 
     const isSameProject = (left, right) => left.toLowerCase() === right.toLowerCase();
 
+    const isRunOf = (note, run) => isSameProject(run.inputs.project ?? '', note.project) && toPullRequestNumber(run.inputs.pr) === note.number && note.number > 0;
+    const reviewRuns = () => state.runs.filter((run) => run.actionId === 'review');
+
+    /** Makes the item of a row from a review note. The title is the file name until a note without the field `title` loads. */
+    const toItem = (note) => ({
+      note,
+      path: note.path,
+      title: note.title || note.body?.heading || note.fileName,
+      // The search also finds the file name that a row shows before its text loads.
+      searchName: note.title === '' ? note.fileName : '',
+      project: note.project,
+      number: note.number,
+      branch: note.branch,
+      date: note.date,
+      isDone: note.isDone,
+      isArchived: note.isArchived,
+      verdict: note.body?.verdict ?? '',
+      severities: note.body?.severities ?? {},
+      isRunning: reviewRuns().some((run) => isRunOf(note, run)),
+    });
+
     /**
-     * Joins the reviews and the runs. A run marks the note of its project and its pull request. A run without a note that the
-     * view can read gets its own row, for example a run that writes into another folder.
+     * Joins the reviews that are not archived and the runs. A run marks the note of its project and its pull request. A run
+     * without a note in the list gets its own row, for example a run that writes into another folder.
      */
-    function toItems() {
-      const runs = state.runs.filter((run) => run.actionId === 'review');
-      const isRunFor = (review) => (run) => isSameProject(run.inputs.project ?? '', review.project) && toPullRequestNumber(run.inputs.pr) === review.number && review.number > 0;
-      const items = state.reviews.map((review) => ({ ...review, isRunning: runs.some(isRunFor(review)) }));
-      const orphanRuns = runs.filter((run) => !state.reviews.some((review) => isRunFor(review)(run)));
-      for (const run of orphanRuns) {
+    function toItems(notes) {
+      const items = notes.map(toItem);
+      for (const run of reviewRuns().filter((candidate) => !notes.some((note) => isRunOf(note, candidate)))) {
         const number = toPullRequestNumber(run.inputs.pr);
-        items.push({ path: '', title: run.inputs.title || (number > 0 ? `#${number}` : run.inputs.pr ?? ''), project: run.inputs.project ?? '', number, branch: '', date: run.startedAt.slice(0, 10), isDone: false, verdict: '', severities: {}, isRunning: true });
+        items.push({ note: null, path: '', title: run.inputs.title || (number > 0 ? `#${number}` : run.inputs.pr ?? ''), searchName: '', project: run.inputs.project ?? '', number, branch: '', date: run.startedAt.slice(0, 10), isDone: false, isArchived: false, verdict: '', severities: {}, isRunning: true });
       }
       return items;
     }
 
+    /** Returns the first items up to the limit. A run without a note does not count, because the limit counts notes. */
+    function takeNotes(items, limit) {
+      let count = 0;
+      return items.filter((item) => item.note === null || (count += 1) <= limit);
+    }
+
+    /**
+     * Returns the items that the view shows:
+     *
+     *   - `items`: all reviews that are not archived, and the runs. The filters count these items.
+     *   - `matching`: the sorted items that match the search and the filters.
+     *   - `visible`: the first matching items. The view reads the text of only these notes.
+     *   - `archived`: all archived reviews.
+     *   - `archivedVisible`: the first archived reviews. The list is empty until the user shows the archived reviews.
+     */
+    function toView() {
+      const notes = allNotes();
+      const items = toItems(notes.filter(isReview));
+      const matching = items.filter((item) => matchesQuery(item) && matchesStage(item) && matchesProject(item)).sort(compareItems);
+      const archived = notes.filter(isArchivedReview).map(toItem).sort(compareItems);
+      return {
+        items,
+        matching,
+        visible: takeNotes(matching, state.limit),
+        archived,
+        archivedVisible: state.isArchiveShown ? takeNotes(archived, state.archivedLimit) : [],
+        unchecked: notes.filter((note) => note.isUnchecked).sort((left, right) => left.fileName.localeCompare(right.fileName)),
+      };
+    }
+
     const matchesQuery = (item) => {
       const query = state.query.trim().toLowerCase();
-      return query === '' || `${item.title} #${item.number} ${item.branch} ${item.project}`.toLowerCase().includes(query);
+      return query === '' || `${item.title} ${item.searchName} #${item.number} ${item.branch} ${item.project}`.toLowerCase().includes(query);
     };
 
     const stageOf = (item) => (item.isRunning ? 'running' : item.isDone ? 'done' : 'open');
@@ -572,11 +803,11 @@
       const mark = item.isRunning
         ? h('span', { class: 'mark is-tone-info' }, h('span', { class: 'spinner', 'aria-hidden': 'true' }))
         : h('span', { class: `mark is-tone-${tone}` }, h('span', { class: 'dot', 'aria-hidden': 'true' }));
-      // The grouping by project shows the project in the group title, so the row shows the project only in the other groupings.
+      // The grouping by project shows the project in the group title, so the row shows the project only in the other lists.
       const subtitle = h(
         'span',
         { class: 'row-subtitle' },
-        state.grouping !== 'project' && item.project !== '' ? h('span', {}, item.project) : null,
+        (item.isArchived || state.grouping !== 'project') && item.project !== '' ? h('span', {}, item.project) : null,
         item.number > 0 ? h('span', {}, `#${item.number}`) : null,
         item.branch !== '' ? h('span', { class: 'mono' }, item.branch) : null,
         h('span', {}, item.isRunning ? t('running') : formatDay(item.date))
@@ -587,21 +818,64 @@
       const dots = counts.length > 0
         ? h('span', { class: 'sevdots' }, ...counts.map((severity) => h('span', { class: `is-tone-${severity.tone}`, title: t('severityCount', { count: item.severities[severity.key], severity: t(severity.key) }) }, `${item.severities[severity.key]}${severity.short}`)))
         : null;
+      const loadState = item.note?.loadState ?? 'ready';
+      const hint = loadState === 'error' ? t('noteError') : loadState !== 'ready' && item.note.body === null ? t('loadingNote') : '';
       const children = [
         mark,
         h('span', { class: 'row-text' }, h('span', { class: 'row-title' }, item.title), subtitle),
-        dots || badge ? h('span', { class: 'row-side' }, dots, badge) : null,
+        hint !== '' || dots || badge ? h('span', { class: 'row-side' }, hint !== '' ? h('span', { class: 'row-hint' }, hint) : null, dots, badge) : null,
       ];
       const classes = ['row', item.isDone ? 'is-done' : ''];
       if (item.path === '') return h('li', {}, h('div', { class: classes.join(' ').trim(), role: 'status' }, ...children));
-      return h('li', {}, h('button', { type: 'button', class: [...classes, 'is-selectable'].join(' ').trim(), title: t('openNote'), onclick: () => openNote(item.path) }, ...children));
+      const actions = [
+        loadState === 'error' ? h('button', { type: 'button', class: 'btn small', 'data-focus': `retry:${item.path}`, onclick: () => retryNote(item.note) }, t('retry')) : null,
+        // The agent of a running review writes the note, so the view must not write it at the same time.
+        item.isRunning ? null : archiveButton(item),
+      ].filter((action) => action !== null);
+      return h(
+        'li',
+        { 'data-path': item.path },
+        h('button', { type: 'button', class: [...classes, 'is-selectable'].join(' ').trim(), title: t('openNote'), 'data-focus': `open:${item.path}`, onclick: () => openNote(item.path) }, ...children),
+        actions.length > 0 ? h('div', { class: 'row-actions' }, ...actions) : null
+      );
+    }
+
+    const archiveButton = (item) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn small',
+          'aria-label': t(item.isArchived ? 'restoreNote' : 'archiveNote', { title: item.title }),
+          'data-focus': `archive:${item.path}`,
+          disabled: state.savingPaths.has(item.path),
+          onclick: () => void setArchived(item.path, !item.isArchived),
+        },
+        t(item.isArchived ? 'restore' : 'archive')
+      );
+
+    /** Runs a function that replaces elements. The focus then returns to the button that had it. */
+    function keepFocus(draw) {
+      const key = document.activeElement?.dataset?.focus;
+      draw();
+      if (key) content.querySelector(`[data-focus="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+    }
+
+    /**
+     * Draws the row of one note again after its text loads. The other rows stay, so a click on them is not lost.
+     * The grouping by verdict and the search use the text, so they need a full render.
+     */
+    function updateRow(note) {
+      const row = content.querySelector(`li[data-path="${CSS.escape(note.path)}"]`);
+      if (!row || state.grouping === 'verdict' || state.query.trim() !== '') render();
+      else keepFocus(() => row.replaceWith(renderRow(toItem(note))));
     }
 
     const chip = (label, count, isPressed, onclick) =>
       h('button', { type: 'button', class: 'chip', 'aria-pressed': String(isPressed), onclick }, label, h('b', {}, String(count)));
 
     const toggleProject = (project) =>
-      setState({ projects: state.projects.includes(project) ? state.projects.filter((entry) => entry !== project) : [...state.projects, project] });
+      setFilter({ projects: state.projects.includes(project) ? state.projects.filter((entry) => entry !== project) : [...state.projects, project] });
 
     /**
      * Draws the filters. The counts of the status filter follow the search and the project filter. The counts of the project
@@ -612,9 +886,9 @@
       const byProject = searched.filter(matchesProject);
       stageChips.setAttribute('aria-label', t('stages'));
       stageChips.replaceChildren(
-        chip(t('all'), byProject.length, state.stage === 'all', () => setState({ stage: 'all' })),
+        chip(t('all'), byProject.length, state.stage === 'all', () => setFilter({ stage: 'all' })),
         ...stages.map((stage) =>
-          chip(t(stage.label), byProject.filter((item) => stageOf(item) === stage.key).length, state.stage === stage.key, () => setState({ stage: state.stage === stage.key ? 'all' : stage.key }))
+          chip(t(stage.label), byProject.filter((item) => stageOf(item) === stage.key).length, state.stage === stage.key, () => setFilter({ stage: state.stage === stage.key ? 'all' : stage.key }))
         )
       );
 
@@ -643,14 +917,67 @@
       const groupsOf = (keys, keyOf, titleOf) =>
         keys.map((key) => ({ key, title: titleOf(key), items: items.filter((item) => keyOf(item) === key) })).filter((group) => group.items.length > 0);
       if (state.grouping === 'status') return groupsOf(stages.map((stage) => stage.key), stageOf, (key) => t(stages.find((stage) => stage.key === key).label));
-      if (state.grouping === 'verdict') return groupsOf([...verdicts, ''], (item) => item.verdict, (key) => (key === '' ? t('noVerdict') : t(key)));
+      // The verdict is in the text of a note, so a note without a loaded text has its own group.
+      if (state.grouping === 'verdict') {
+        const verdictOf = (item) => (item.note !== null && item.note.body === null ? 'notLoaded' : item.verdict);
+        return groupsOf([...verdicts, '', 'notLoaded'], verdictOf, (key) => (key === '' ? t('noVerdict') : t(key)));
+      }
       if (state.grouping === 'none') return [{ key: 'all', title: '', items }];
       const projects = [...new Set(items.map((item) => item.project))].sort(compareProjects);
       return groupsOf(projects, (item) => item.project, (key) => key || t('withoutProject'));
     }
 
+    const moreButton = (key, label, onclick) =>
+      h('div', { class: 'more' }, h('button', { type: 'button', class: 'btn', 'aria-label': label, 'data-focus': key, onclick }, t('loadMore')));
+
+    /** The button below the list that shows and hides a section. */
+    const disclosure = (key, label, isShown, onclick) =>
+      h('button', { type: 'button', class: 'btn disclosure', 'aria-expanded': String(isShown), 'data-focus': key, onclick }, label);
+
+    /** Draws the reviews that match the filters, or a text when no review matches. */
+    function renderReviews({ items, matching, visible, archived, unchecked }) {
+      if (items.length === 0) {
+        const hint = state.folders.length === 0 ? t('noFolders') : archived.length + unchecked.length === 0 ? t('empty') : '';
+        return [h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), hint)];
+      }
+      if (matching.length === 0) return [h('p', { class: 'state' }, t('noMatch'))];
+      return [
+        ...toGroups(visible).map((group) =>
+          h(
+            'section',
+            {},
+            group.title !== '' ? h('h2', { class: 'group-title' }, group.title, h('span', {}, String(group.items.length))) : null,
+            h('ul', { class: 'list', 'aria-label': group.title !== '' ? t('listLabel', { project: group.title }) : t('allReviews') }, ...group.items.map(renderRow))
+          )
+        ),
+        visible.length < matching.length ? moreButton('more', t('loadMore'), () => setState({ limit: state.limit + pageSize })) : null,
+      ];
+    }
+
+    function renderArchived({ archived, archivedVisible }) {
+      if (archived.length === 0) return null;
+      return h(
+        'section',
+        {},
+        disclosure('archived', t('showArchived', { count: archived.length }), state.isArchiveShown, () => setState({ isArchiveShown: !state.isArchiveShown, archivedLimit: pageSize })),
+        state.isArchiveShown ? h('ul', { class: 'list', 'aria-label': t('archivedReviews') }, ...archivedVisible.map(renderRow)) : null,
+        state.isArchiveShown && archivedVisible.length < archived.length ? moreButton('more-archived', t('loadMoreArchived'), () => setState({ archivedLimit: state.archivedLimit + pageSize })) : null
+      );
+    }
+
+    /** Draws the notes without a known state. A row shows only the file name, because the view does not read these notes. */
+    function renderUnchecked({ unchecked }) {
+      if (unchecked.length === 0) return null;
+      const row = (note) =>
+        h('li', {}, h('button', { type: 'button', class: 'row is-selectable', title: note.path, 'data-focus': `open:${note.path}`, onclick: () => openNote(note.path) }, h('span', { class: 'row-text' }, h('span', { class: 'row-title' }, `${note.fileName}.md`))));
+      const button = disclosure('unchecked', t('showUnchecked', { count: unchecked.length }), state.isUncheckedShown, () => setState({ isUncheckedShown: !state.isUncheckedShown }));
+      button.title = t('uncheckedHint');
+      return h('section', {}, button, state.isUncheckedShown ? h('ul', { class: 'list', 'aria-label': t('uncheckedNotes') }, ...unchecked.map(row)) : null);
+    }
+
     function render() {
-      notice.replaceChildren(...(state.error !== '' ? [h('div', { class: 'notice', role: 'alert' }, state.error)] : []));
+      const error = [state.error, state.actionError].filter((text) => text !== '').join('\n');
+      notice.replaceChildren(...(error !== '' ? [h('div', { class: 'notice', role: 'alert' }, error)] : []));
       reloadButton.disabled = state.status === 'loading';
 
       if (state.status === 'loading') {
@@ -658,36 +985,17 @@
         return;
       }
 
-      const items = toItems();
-      renderFilters(items);
-      if (items.length === 0) {
-        content.replaceChildren(h('div', { class: 'state' }, h('strong', {}, t('emptyTitle')), t(state.folders.length === 0 ? 'noFolders' : 'empty')));
-        return;
-      }
-
-      const shown = items.filter((item) => matchesQuery(item) && matchesStage(item) && matchesProject(item)).sort(compareItems);
-      if (shown.length === 0) {
-        content.replaceChildren(h('p', { class: 'state' }, t('noMatch')));
-        return;
-      }
-
-      content.replaceChildren(
-        ...toGroups(shown).map((group) =>
-          h(
-            'section',
-            {},
-            group.title !== '' ? h('h2', { class: 'group-title' }, group.title, h('span', {}, String(group.items.length))) : null,
-            h('ul', { class: 'list', 'aria-label': group.title !== '' ? t('listLabel', { project: group.title }) : t('allReviews') }, ...group.items.map(renderRow))
-          )
-        )
-      );
+      const view = toView();
+      renderFilters(view.items);
+      const children = [...renderReviews(view), renderArchived(view), renderUnchecked(view)].filter((child) => child !== null);
+      keepFocus(() => content.replaceChildren(...children));
     }
 
     // ---------- Start ----------
 
     search.placeholder = t('searchPlaceholder');
     search.setAttribute('aria-label', t('search'));
-    search.addEventListener('input', () => setState({ query: search.value }));
+    search.addEventListener('input', () => setFilter({ query: search.value }));
     reloadButton.replaceChildren(reloadIcon());
     reloadButton.setAttribute('aria-label', t('Reload'));
     reloadButton.title = t('Reload');
