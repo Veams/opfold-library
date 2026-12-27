@@ -13,6 +13,7 @@ Das Plugin listet die Reviews deiner Pull Requests und startet ein neues Review.
 Das Plugin hat eine Ansicht und eine Karte mit Code. Die App fragt vor dem Start des Codes nach diesen Berechtigungen:
 
 - `vault.read:{{setting.reviewFolders}}`: die Review-Notizen in den Ordnern der Einstellung **Review-Ordner** lesen. Du gibst diese Berechtigung einmal frei. Wenn du der Einstellung später einen Ordner hinzufügst, kann das Plugin auch diesen Ordner lesen. Das Plugin kann die Einstellung nicht ändern.
+- `notes.write:archived`: den Wert `archived` in der Frontmatter einer Notiz in diesen Ordnern setzen. Die Ansicht archiviert damit ein Review und stellt es wieder her. Das Plugin kann keinen anderen Wert und keinen Text einer Notiz ändern.
 - `files.open`: eine Review-Notiz öffnen.
 - `actions.open`: das Formular **Pull Request prüfen** öffnen und die laufenden Reviews sehen.
 - `events:files:changed`: eine Review-Notiz neu zeigen, wenn der Agent sie ändert.
@@ -27,7 +28,19 @@ Das Suchfeld findet ein Review nach Titel, Nummer, Branch oder Projekt. Unter de
 
 - **Status**: alle Reviews oder nur die Reviews, die laufen, die offen sind oder die erledigt sind. Jeder Chip zeigt seine Anzahl.
 - **Projekt**: Wähle ein oder mehrere Projekte. Die Chips erscheinen nur, wenn die Reviews zwei oder mehr Projekte haben.
-- **Gruppieren nach**: Projekt, Status, Urteil oder keine Gruppe.
+- **Gruppieren nach**: Projekt, Status, Urteil oder keine Gruppe. Das Urteil steht im Text einer Notiz. Eine Notiz ohne geladenen Text steht deshalb in der Gruppe **Nicht geladen**.
+
+Die Liste zeigt die ersten 25 passenden Review-Notizen und liest nur den Text dieser Notizen. Wähle **Mehr laden**, um die nächsten 25 zu zeigen. Eine Änderung der Suche oder eines Filters beginnt wieder mit 25. Die Anzahlen der Filter enthalten alle Reviews, die nicht archiviert sind, auch bevor ihr Text geladen ist. Wenn eine Notiz nicht lädt, zeigt ihre Zeile **Erneut versuchen**.
+
+### Ein Review archivieren
+
+Wähle **Archivieren** in der Zeile eines Reviews. Das Plugin schreibt `archived: true` in die Frontmatter der Notiz. Die Notiz bleibt in ihrem Ordner, und ihr `status` ändert sich nicht. Ein Review, das gerade läuft, hat keine Schaltfläche **Archivieren**, weil sein Agent die Notiz schreibt.
+
+Die Schaltfläche **Archivierte zeigen** unter der Liste zeigt die archivierten Reviews. Die Ansicht liest ihren Text erst nach diesem Klick, ebenfalls in Schritten von 25. Die Suche und die Filter gelten nicht für die archivierten Reviews. Wähle **Wiederherstellen**, um `archived: false` zu schreiben und das Review wieder in die Liste zu holen.
+
+### Ungeprüfte Notizen
+
+Die App liefert nicht die Frontmatter jeder Notiz, zum Beispiel wenn die Frontmatter größer als 4 KB ist oder wenn die Notiz ein Link ist. Die Ansicht weiß dann nicht, ob die Notiz ein Review ist oder ob sie archiviert ist. Sie liest eine solche Notiz nicht und zählt sie nicht mit. Die Schaltfläche **Ungeprüfte Notizen zeigen** unter der Liste zeigt die Dateinamen. Wähle einen Dateinamen, um die Notiz zu öffnen.
 
 Die Ansicht liest die Ordner der Einstellung **Review-Ordner** und ihre Unterordner. Der Standard ist `04 Reviews`. Ein Projekt kann seine Reviews in einem eigenen Ordner haben, zum Beispiel `02 Projects/Shop/reviews`. Füge diesen Ordner der Einstellung hinzu, einen Ordner pro Zeile. Wenn die Ansicht einen Ordner nicht lesen kann, nennt sie den Ordner in einem Hinweis und listet die Reviews der anderen Ordner.
 
@@ -168,6 +181,7 @@ Solange das Plugin aktiv ist, listet das Plugin **Prompt-Vorlagen** zwei Vorlage
 
 ## Was das Plugin braucht
 
+- Opfold mit der Berechtigung `notes.write:<key>`, der Methode `notes.setProperty` und dem Parameter `frontmatter` von `vault.list`. Eine ältere App lehnt diese Version mit dem Fehler „unknown permission“ ab und behält die installierte Version. Aktualisiere zuerst die App. Gib nach dem Update des Plugins seine Berechtigungen noch einmal frei.
 - Opfold mit der Berechtigung `vault.read:{{setting.<key>}}`. Eine ältere App liest keinen Review-Ordner. Die Ansicht zeigt dann nur die laufenden Reviews.
 - Opfold mit den Platzhaltern `{{pr.*}}` einer Aktion. Eine ältere App liest den Pull Request nicht vor dem Review. Dann liest der Agent ihn mit `gh pr view`.
 - Opfold mit dem Karten-Layout `frame`. Eine ältere App zeigt die Zusammenfassung, die Befunde und die Leiste in eigenen Karten, mit weniger Design.

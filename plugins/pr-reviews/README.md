@@ -13,6 +13,7 @@ The plugin lists the reviews of your pull requests and starts a new review. An a
 The plugin has a view and a card with code. The app asks for these permissions before the code runs:
 
 - `vault.read:{{setting.reviewFolders}}`: read the review notes in the folders of the setting **Review folders**. You approve this permission one time. When you add a folder to the setting later, the plugin can read that folder also. The plugin cannot change the setting.
+- `notes.write:archived`: set the value `archived` in the frontmatter of a note in these folders. The view uses it to archive and to restore a review. The plugin can change no other value and no text of a note.
 - `files.open`: open a review note.
 - `actions.open`: open the form **Review a pull request**, and see the reviews that run now.
 - `events:files:changed`: show a review note again when the agent changes it.
@@ -27,7 +28,19 @@ The search field finds a review by its title, its number, its branch, or its pro
 
 - **Status**: all reviews, or only the reviews that run, the open reviews, or the reviews that are done. Each chip shows its count.
 - **Project**: select one or more projects. The chips show only when the reviews have two or more projects.
-- **Group by**: the project, the status, the verdict, or no group.
+- **Group by**: the project, the status, the verdict, or no group. The verdict is in the text of a note. A note without a loaded text is thus in the group **Not loaded**.
+
+The list shows the first 25 matching review notes and reads the text of only these notes. Select **Load more** to show the next 25. A change of the search or of a filter starts with 25 again. The counts of the filters contain all reviews that are not archived, also before their text loads. When a note does not load, its row shows **Try again**.
+
+### Archive a review
+
+Select **Archive** in the row of a review. The plugin writes `archived: true` into the frontmatter of the note. The note stays in its folder, and its `status` does not change. A review that runs now has no button **Archive**, because its agent writes the note.
+
+The button **Show archived** below the list shows the archived reviews. The view reads their text only after this click, also in steps of 25. The search and the filters do not apply to the archived reviews. Select **Restore** to write `archived: false` and to move the review back into the list.
+
+### Unchecked notes
+
+The app does not give the frontmatter of each note, for example when the frontmatter is larger than 4 KB or when the note is a link. The view then cannot know if the note is a review or if it is archived. It does not read such a note and does not count it. The button **Show unchecked notes** below the list shows the file names. Select a file name to open the note.
 
 The view reads the folders of the setting **Review folders** and their subfolders. The default is `04 Reviews`. A project can keep its reviews in its own folder, for example `02 Projects/Shop/reviews`. Add that folder to the setting, one folder on each line. When the view cannot read a folder, it shows the folder in a notice and lists the reviews of the other folders.
 
@@ -168,6 +181,7 @@ While the plugin is enabled, the plugin **Prompt templates** lists two templates
 
 ## What it needs
 
+- Opfold with the permission `notes.write:<key>`, the method `notes.setProperty`, and the parameter `frontmatter` of `vault.list`. An older app refuses this version with the error "unknown permission" and keeps the installed version. Update the app first. After the update of the plugin, approve its permissions again.
 - Opfold with the permission `vault.read:{{setting.<key>}}`. An older app reads no review folder, so the view shows only the reviews that run now.
 - Opfold with the placeholders `{{pr.*}}` of an action. An older app does not read the pull request before the review. Then the agent reads it with `gh pr view`.
 - Opfold with the card layout `frame`. An older app shows the briefing, the findings, and the bar in its own cards, with less design.

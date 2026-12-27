@@ -1,7 +1,7 @@
 {
   "id": "pr-reviews",
   "name": "PR Reviews",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Lists the pull request reviews of each project and starts a new review. An agent reviews the pull request in the background with the skill pr-code-review and writes a briefing and the findings of each file into the review note.",
   "author": "Opfold",
   "keywords": [
@@ -19,6 +19,7 @@
   },
   "permissions": [
     "vault.read:{{setting.reviewFolders}}",
+    "notes.write:archived",
     "files.open",
     "actions.open",
     "events:files:changed"
