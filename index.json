@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-23T08:47:48.606Z",
+  "generatedAt": "2026-12-27T18:15:28.076Z",
   "entries": [
     {
       "kind": "bundle",
@@ -220,7 +220,7 @@
     {
       "kind": "plugin",
       "id": "pr-reviews",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": {
         "en": "PR Reviews",
         "de": "PR-Reviews"
@@ -239,14 +239,15 @@
       ],
       "permissions": [
         "vault.read:{{setting.reviewFolders}}",
+        "notes.write:archived",
         "files.open",
         "actions.open",
         "events:files:changed"
       ],
       "hasCode": true,
       "folder": "plugins/pr-reviews",
-      "tag": "plugins/pr-reviews/v1.1.0",
-      "commit": "81699a969c05098470e2d0a7bb5b6b831da9f860"
+      "tag": "plugins/pr-reviews/v1.2.0",
+      "commit": "c35281f40c6c2e4eefae0693ab069fcf56372442"
     },
     {
       "kind": "plugin",
