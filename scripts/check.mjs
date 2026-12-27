@@ -274,7 +274,7 @@ function isValidPermission(permission) {
   const value = permission.slice(separator + 1);
 
   if (kind === 'events') return eventNames.includes(value);
-  if (kind === 'projects.write') return /^[a-z0-9][a-z0-9_-]*$/.test(value);
+  if (kind === 'projects.write' || kind === 'notes.write') return /^[a-z0-9][a-z0-9_-]*$/.test(value);
   if (kind !== 'vault.read' && kind !== 'vault.write') return false;
   if (/^\{\{setting\./.test(value)) return settingPermissionPattern.test(permission);
 
