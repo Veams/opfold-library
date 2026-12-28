@@ -1,0 +1,130 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Shows your calendar, your unread mails, and your Teams chats. An agent writes them into a project, and it prepares a mail, a message, or a reply. Opfold shows you the full content before it sends something."
+msgstr "Zeigt deinen Kalender, deine ungelesenen E-Mails und deine Teams-Chats. Ein Agent schreibt sie in ein Projekt und bereitet eine E-Mail, eine Nachricht oder eine Antwort vor. Opfold zeigt dir den vollen Inhalt, bevor es etwas sendet."
+
+msgid "Name of the connection"
+msgstr "Name der Verbindung"
+
+msgid "The name of the Microsoft 365 connection in Opfold. The agent reads the content with this connection."
+msgstr "Der Name der Microsoft-365-Verbindung in Opfold. Der Agent liest die Inhalte mit dieser Verbindung."
+
+msgid "Sync folder"
+msgstr "Sync-Ordner"
+
+msgid "Vault folder for the synced Microsoft 365 content. {{projectRoot}} is the folder of the project. {{project}} and {{projectKey}} are also possible."
+msgstr "Vault-Ordner für die synchronisierten Microsoft-365-Inhalte. {{projectRoot}} ist der Ordner des Projekts. {{project}} und {{projectKey}} sind auch möglich."
+
+msgid "Sync a mail thread"
+msgstr "E-Mail-Verlauf synchronisieren"
+
+msgid "Creates a file for a mail thread and starts a chat session. The agent reads the thread and writes each mail into the file."
+msgstr "Erstellt eine Datei für einen E-Mail-Verlauf und startet eine Chat-Session. Der Agent liest den Verlauf und schreibt jede E-Mail in die Datei."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Mail thread"
+msgstr "E-Mail-Verlauf"
+
+msgid "The subject or the address of a person"
+msgstr "Der Betreff oder die Adresse einer Person"
+
+msgid "File name"
+msgstr "Dateiname"
+
+msgid "For example the subject of the thread"
+msgstr "Zum Beispiel der Betreff des Verlaufs"
+
+msgid "Sync a Teams chat"
+msgstr "Teams-Chat synchronisieren"
+
+msgid "Creates a file for a chat or a channel thread and starts a chat session. The agent reads the messages and writes them into the file."
+msgstr "Erstellt eine Datei für einen Chat oder einen Kanal-Thread und startet eine Chat-Session. Der Agent liest die Nachrichten und schreibt sie in die Datei."
+
+msgid "Chat or channel thread"
+msgstr "Chat oder Kanal-Thread"
+
+msgid "The chat, or the team and the channel"
+msgstr "Der Chat oder das Team und der Kanal"
+
+msgid "For example the name of the chat"
+msgstr "Zum Beispiel der Name des Chats"
+
+msgid "Prepare a meeting"
+msgstr "Besprechung vorbereiten"
+
+msgid "Creates a file for a meeting and starts a chat session. The agent collects the related mails and chats and writes the open points."
+msgstr "Erstellt eine Datei für eine Besprechung und startet eine Chat-Session. Der Agent sammelt die zugehörigen E-Mails und Chats und schreibt die offenen Punkte auf."
+
+msgid "Meeting"
+msgstr "Besprechung"
+
+msgid "The title or the time of the event"
+msgstr "Der Titel oder die Zeit des Termins"
+
+msgid "For example the title and the date of the event"
+msgstr "Zum Beispiel der Titel und das Datum des Termins"
+
+msgid "Find what needs my answer"
+msgstr "Finden, was meine Antwort braucht"
+
+msgid "Starts a chat session. The agent lists the mails, the chats, and the invitations that wait for your answer."
+msgstr "Startet eine Chat-Session. Der Agent listet die E-Mails, die Chats und die Einladungen auf, die auf deine Antwort warten."
+
+msgid "Period"
+msgstr "Zeitraum"
+
+msgid "For example the last three days"
+msgstr "Zum Beispiel die letzten drei Tage"
+
+msgid "Write a reply"
+msgstr "Antwort schreiben"
+
+msgid "Starts a chat session. The agent writes a reply to a mail, a chat, or a channel thread. Opfold shows you the reply and sends it only after your approval."
+msgstr "Startet eine Chat-Session. Der Agent schreibt eine Antwort auf eine E-Mail, einen Chat oder einen Kanal-Thread. Opfold zeigt dir die Antwort und sendet sie erst nach deiner Freigabe."
+
+msgid "Thread"
+msgstr "Unterhaltung"
+
+msgid "The mail thread, the chat, or the channel thread"
+msgstr "Der E-Mail-Verlauf, der Chat oder der Kanal-Thread"
+
+msgid "Request"
+msgstr "Anfrage"
+
+msgid "What the reply says"
+msgstr "Was in der Antwort steht"
+
+msgid "Write a mail"
+msgstr "E-Mail schreiben"
+
+msgid "Starts a chat session. The agent finds the person in your contacts and writes a new mail, also with files of the vault. Opfold shows you the mail and sends it only after your approval."
+msgstr "Startet eine Chat-Session. Der Agent findet die Person in deinen Kontakten und schreibt eine neue E-Mail, auch mit Dateien des Vaults. Opfold zeigt dir die E-Mail und sendet sie erst nach deiner Freigabe."
+
+msgid "Recipient"
+msgstr "Empfänger"
+
+msgid "The name or the address of a person"
+msgstr "Der Name oder die Adresse einer Person"
+
+msgid "Message"
+msgstr "Nachricht"
+
+msgid "What the mail says"
+msgstr "Was in der E-Mail steht"
+
+msgid "Attachment"
+msgstr "Anhang"
+
+msgid "Send a Teams message"
+msgstr "Teams-Nachricht senden"
+
+msgid "Starts a chat session. The agent finds the person in your contacts and writes a message in Teams. Opfold shows you the message and sends it only after your approval."
+msgstr "Startet eine Chat-Session. Der Agent findet die Person in deinen Kontakten und schreibt eine Nachricht in Teams. Opfold zeigt dir die Nachricht und sendet sie erst nach deiner Freigabe."
+
+msgid "What the message says"
+msgstr "Was in der Nachricht steht"
