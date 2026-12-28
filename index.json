@@ -1,7 +1,7 @@
 {
   "format": 1,
   "repository": "https://github.com/Veams/opfold-library.git",
-  "generatedAt": "2026-12-27T18:15:28.076Z",
+  "generatedAt": "2026-12-28T23:36:58.127Z",
   "entries": [
     {
       "kind": "bundle",
@@ -146,6 +146,43 @@
       "folder": "plugins/code-graph",
       "tag": "plugins/code-graph/v1.0.0",
       "commit": "8cd6cdc1f867ff2df8c9bd3e9b5245e929538178"
+    },
+    {
+      "kind": "plugin",
+      "id": "m365",
+      "version": "1.0.0",
+      "name": {
+        "en": "Microsoft 365"
+      },
+      "description": {
+        "en": "Shows your calendar, your unread mails, and your Teams chats. An agent writes them into a project, and it prepares a mail, a message, or a reply. Opfold shows you the full content before it sends something.",
+        "de": "Zeigt deinen Kalender, deine ungelesenen E-Mails und deine Teams-Chats. Ein Agent schreibt sie in ein Projekt und bereitet eine E-Mail, eine Nachricht oder eine Antwort vor. Opfold zeigt dir den vollen Inhalt, bevor es etwas sendet."
+      },
+      "author": "Opfold",
+      "keywords": [
+        "microsoft 365",
+        "office",
+        "outlook",
+        "teams",
+        "mail",
+        "email",
+        "calendar",
+        "chat",
+        "meeting"
+      ],
+      "permissions": [
+        "connector.read:microsoft-365",
+        "connector.write:microsoft-365",
+        "actions.start",
+        "actions.files",
+        "files.open",
+        "projects",
+        "badge"
+      ],
+      "hasCode": true,
+      "folder": "plugins/m365",
+      "tag": "plugins/m365/v1.0.0",
+      "commit": "70d6b9ef25be86da2c5bd61263926341837db1fc"
     },
     {
       "kind": "plugin",
