@@ -35,11 +35,12 @@
       "items": {
         "type": "string",
         "anyOf": [
-          { "enum": ["notify", "files.open", "pages", "worktrees", "actions.open", "actions.start", "projects", "commands"] },
+          { "enum": ["notify", "files.open", "pages", "worktrees", "actions.open", "actions.start", "actions.files", "projects", "commands", "badge"] },
           { "enum": ["events:files:changed", "events:chat:session-changed", "events:inbox:changed", "events:pages:changed"] },
           { "pattern": "^vault\\.(read|write):(?![\\\\/.])(?![a-zA-Z]:).+" },
           { "description": "Read access to the folders of a setting of the kind folder or folders. The user changes the folders in the settings.", "pattern": "^vault\\.read:\\{\\{setting\\.[A-Za-z0-9_-]+\\}\\}$" },
           { "pattern": "^projects\\.write:[a-z0-9][a-z0-9_-]*$" },
+          { "description": "The use of a service that needs a sign-in. The app owns the sign-in and the approval of the user.", "enum": ["connector.read:microsoft-365", "connector.write:microsoft-365"] },
           { "description": "The right to set one frontmatter value of a note in a folder that the plugin can read.", "pattern": "^notes\\.write:[a-z0-9][a-z0-9_-]*$" }
         ]
       }

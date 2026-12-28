@@ -1,0 +1,1450 @@
+<style>
+  /*
+   * Opfold gives the colors of the app as --opfold-* variables and updates them when the theme changes.
+   * The --fallback-* values apply only when the view runs outside Opfold, for example in a browser.
+   */
+  :root {
+    color-scheme: light;
+    --fallback-text: #1f2328;
+    --fallback-muted: #656d76;
+    --fallback-faint: #8c959f;
+    --fallback-bg: #f6f8fa;
+    --fallback-surface: #ffffff;
+    --fallback-raised: #ffffff;
+    --fallback-hover: #eaeef2;
+    --fallback-border: #d0d7de;
+    --fallback-accent: #0969da;
+    --fallback-accent-contrast: #ffffff;
+    --fallback-accent-soft: rgba(9, 105, 218, 0.12);
+    --fallback-danger: #cf222e;
+    --fallback-warning: #9a6700;
+    --fallback-success: #1a7f37;
+    --fallback-info: #0969da;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --fallback-text: #e6edf3;
+    --fallback-muted: #8d96a0;
+    --fallback-faint: #6e7681;
+    --fallback-bg: #010409;
+    --fallback-surface: #0d1117;
+    --fallback-raised: #161b22;
+    --fallback-hover: #21262d;
+    --fallback-border: #30363d;
+    --fallback-accent: #4493f8;
+    --fallback-accent-contrast: #0d1117;
+    --fallback-accent-soft: rgba(68, 147, 248, 0.16);
+    --fallback-danger: #f85149;
+    --fallback-warning: #d29922;
+    --fallback-success: #3fb950;
+    --fallback-info: #4493f8;
+  }
+
+  :root {
+    --text: var(--opfold-text, var(--fallback-text));
+    --muted: var(--opfold-text-muted, var(--fallback-muted));
+    --faint: var(--opfold-text-faint, var(--fallback-faint));
+    --bg: var(--opfold-bg, var(--fallback-bg));
+    --surface: var(--opfold-surface, var(--fallback-surface));
+    --raised: var(--opfold-surface-raised, var(--fallback-raised));
+    --hover: var(--opfold-surface-hover, var(--fallback-hover));
+    --border: var(--opfold-border, var(--fallback-border));
+    --accent: var(--opfold-accent, var(--fallback-accent));
+    --accent-contrast: var(--opfold-accent-contrast, var(--fallback-accent-contrast));
+    --accent-soft: var(--opfold-accent-soft, var(--fallback-accent-soft));
+    --danger: var(--opfold-danger, var(--fallback-danger));
+    --warning: var(--opfold-warning, var(--fallback-warning));
+    --success: var(--opfold-success, var(--fallback-success));
+    --info: var(--opfold-info, var(--fallback-info));
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px 28px 28px;
+    background: transparent;
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  h2, h3, p { margin: 0; }
+  h2 { font-size: 14px; font-weight: 600; }
+  ul, ol { margin: 0; padding: 0; list-style: none; }
+  svg { flex: none; }
+
+  /* ---------- Controls ---------- */
+  button, select, input, textarea { font: inherit; color: inherit; }
+  .btn { display: inline-flex; gap: 6px; align-items: center; justify-content: center; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--hover); cursor: pointer; white-space: nowrap; flex: none; }
+  .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 10%, var(--hover)); }
+  .btn.primary { background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  .btn.ghost { background: transparent; color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+  .btn.icon { width: 32px; padding: 0; }
+  .btn.small { width: 26px; height: 26px; }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  :is(button, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field, .select { height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 0 10px; min-width: 0; }
+  .field:focus, .select:focus { outline: none; border-color: var(--accent); }
+  .field::placeholder { color: var(--faint); }
+  .segments { display: inline-flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--hover); }
+  .segments button { height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; }
+  .segments button[aria-pressed='true'] { background: var(--raised); color: var(--text); }
+  .segments button:disabled { opacity: 0.5; cursor: default; }
+  .switch { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .switch input { appearance: none; flex: none; width: 32px; height: 18px; margin: 2px 0 0; border-radius: 999px; background: var(--faint); cursor: pointer; position: relative; }
+  .switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); transition: left 120ms ease; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { left: 16px; }
+  .note { color: var(--muted); font-size: 12px; }
+  .notice { padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--danger) 14%, transparent); }
+  .state { padding: 28px 0; color: var(--muted); text-align: center; }
+  .state strong { display: block; color: var(--text); font-weight: 600; }
+  .spin { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+  /* ---------- Page ---------- */
+  .page { display: flex; flex-direction: column; gap: 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .tabs { display: flex; gap: 4px; margin-right: auto; }
+  .tab.is-active { background: var(--hover); color: var(--text); }
+  .count { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; line-height: 16px; }
+  .overview { display: flex; flex-direction: column; gap: 28px; }
+  .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px 32px; }
+  .split { display: grid; grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); gap: 32px; }
+  .section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .section-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .next { flex: 1 1 160px; min-width: 0; color: var(--muted); font-size: 12px; }
+  .status { display: flex; gap: 4px; align-items: center; margin-left: auto; color: var(--faint); font-size: 12px; }
+  .status.is-error { color: var(--danger); }
+  * { scrollbar-color: var(--border) transparent; scrollbar-width: thin; }
+  .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- Calendar. One minute has the height of --minute. The script sets the positions. ---------- */
+  .calendar {
+    --minute: 0.9px;
+    /* The colors have no transparency, so the lines of the hours do not show through an event. */
+    --event: color-mix(in srgb, var(--accent) 16%, var(--surface));
+    --event-hover: color-mix(in srgb, var(--accent) 26%, var(--surface));
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .calendar-row { display: grid; grid-template-columns: 52px repeat(var(--days), minmax(0, 1fr)); gap: 0 6px; }
+  .day-name { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .day-name.is-today { color: var(--accent); }
+  .hour { height: calc(60 * var(--minute)); color: var(--faint); font-size: 11px; line-height: 16px; }
+  .all-day-label { color: var(--faint); font-size: 11px; line-height: 20px; }
+  .all-day { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .all-day button { padding: 1px 6px; border: 0; border-radius: 6px; background: var(--event); cursor: pointer; text-align: left; font-size: 12px; }
+  .all-day button:hover { background: var(--event-hover); }
+  .day { position: relative; height: calc(var(--hours) * 60 * var(--minute)); background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px calc(60 * var(--minute))); }
+  .now { position: absolute; z-index: 1; top: calc(var(--now) * var(--minute)); right: 0; left: 0; height: 2px; background: var(--danger); pointer-events: none; }
+  .event {
+    position: absolute;
+    top: calc(var(--start) * var(--minute) + 1px);
+    left: calc(var(--lane) / var(--lanes) * 100%);
+    width: calc(100% / var(--lanes) - 2px);
+    height: calc(var(--length) * var(--minute) - 2px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 2px 7px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--event);
+    cursor: pointer;
+    text-align: left;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .event.is-past { background: var(--hover); color: var(--muted); }
+  /* The dashed border marks an invitation without a final answer. */
+  .event.is-open { border: 1px dashed var(--faint); background: var(--surface); }
+  .event:hover { background: var(--event-hover); }
+  .event b { font-weight: 600; }
+  .event span { color: var(--muted); font-size: 11px; line-height: 14px; }
+  .event.is-short span { display: none; }
+
+  /* ---------- Lists ---------- */
+  .row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; }
+  .row:hover, .row.is-active { background: var(--hover); }
+  .row.is-file { grid-template-columns: minmax(0, 1fr); }
+  .row b { display: block; font-weight: 600; }
+  .row small { display: block; color: var(--muted); font-size: 12px; }
+  .row time { color: var(--faint); font-size: 12px; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.is-unread { background: var(--accent); }
+  .badge { padding: 1px 8px; border-radius: 999px; background: var(--raised); color: var(--muted); font-size: 11px; font-weight: 600; }
+  .badge.success { color: var(--success); }
+  .badge.warning { color: var(--warning); }
+  .badge.danger { color: var(--danger); }
+  .badge.info { color: var(--info); }
+  .row .badge { margin-right: 8px; background: var(--hover); }
+
+  /* ---------- Reader: one open item. In the overlay, only the body scrolls. ---------- */
+  dialog { width: min(680px, calc(100vw - 48px)); max-height: calc(100vh - 48px); padding: 0; border: 0; border-radius: 16px; background: var(--raised); color: var(--text); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35); overflow: hidden; }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+  dialog[open] { display: flex; flex-direction: column; }
+  @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: rise 180ms ease-out; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .reader { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .reader-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: flex-start; flex: none; padding: 20px; border-radius: 14px; background: radial-gradient(120% 180% at 0% 0%, var(--accent-soft), transparent 60%), var(--hover); }
+  dialog .reader-head { padding: 24px; border-radius: 0; }
+  .reader-title { font-size: 20px; font-weight: 600; line-height: 26px; overflow-wrap: anywhere; }
+  .reader-meta { margin-top: 2px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tools { display: flex; gap: 2px; }
+  .tools .btn { background: transparent; }
+  .sheet { width: 56px; overflow: hidden; border-radius: 10px; background: var(--raised); text-align: center; }
+  .sheet span { display: block; background: var(--accent); color: var(--accent-contrast); font-size: 11px; font-weight: 600; line-height: 18px; text-transform: uppercase; }
+  .sheet b { display: block; font-size: 24px; font-weight: 600; line-height: 38px; }
+  .avatar { --tone: var(--accent); flex: none; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--tone) 24%, var(--raised)); color: color-mix(in srgb, var(--tone) 55%, var(--text)); font-size: 10px; font-weight: 700; line-height: 26px; text-align: center; }
+  .avatar.is-large { width: 48px; height: 48px; font-size: 16px; line-height: 48px; }
+  .avatar.tone-1 { --tone: var(--warning); }
+  .avatar.tone-2 { --tone: var(--info); }
+  .avatar.tone-3 { --tone: var(--success); }
+  .reader-body { display: flex; flex-direction: column; gap: 18px; max-height: 480px; padding: 20px 4px; overflow-y: auto; }
+  dialog .reader-body { flex: 1; min-height: 96px; max-height: none; padding: 22px 24px; }
+  .answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .answer { --tone: var(--success); display: flex; gap: 8px; align-items: center; justify-content: center; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--hover); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .answer.is-tentative { --tone: var(--warning); }
+  .answer.is-decline { --tone: var(--danger); }
+  .answer svg { color: var(--tone); }
+  .answer:hover:not(:disabled), .answer[aria-pressed='true'] { background: color-mix(in srgb, var(--tone) 32%, var(--hover)); }
+  .answer:disabled { opacity: 0.55; cursor: default; }
+  .fact { display: flex; gap: 10px; align-items: center; font-size: 13px; overflow-wrap: anywhere; }
+  .fact svg { color: var(--faint); }
+  .people { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+  .people li { display: flex; gap: 8px; align-items: center; max-width: 100%; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--hover); }
+  .people li.more { background: transparent; }
+  .people small { color: var(--muted); font-size: 12px; }
+  /* The text of a mail and of a message is plain text, so the line breaks of the text stay. */
+  .text { overflow-wrap: anywhere; white-space: pre-wrap; line-height: 22px; }
+  .messages { display: flex; flex-direction: column; gap: 14px; }
+  .messages li { display: flex; gap: 10px; align-items: flex-start; }
+  .messages li > div { min-width: 0; }
+  .bubble { width: fit-content; margin-top: 4px; padding: 8px 14px; border-radius: 4px 14px 14px; background: var(--hover); }
+  .reader-foot { display: flex; flex-direction: column; gap: 10px; flex: none; padding: 16px 0 0; border-top: 1px solid var(--border); }
+  dialog .reader-foot { padding: 16px 24px 20px; }
+  .reply { padding: 12px 12px 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+  .reply:focus-within { border-color: var(--accent); }
+  /* The field grows with its text up to a third of the window. Then the text scrolls in the field. */
+  .reply textarea { display: block; width: 100%; min-height: 140px; max-height: 32vh; padding: 2px 4px 8px; border: 0; background: transparent; field-sizing: content; outline: none; resize: none; line-height: 22px; }
+  .reply.is-chat textarea { min-height: 72px; }
+  .reply textarea::placeholder { color: var(--faint); }
+  .line { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+  .line > .select, .line > .field { flex: 1; }
+
+  /* ---------- Options ---------- */
+  .options-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 0; }
+  .options-head h2 { font-size: 18px; }
+  .options { display: flex; flex-direction: column; gap: 22px; padding: 18px 24px 24px; overflow-y: auto; }
+  .options fieldset { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .options legend { padding: 0 0 6px; font-weight: 600; }
+  .options .segments { align-self: flex-start; }
+</style>
+
+<main class="page" id="page"></main>
+<dialog id="reader-dialog"></dialog>
+<dialog id="options-dialog" aria-labelledby="options-title"></dialog>
+
+<script>
+  // The page of the plugin Microsoft 365. The service of the plugin reads the lists. This page shows them, and it reads
+  // the full text of an open mail or chat. The page has no access to the network. It asks Opfold for each read and for
+  // each change, and Opfold asks the user before it sends something.
+  const connector = 'microsoft-365';
+  const minuteMs = 60_000;
+  const dayMinutes = 24 * 60;
+  /** The count of the mails and of the chats on the overview. Each list has a link to its tab. */
+  const overviewCounts = { mail: 5, chats: 4 };
+  const refreshIntervals = [0, 1, 2, 5, 10, 15, 30, 60];
+  const messageCount = 20;
+  /** The count of the persons that the page shows. An event for a full company has some hundred. */
+  const maxPeople = 12;
+  const invitationAnswers = {
+    accept: { tool: 'accept-calendar-event', state: 'accepted', icon: 'check', label: 'Accept' },
+    tentative: { tool: 'tentatively-accept-calendar-event', state: 'tentative', icon: 'question', label: 'Tentative' },
+    decline: { tool: 'decline-calendar-event', state: 'declined', icon: 'close', label: 'Decline' },
+  };
+  /** The reasons why a request ended without a change. The app gives the codes. */
+  const outcomeTexts = {
+    denied: 'You denied the request. Opfold sent nothing.',
+    expired: 'The request ended without an approval. Opfold sent nothing.',
+    'content-changed': 'The content changed after you saw it. Opfold sent nothing. Try again.',
+    'write-off': 'This needs the write access. Turn it on in the settings of the plugin.',
+    'not-signed-in': 'The sign-in to Microsoft 365 is not valid any more. Sign in again in the settings of the plugin.',
+    busy: 'Another request waits for your approval. Decide it first.',
+    'unknown-outcome': 'Opfold does not know if Microsoft got the request. Check it in Outlook before you try again.',
+  };
+
+  const german = {
+    '"Mark as seen" stores the state in': '„Als gesehen markieren“ speichert den Status in',
+    '2 days': '2 Tage',
+    Accept: 'Annehmen',
+    accepted: 'angenommen',
+    'Add the rule': 'Regel hinzufügen',
+    'All day': 'Ganztägig',
+    'An agent writes the reply. Opfold sends it only after your approval.': 'Ein Agent schreibt die Antwort. Opfold sendet sie erst nach deiner Freigabe.',
+    'An item fits a rule when its sender, its subject, or its topic contains the text. The sync into a project then has this project selected.': 'Ein Eintrag passt zu einer Regel, wenn sein Absender, sein Betreff oder sein Thema den Text enthält. Für die Synchronisierung in ein Projekt ist dann dieses Projekt ausgewählt.',
+    'and {count} more': 'und {count} weitere',
+    'Another request waits for your approval. Decide it first.': 'Eine andere Anfrage wartet auf deine Freigabe. Entscheide sie zuerst.',
+    'Answer to the invitation': 'Antwort auf die Einladung',
+    'Areas of the page': 'Bereiche der Seite',
+    Calendar: 'Kalender',
+    cancelled: 'abgesagt',
+    Chat: 'Chat',
+    'Chat without a name': 'Chat ohne Namen',
+    Chats: 'Chats',
+    'Chats without a new message': 'Chats ohne neue Nachricht',
+    Close: 'Schließen',
+    'Content and refresh': 'Inhalte und Aktualisierung',
+    'Count on the icon of the plugin': 'Anzahl auf dem Symbol des Plugins',
+    'Days of the calendar': 'Tage des Kalenders',
+    Decline: 'Ablehnen',
+    declined: 'abgelehnt',
+    Display: 'Anzeige',
+    'Each minute': 'Jede Minute',
+    'Each {count} minutes': 'Alle {count} Minuten',
+    'Event without a title': 'Termin ohne Titel',
+    'Find what needs my answer': 'Finden, was meine Antwort braucht',
+    'For example a name or a part of an address': 'Zum Beispiel ein Name oder ein Teil einer Adresse',
+    important: 'wichtig',
+    'Last message: {time}': 'Letzte Nachricht: {time}',
+    'Loading the content of Microsoft 365…': 'Inhalte von Microsoft 365 werden geladen…',
+    Mail: 'E-Mail',
+    'Mail without a subject': 'E-Mail ohne Betreff',
+    'Mails and chats': 'E-Mails und Chats',
+    'Mark as not seen': 'Als nicht gesehen markieren',
+    'Mark as seen': 'Als gesehen markieren',
+    Meeting: 'Besprechung',
+    'Microsoft sends no event to a desktop app. Thus Opfold reads each content again after its interval, while the page or the count on the icon shows it.': 'Microsoft sendet kein Ereignis an eine Desktop-App. Deshalb liest Opfold jeden Inhalt nach seinem Intervall erneut, solange die Seite oder die Anzahl auf dem Symbol ihn zeigt.',
+    'Next: {title} at {time}': 'Als Nächstes: {title} um {time}',
+    'Next: {title} on {day} at {time}': 'Als Nächstes: {title} am {day} um {time}',
+    'no answer': 'keine Antwort',
+    'No automatic read': 'Kein automatisches Lesen',
+    'No chat has a new message.': 'Kein Chat hat eine neue Nachricht.',
+    'No chats': 'Keine Chats',
+    'No count': 'Keine Anzahl',
+    'No more events in the shown time': 'Keine weiteren Termine im gezeigten Zeitraum',
+    'No sign-in to Microsoft 365': 'Keine Anmeldung bei Microsoft 365',
+    'No synced files': 'Keine synchronisierten Dateien',
+    'No unread mails': 'Keine ungelesenen E-Mails',
+    'Not read': 'Nicht gelesen',
+    'not seen': 'nicht gesehen',
+    'Nothing selected': 'Nichts ausgewählt',
+    now: 'jetzt',
+    online: 'online',
+    'Open a mail, a chat, or an event, and sync it into a project. The file then shows here.': 'Öffne eine E-Mail, einen Chat oder einen Termin und synchronisiere den Eintrag in ein Projekt. Die Datei erscheint dann hier.',
+    'Open in Outlook': 'In Outlook öffnen',
+    'Open in Teams': 'In Teams öffnen',
+    'Open the settings of the plugin with the gear button, and sign in to Microsoft 365. The page then shows your calendar, your unread mails, and your chats.': 'Öffne die Einstellungen des Plugins mit dem Zahnrad und melde dich bei Microsoft 365 an. Die Seite zeigt dann deinen Kalender, deine ungelesenen E-Mails und deine Chats.',
+    'Opfold asks for your approval. Microsoft then sends your answer to the organizer.': 'Opfold fragt nach deiner Freigabe. Danach sendet Microsoft deine Antwort an den Organisator.',
+    'Opfold cannot open this address.': 'Opfold kann diese Adresse nicht öffnen.',
+    'Opfold cannot read the calendar. Try again.': 'Opfold kann den Kalender nicht lesen. Versuche es erneut.',
+    'Opfold cannot read the chats. Try again.': 'Opfold kann die Chats nicht lesen. Versuche es erneut.',
+    'Opfold cannot read the content of Microsoft 365. Try again.': 'Opfold kann die Inhalte von Microsoft 365 nicht lesen. Versuche es erneut.',
+    'Opfold cannot read the mails. Try again.': 'Opfold kann die E-Mails nicht lesen. Versuche es erneut.',
+    'Opfold cannot read this chat. Try again.': 'Opfold kann diesen Chat nicht lesen. Versuche es erneut.',
+    'Opfold cannot read this mail. Try again.': 'Opfold kann diese E-Mail nicht lesen. Versuche es erneut.',
+    'Opfold cannot send the answer to this invitation. Look into your calendar before you try again.': 'Opfold kann die Antwort auf diese Einladung nicht senden. Sieh in deinem Kalender nach, bevor du es erneut versuchst.',
+    'Opfold cannot start the action. Try again.': 'Opfold kann die Aktion nicht starten. Versuche es erneut.',
+    'Opfold cannot store the options of the page. Try again.': 'Opfold kann die Optionen der Seite nicht speichern. Versuche es erneut.',
+    'Opfold cannot store the state of this item. Try again.': 'Opfold kann den Status dieses Eintrags nicht speichern. Versuche es erneut.',
+    'Opfold does not know if Microsoft got the request. Check it in Outlook before you try again.': 'Opfold weiß nicht, ob Microsoft die Anfrage erhalten hat. Prüfe es in Outlook, bevor du es erneut versuchst.',
+    'Opfold only': 'Nur Opfold',
+    'Options of the page': 'Optionen der Seite',
+    organizer: 'Organisator',
+    Overview: 'Übersicht',
+    'Persons of the event': 'Personen des Termins',
+    'Prepare the meeting': 'Besprechung vorbereiten',
+    private: 'privat',
+    'Private event': 'Privater Termin',
+    Project: 'Projekt',
+    'Project of the rule': 'Projekt der Regel',
+    'Project rules': 'Projektregeln',
+    'Read again': 'Erneut lesen',
+    'Read at {time} · each {count} min': 'Gelesen um {time} · alle {count} Min.',
+    'Read at {time} · no automatic read': 'Gelesen um {time} · kein automatisches Lesen',
+    'Read the content again': 'Inhalte erneut lesen',
+    'Reading the chats…': 'Chats werden gelesen…',
+    'Reading the content…': 'Inhalt wird gelesen…',
+    'Reading the mails…': 'E-Mails werden gelesen…',
+    'Reading…': 'Wird gelesen…',
+    'Refresh interval: {name}': 'Aktualisierungsintervall: {name}',
+    'Remove the rule {text}': 'Regel {text} entfernen',
+    'Seen items and count': 'Gesehene Einträge und Anzahl',
+    'Select a chat to read its last messages.': 'Wähle einen Chat, um seine letzten Nachrichten zu lesen.',
+    'Select a mail to read its text.': 'Wähle eine E-Mail, um ihren Text zu lesen.',
+    'Select a project': 'Projekt auswählen',
+    'Show all {count}': 'Alle {count} zeigen',
+    'Sync into the project': 'In das Projekt synchronisieren',
+    'Synced files': 'Synchronisierte Dateien',
+    tentative: 'mit Vorbehalt',
+    Tentative: 'Mit Vorbehalt',
+    'Text of the rule': 'Text der Regel',
+    'Text previews': 'Textvorschauen',
+    'The content changed after you saw it. Opfold sent nothing. Try again.': 'Der Inhalt hat sich geändert, nachdem du ihn gesehen hast. Opfold hat nichts gesendet. Versuche es erneut.',
+    'The details of a private event are hidden. The options of the page can show them.': 'Die Details eines privaten Termins sind ausgeblendet. Die Optionen der Seite können sie anzeigen.',
+    'The first lines of a mail and of a chat message in the lists.': 'Die ersten Zeilen einer E-Mail und einer Chat-Nachricht in den Listen.',
+    'The option "Microsoft 365" needs the write access.': 'Die Option „Microsoft 365“ braucht den Schreibzugriff.',
+    'The request ended without an approval. Opfold sent nothing.': 'Die Anfrage endete ohne Freigabe. Opfold hat nichts gesendet.',
+    'The service of the plugin does not run. Open the page of the plugin to see the reason.': 'Der Dienst des Plugins läuft nicht. Die Seite des Plugins zeigt den Grund.',
+    'The sign-in to Microsoft 365 is not valid any more. Sign in again in the settings of the plugin.': 'Die Anmeldung bei Microsoft 365 ist nicht mehr gültig. Melde dich in den Einstellungen des Plugins erneut an.',
+    'This needs the write access. Turn it on in the settings of the plugin.': 'Das braucht den Schreibzugriff. Schalte ihn in den Einstellungen des Plugins ein.',
+    'Titles of private events': 'Titel privater Termine',
+    'To: {names}': 'An: {names}',
+    Today: 'Heute',
+    'Unread mails': 'Ungelesene E-Mails',
+    'What the reply says': 'Was in der Antwort steht',
+    'With "Microsoft 365", Opfold also marks the mail as read in your mailbox. A chat always keeps its state in Microsoft Teams.': 'Mit „Microsoft 365“ markiert Opfold die E-Mail auch in deinem Postfach als gelesen. Ein Chat behält seinen Status immer in Microsoft Teams.',
+    'With a count, Opfold reads the content also while the page is closed.': 'Mit einer Anzahl liest Opfold die Inhalte auch, während die Seite geschlossen ist.',
+    'Without it, a private event shows only its time.': 'Ohne diese Option zeigt ein privater Termin nur seine Zeit.',
+    'Without the write access, the page cannot start a reply and cannot answer an invitation.': 'Ohne den Schreibzugriff kann die Seite keine Antwort starten und keine Einladung beantworten.',
+    'Work week': 'Arbeitswoche',
+    'Write a reply': 'Antwort schreiben',
+    'Write your answer, or only the main points…': 'Schreibe deine Antwort oder nur die Stichpunkte…',
+    'You denied the request. Opfold sent nothing.': 'Du hast die Anfrage abgelehnt. Opfold hat nichts gesendet.',
+    'Your mailbox has no unread mail.': 'Dein Postfach hat keine ungelesene E-Mail.',
+    '{count} h': '{count} Std.',
+    '{count} min': '{count} Min.',
+    '{hours} h {minutes} min': '{hours} Std. {minutes} Min.',
+  };
+
+  const state = {
+    /** The content of the service. `null` until the first answer. */
+    data: null,
+    tab: 'overview',
+    /** The open item: `{ kind: 'event' | 'mail' | 'chat', id }`. */
+    selection: null,
+    /** The full text of the open mail or chat. The lists hold only the first lines. */
+    detail: { status: 'idle', recipients: [], text: '', messages: [] },
+    /** The project that the user selected for the open item. Empty selects the project of the first rule that fits. */
+    project: '',
+    projects: [],
+    /** The vault paths of the synced files. */
+    files: [],
+    /** The unsent replies by the id of the mail or of the chat. */
+    drafts: {},
+    isOptionsOpen: false,
+    /** `true` while a request or the start of an action runs. */
+    isBusy: false,
+    error: '',
+  };
+  /** The number of the last read of a detail. The page ignores the answer of an earlier read. */
+  let detailRequest = 0;
+
+  // ---------- Texts and times ----------
+
+  function getLocale() {
+    return document.documentElement.lang || 'en';
+  }
+
+  /** Returns the text in the language of the app. `{name}` in the text gets the value `name`. */
+  function t(text, values = {}) {
+    const translated = getLocale().startsWith('de') ? (german[text] ?? text) : text;
+
+    return translated.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+  }
+
+  function formatTime(isoDate) {
+    return new Date(isoDate).toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatDateTime(isoDate) {
+    const date = new Date(isoDate);
+
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleString(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  /** Returns the time of an item of today, and the day of each other item. */
+  function formatShortTime(isoDate) {
+    const date = new Date(isoDate);
+
+    if (Number.isNaN(date.getTime())) return '';
+
+    return toDayKey(date) === toDayKey(new Date()) ? formatTime(isoDate) : date.toLocaleDateString(getLocale(), { day: 'numeric', month: 'short' });
+  }
+
+  /** Names the next event. An event of another day also gets its day. */
+  function getNextText(event) {
+    const date = new Date(event.start);
+    const values = { title: getEventTitle(event), day: date.toLocaleDateString(getLocale(), { weekday: 'long' }), time: formatTime(event.start) };
+
+    return toDayKey(date) === toDayKey(new Date()) ? t('Next: {title} at {time}', values) : t('Next: {title} on {day} at {time}', values);
+  }
+
+  /** Returns the length of an event, for example `45 min` or `1 h 30 min`. */
+  function formatLength(event) {
+    const minutes = Math.max(0, Math.round((Date.parse(event.end) - Date.parse(event.start)) / minuteMs));
+    const hours = Math.floor(minutes / 60);
+
+    if (hours === 0) return t('{count} min', { count: minutes });
+
+    return minutes % 60 === 0 ? t('{count} h', { count: hours }) : t('{hours} h {minutes} min', { hours, minutes: minutes % 60 });
+  }
+
+  /** Returns the day, the time, and the length of an event. An event over more days names both ends. */
+  function describeTime(event) {
+    const start = new Date(event.start);
+    const day = start.toLocaleDateString(getLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+
+    if (event.isAllDay) return `${day} · ${t('All day')}`;
+    if (toDayKey(start) !== toDayKey(new Date(event.end))) return `${formatDateTime(event.start)} – ${formatDateTime(event.end)}`;
+
+    return `${day} · ${formatTime(event.start)}–${formatTime(event.end)} · ${formatLength(event)}`;
+  }
+
+  function toDayKey(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  function addDays(date, count) {
+    const next = new Date(date);
+
+    next.setDate(next.getDate() + count);
+
+    return next;
+  }
+
+  /** Returns the title of an event. A private event shows its title only with the option. */
+  function getEventTitle(event) {
+    if (event.isPrivate && !state.data.options.hasPrivateTitles) return t('Private event');
+
+    return event.title || t('Event without a title');
+  }
+
+  /** Returns a text that is valid as the name of a file. */
+  function toFileName(text, fallback) {
+    const name = text.replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).trim();
+
+    return name || fallback;
+  }
+
+  // ---------- Calls ----------
+
+  /** Runs a call. A failure shows its text on the page. Without a text, it shows `failureText`. */
+  async function run(call, failureText) {
+    setState({ isBusy: true, error: '' });
+
+    try {
+      await call();
+      setState({ isBusy: false });
+    } catch (error) {
+      setState({ isBusy: false, error: error instanceof UserError ? error.message : failureText });
+    }
+  }
+
+  /** An error with a text for the user. */
+  class UserError extends Error {}
+
+  /** Asks Opfold for a change. The call ends after the decision of the user. */
+  async function request(tool, input, failureText) {
+    const { outcome } = await opfold.call('connectors.request', { connector, tool, input });
+
+    if (outcome !== 'sent') throw new UserError(outcome in outcomeTexts ? t(outcomeTexts[outcome]) : failureText);
+  }
+
+  function read(tool, input) {
+    return opfold.call('connectors.read', { connector, tool, input });
+  }
+
+  function tellService(message) {
+    return opfold.call('service.post', message);
+  }
+
+  /** Opens an item. A mail or a chat then loads its full text. */
+  async function select(kind, id) {
+    const current = (detailRequest += 1);
+    const empty = { status: 'idle', recipients: [], text: '', messages: [] };
+
+    setState({ selection: { kind, id }, project: '', error: '', detail: { ...empty, status: kind === 'event' ? 'idle' : 'loading' } });
+
+    if (kind === 'event') return;
+
+    try {
+      const detail = kind === 'mail' ? toMailDetail(await read('get-mail-message', { messageId: id, select: 'id,toRecipients,body' })) : { messages: toMessages(await read('list-chat-messages', { chatId: id, top: messageCount, orderby: 'createdDateTime desc' })) };
+
+      if (current === detailRequest) setState({ detail: { ...empty, ...detail, status: 'ready' } });
+    } catch {
+      if (current === detailRequest) setState({ detail: { ...empty, status: 'error' } });
+    }
+  }
+
+  function closeItem() {
+    detailRequest += 1;
+    setState({ selection: null, project: '' });
+  }
+
+  function setTab(tab) {
+    detailRequest += 1;
+    setState({ tab, selection: null, project: '', error: '' });
+
+    if (tab === 'files') void opfold.call('actions.files', {}).then((files) => setState({ files }), () => undefined);
+  }
+
+  function setOptions(change) {
+    const options = { ...state.data.options, ...change };
+
+    // The page shows the change at once. The answer of the service replaces it.
+    setState({ data: { ...state.data, options } });
+    tellService({ kind: 'options', options }).catch(() => setState({ error: t('Opfold cannot store the options of the page. Try again.') }));
+  }
+
+  /** Marks a mail or a chat as seen, or as not seen. With the option `m365`, the mailbox also gets the state of a mail. */
+  function setSeen(source, id, isSeen) {
+    const isInMailbox = source === 'mail' && state.data.options.seenTarget === 'm365' && state.data.access.canWrite;
+    const failureText = t('Opfold cannot store the state of this item. Try again.');
+
+    void run(async () => {
+      if (isInMailbox) await request('mark-mail-read', { messageId: id, isRead: isSeen }, failureText);
+
+      await tellService({ kind: 'seen', source, id, isSeen, isInMailbox });
+    }, failureText);
+  }
+
+  function answerInvitation(event, { tool, state: answer }) {
+    const failureText = t('Opfold cannot send the answer to this invitation. Look into your calendar before you try again.');
+
+    void run(async () => {
+      await request(tool, { eventId: event.id, body: { SendResponse: true } }, failureText);
+      await tellService({ kind: 'answered', id: event.id, answer });
+    }, failureText);
+  }
+
+  function startAction(action, inputs) {
+    return opfold.call('actions.start', { action, inputs });
+  }
+
+  function runAction(action, inputs) {
+    void run(() => startAction(action, inputs), t('Opfold cannot start the action. Try again.'));
+  }
+
+  /** Starts the sync action of the open item: a file in the project and a chat session. */
+  function syncItem({ kind, item }, project) {
+    if (kind === 'mail') runAction('sync-mail', { project, thread: `${item.subject} (${item.sender})`, title: toFileName(item.subject, t('Mail')) });
+    if (kind === 'chat') runAction('sync-chat', { project, thread: item.title, title: toFileName(item.title, t('Chat')) });
+    if (kind === 'event') {
+      runAction('prepare-meeting', { project, meeting: `${item.title}, ${formatDateTime(item.start)}`, title: toFileName(`${item.title} ${toDayKey(new Date(item.start))}`, t('Meeting')) });
+    }
+  }
+
+  /** Starts a session that writes the reply. The draft stays until the start, so a failure does not remove the text. */
+  function writeReply({ kind, item }) {
+    const text = (state.drafts[item.id] ?? '').trim();
+
+    if (text === '' || state.isBusy) return;
+
+    void run(async () => {
+      await startAction('write-reply', { thread: kind === 'mail' ? `${item.subject} (${item.sender})` : item.title, request: text });
+      delete state.drafts[item.id];
+    }, t('Opfold cannot start the action. Try again.'));
+  }
+
+  function openLink(url) {
+    void opfold.call('connectors.openLink', { connector, url }).catch(() => setState({ error: t('Opfold cannot open this address.') }));
+  }
+
+  // ---------- Content ----------
+
+  function toMailDetail(answer) {
+    return { recipients: (answer.toRecipients ?? []).map(({ emailAddress }) => emailAddress?.name || emailAddress?.address || '').filter(Boolean), text: toPlainText(answer.body) };
+  }
+
+  /** Returns the messages of a chat, the oldest message first. A system event is no message. */
+  function toMessages(answer) {
+    return (answer.value ?? [])
+      .filter((message) => message.messageType === 'message' && !message.deletedDateTime)
+      .map((message) => ({ sender: message.from?.user?.displayName || message.from?.application?.displayName || '', sentAt: message.createdDateTime ?? '', text: toPlainText(message.body) }))
+      .sort((first, second) => first.sentAt.localeCompare(second.sentAt));
+  }
+
+  /**
+   * Returns the text of a message body. The parser makes a document that does not run scripts and loads no picture, and
+   * the page uses only its text.
+   */
+  function toPlainText(body) {
+    const content = body?.content ?? '';
+
+    if (body?.contentType !== 'html') return content.trim();
+
+    const html = content.replace(/<br\s*\/?>|<\/(p|div|li|tr|h[1-6])>/gi, '$&\n');
+    const document = new DOMParser().parseFromString(html, 'text/html');
+
+    document.querySelectorAll('script, style, title').forEach((element) => element.remove());
+
+    return document.body.textContent.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  /** Returns the open item with its content. `null` when no item is open, and when the item left the content. */
+  function getOpenItem() {
+    if (!state.data || !state.selection) return null;
+
+    const { kind, id } = state.selection;
+    const list = { event: state.data.events, mail: state.data.mails, chat: state.data.chats }[kind];
+    const item = list.find((candidate) => candidate.id === id);
+
+    return item ? { kind, item } : null;
+  }
+
+  /** Returns the project of an item: the selection of the user, or the project of the first rule that fits. */
+  function getProject({ kind, item }) {
+    if (state.project !== '') return state.project;
+
+    const texts = { event: [item.title, item.organizer, ...(item.attendees ?? [])], mail: [item.subject, item.sender, item.senderAddress], chat: [item.title, item.lastSender] }[kind];
+    const haystack = texts.join('\n').toLowerCase();
+    const project = state.data.options.rules.find((rule) => haystack.includes(rule.text.toLowerCase()))?.project ?? '';
+
+    return state.projects.includes(project) ? project : '';
+  }
+
+  /** Returns the days that the calendar shows. On a weekend, the work week is the next week. */
+  function getShownDays(days, now) {
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    if (days === 'today') return [today];
+    if (days === 'two-days') return [today, addDays(today, 1)];
+
+    const weekday = (today.getDay() + 6) % 7;
+    const monday = addDays(today, weekday > 4 ? 7 - weekday : -weekday);
+
+    return [0, 1, 2, 3, 4].map((offset) => addDays(monday, offset));
+  }
+
+  /** Returns the time grid of the days. The grid shows the work hours, and more hours when an event is outside of them. */
+  function buildCalendar(events, shownDays, now) {
+    const active = events.filter((event) => !event.isCancelled && event.answer !== 'declined');
+    const days = shownDays.map((date) => buildDay(active, date, now));
+    const blocks = days.flatMap((day) => day.blocks);
+    const firstHour = Math.min(8, ...blocks.map((block) => Math.floor(block.start / 60)));
+    const lastHour = Math.min(24, Math.max(18, ...blocks.map((block) => Math.ceil((block.start + block.length) / 60))));
+
+    return { days, firstHour, lastHour, nowMinute: now.getHours() * 60 + now.getMinutes() - firstHour * 60 };
+  }
+
+  function buildDay(events, date, now) {
+    const dayStart = date.getTime();
+    const dayEnd = addDays(date, 1).getTime();
+    const blocks = events
+      .filter((event) => !event.isAllDay && Date.parse(event.start) < dayEnd && Date.parse(event.end) > dayStart)
+      .map((event) => {
+        const start = Math.max(0, Math.round((Date.parse(event.start) - dayStart) / minuteMs));
+        const end = Math.min(dayMinutes, Math.round((Date.parse(event.end) - dayStart) / minuteMs));
+
+        // A short event has the minimum length, so its title stays readable.
+        return { event, start, length: Math.max(30, end - start), lane: 0, laneCount: 1 };
+      })
+      .sort((first, second) => first.start - second.start || second.length - first.length);
+
+    return { date, isToday: toDayKey(date) === toDayKey(now), allDay: events.filter((event) => isAllDayOn(event, dayStart, dayEnd)), blocks: assignLanes(blocks) };
+  }
+
+  /**
+   * Microsoft gives an all-day event as midnight of the time zone of the calendar. The middle of its first day and of its
+   * last day selects the correct local days, also when the time zone of the computer differs by some hours.
+   */
+  function isAllDayOn(event, dayStart, dayEnd) {
+    if (!event.isAllDay) return false;
+
+    const halfDay = (dayMinutes / 2) * minuteMs;
+    const first = Date.parse(event.start) + halfDay;
+    const last = Math.max(first, Date.parse(event.end) - halfDay);
+
+    return first < dayEnd && last >= dayStart;
+  }
+
+  /** Gives each event of a group of overlapping events its own column. */
+  function assignLanes(blocks) {
+    let group = [];
+    let groupEnd = 0;
+    const closeGroup = () => {
+      const laneCount = Math.max(0, ...group.map((block) => block.lane)) + 1;
+
+      for (const block of group) block.laneCount = laneCount;
+
+      group = [];
+    };
+
+    for (const block of blocks) {
+      if (block.start >= groupEnd) closeGroup();
+
+      const used = group.filter((other) => other.start + other.length > block.start).map((other) => other.lane);
+
+      while (used.includes(block.lane)) block.lane += 1;
+
+      group.push(block);
+      groupEnd = Math.max(groupEnd, block.start + block.length);
+    }
+
+    closeGroup();
+
+    return blocks;
+  }
+
+  // ---------- Elements ----------
+
+  const icons = {
+    check: 'M5 12.5 10 17.5 19 7',
+    chat: 'M4 5h16v11H9l-5 4z',
+    close: 'M6 6l12 12M18 6 6 18',
+    external: 'M9 5H5v14h14v-4M13 5h6v6M19 5l-8 8',
+    eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    'eye-off': 'M4 4l16 16M9.5 5.4A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3 3.6M6.3 7.3A18 18 0 0 0 2 12s4 7 10 7a10 10 0 0 0 4.4-1',
+    folder: 'M3 6h6l2 2h10v11H3z',
+    globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
+    pin: 'M12 21s7-6.5 7-11a7 7 0 0 0-14 0c0 4.5 7 11 7 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+    question: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.5',
+    refresh: 'M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 20v-5h-5',
+    send: 'M4 12 20 4l-5 16-3.5-6.5z',
+    sliders: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+    team: 'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19c0-3 2.5-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5c2 .6 3.5 2.2 3.5 4.5',
+  };
+
+  function icon(name, size = 16) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const attributes = { viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+
+    for (const [key, value] of Object.entries(attributes)) svg.setAttribute(key, value);
+
+    path.setAttribute('d', icons[name]);
+    svg.append(path);
+
+    return svg;
+  }
+
+  /**
+   * Creates an element. `on*` is a listener, `css` holds CSS variables, and each other key is an attribute. The function
+   * adds each text as a text node, so a text of a mail never becomes HTML.
+   */
+  function h(tag, attributes = {}, ...children) {
+    const element = document.createElement(tag);
+
+    for (const [key, value] of Object.entries(attributes)) {
+      if (value === undefined || value === false) continue;
+      if (key.startsWith('on')) element.addEventListener(key.slice(2), value);
+      else if (key === 'css') for (const [name, text] of Object.entries(value)) element.style.setProperty(`--${name}`, text);
+      else element.setAttribute(key, value === true ? '' : value);
+    }
+
+    element.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false && child !== ''));
+
+    return element;
+  }
+
+  function button(label, onclick, { className = '', iconName = '', ...attributes } = {}) {
+    return h('button', { type: 'button', class: `btn ${className}`, onclick, ...attributes }, iconName ? icon(iconName, 14) : null, label);
+  }
+
+  function iconButton(label, iconName, onclick, attributes = {}) {
+    return h('button', { type: 'button', class: 'btn icon ghost', 'aria-label': label, title: label, onclick, ...attributes }, icon(iconName));
+  }
+
+  function segments(label, options, value, onSelect) {
+    return h(
+      'div',
+      { class: 'segments', role: 'group', 'aria-label': label },
+      options.map((option) => h('button', { type: 'button', 'aria-pressed': String(option.value === value), disabled: option.isDisabled, 'data-key': `${label}-${option.value}`, onclick: () => onSelect(option.value) }, option.label))
+    );
+  }
+
+  function selectField(label, options, value, onSelect, attributes = {}) {
+    return h(
+      'select',
+      { class: 'select', 'aria-label': label, 'data-key': label, onchange: (event) => onSelect(event.target.value), ...attributes },
+      options.map((option) => h('option', { value: option.value, selected: option.value === value }, option.label))
+    );
+  }
+
+  function switchField(label, hint, isOn, onChange) {
+    return h('label', { class: 'switch' }, h('input', { type: 'checkbox', role: 'switch', checked: isOn, 'data-key': label, onchange: (event) => onChange(event.target.checked) }), h('span', {}, label, hint ? h('span', { class: 'note', style: 'display: block' }, hint) : null));
+  }
+
+  function emptyState(title, text) {
+    return h('div', { class: 'state' }, h('strong', {}, title), text);
+  }
+
+  /** The initials of a person on a colored circle. The name stands beside it, so a screen reader skips the circle. */
+  function avatar(name, isLarge = false) {
+    const words = name.split(/[\s@.,_-]+/).filter((word) => /^\p{L}/u.test(word));
+    const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+    // The same name always gets the same color.
+    const tone = [...name].reduce((sum, letter) => (sum * 131 + letter.codePointAt(0)) % 9973, 0) % 4;
+
+    return h('span', { class: `avatar tone-${tone} ${isLarge ? 'is-large' : ''}`, 'aria-hidden': 'true' }, letters.map((word) => [...word][0]).join('').toUpperCase() || '?');
+  }
+
+  // ---------- Parts of the page ----------
+
+  /** The time of the last read of one source, with the button for a new read. */
+  function sourceStatus(source) {
+    const { status, readAt, error } = state.data.states[source];
+    const interval = state.data.options.intervals[source];
+    const isReading = status === 'loading';
+    const failures = { calendar: t('Opfold cannot read the calendar. Try again.'), mail: t('Opfold cannot read the mails. Try again.'), chats: t('Opfold cannot read the chats. Try again.') };
+    let text = isReading ? t('Reading…') : t('Not read');
+
+    if (status === 'error') text = error === 'not-signed-in' ? t(outcomeTexts['not-signed-in']) : failures[source];
+    else if (readAt !== '') text = t(interval === 0 ? 'Read at {time} · no automatic read' : 'Read at {time} · each {count} min', { time: formatTime(readAt), count: interval });
+
+    const refresh = h('button', { type: 'button', class: 'btn icon small ghost', 'aria-label': t('Read again'), title: t('Read again'), disabled: isReading, onclick: () => refreshSources(source) }, icon('refresh', 14));
+
+    refresh.firstChild.classList.toggle('spin', isReading);
+
+    return h('span', { class: `status ${status === 'error' ? 'is-error' : ''}` }, text, refresh);
+  }
+
+  function refreshSources(source) {
+    tellService({ kind: 'refresh', source }).catch(() => setState({ error: t('Opfold cannot read the content of Microsoft 365. Try again.') }));
+  }
+
+  function calendarSection() {
+    const { events, options } = state.data;
+    const now = new Date();
+    const { days, firstHour, lastHour, nowMinute } = buildCalendar(events, getShownDays(options.days, now), now);
+    const hours = Array.from({ length: lastHour - firstHour }, (_value, index) => firstHour + index);
+    const next = events.find((event) => !event.isCancelled && !event.isAllDay && event.answer !== 'declined' && Date.parse(event.end) > now.getTime());
+    const dayOptions = [
+      { value: 'today', label: t('Today') },
+      { value: 'two-days', label: t('2 days') },
+      { value: 'work-week', label: t('Work week') },
+    ];
+
+    return h(
+      'section',
+      { class: 'section', 'aria-label': t('Calendar') },
+      h(
+        'header',
+        { class: 'section-head' },
+        h('h2', {}, t('Calendar')),
+        h('span', { class: 'next cut' }, next ? getNextText(next) : t('No more events in the shown time')),
+        segments(t('Days of the calendar'), dayOptions, options.days, (value) => setOptions({ days: value })),
+        sourceStatus('calendar')
+      ),
+      h(
+        'div',
+        { class: 'calendar', css: { days: days.length, hours: hours.length, now: nowMinute } },
+        h('div', { class: 'calendar-row' }, h('span'), days.map((day) => h('span', { class: `day-name cut ${day.isToday ? 'is-today' : ''}` }, day.date.toLocaleDateString(getLocale(), { weekday: 'short', day: 'numeric', month: 'short' })))),
+        days.some((day) => day.allDay.length > 0)
+          ? h(
+              'div',
+              { class: 'calendar-row' },
+              h('span', { class: 'all-day-label' }, t('All day')),
+              days.map((day) => h('span', { class: 'all-day' }, day.allDay.map((event) => h('button', { type: 'button', class: 'cut', onclick: () => select('event', event.id) }, getEventTitle(event)))))
+            )
+          : null,
+        h(
+          'div',
+          { class: 'calendar-row' },
+          h('div', {}, hours.map((hour) => h('div', { class: 'hour' }, `${String(hour).padStart(2, '0')}:00`))),
+          days.map((day) => h('div', { class: 'day' }, day.isToday && nowMinute >= 0 && nowMinute <= hours.length * 60 ? h('span', { class: 'now', 'aria-hidden': 'true' }) : null, day.blocks.map((block) => eventBlock(block, firstHour, now))))
+        )
+      )
+    );
+  }
+
+  function eventBlock({ event, start, length, lane, laneCount }, firstHour, now) {
+    const classes = [
+      'event',
+      length <= 45 ? 'is-short' : '',
+      Date.parse(event.end) < now.getTime() ? 'is-past' : '',
+      event.answer === 'open' || event.answer === 'tentative' ? 'is-open' : '',
+    ];
+
+    return h(
+      'button',
+      { type: 'button', class: classes.join(' '), css: { start: start - firstHour * 60, length, lane, lanes: laneCount }, onclick: () => select('event', event.id) },
+      h('b', { class: 'cut' }, getEventTitle(event)),
+      h('span', { class: 'cut' }, `${formatTime(event.start)}–${formatTime(event.end)}`)
+    );
+  }
+
+  /** The list of the unread mails, or the list of the chats. With `limit`, the list has a link to its tab. */
+  function listSection(source, limit = Infinity) {
+    const { options, states } = state.data;
+    const items = source === 'mail' ? state.data.mails : state.data.chats.filter((chat) => options.hasReadChats || chat.isUnread);
+    const title = source === 'mail' ? t('Unread mails') : t('Chats');
+    let body;
+
+    if (items.length > 0) body = h('div', {}, items.slice(0, limit).map((item) => itemRow(source, item)));
+    else if (states[source].readAt === '') body = h('div', { class: 'state' }, source === 'mail' ? t('Reading the mails…') : t('Reading the chats…'));
+    else body = source === 'mail' ? emptyState(t('No unread mails'), t('Your mailbox has no unread mail.')) : emptyState(t('No chats'), t('No chat has a new message.'));
+
+    return h(
+      'section',
+      { class: 'section', 'aria-label': title },
+      h('header', { class: 'section-head' }, h('h2', {}, title), sourceStatus(source)),
+      body,
+      items.length > limit ? h('div', {}, button(t('Show all {count}', { count: items.length }), () => setTab(source), { className: 'ghost' })) : null
+    );
+  }
+
+  function itemRow(source, item) {
+    const { hasPreviews } = state.data.options;
+    const isMail = source === 'mail';
+    const title = isMail ? item.subject || t('Mail without a subject') : item.title || t('Chat without a name');
+    const sender = isMail ? item.sender : item.lastSender;
+    const subtitle = hasPreviews && item.preview !== '' ? `${sender}${isMail ? ' · ' : ': '}${item.preview}` : sender;
+
+    return h(
+      'button',
+      { type: 'button', class: `row ${state.selection?.id === item.id ? 'is-active' : ''}`, onclick: () => select(isMail ? 'mail' : 'chat', item.id) },
+      h('span', { class: `dot ${item.isUnread ? 'is-unread' : ''}`, role: item.isUnread ? 'img' : undefined, 'aria-label': item.isUnread ? t('not seen') : undefined }),
+      h('span', { style: 'min-width: 0' }, h('b', { class: 'cut' }, title), h('small', { class: 'cut' }, subtitle)),
+      h('span', {}, item.isImportant ? h('span', { class: 'badge warning' }, t('important')) : null, h('time', {}, formatShortTime(isMail ? item.receivedAt : item.lastMessageAt)))
+    );
+  }
+
+  function filesSection() {
+    if (state.files.length === 0) return emptyState(t('No synced files'), t('Open a mail, a chat, or an event, and sync it into a project. The file then shows here.'));
+
+    return h(
+      'section',
+      { class: 'section', 'aria-label': t('Synced files') },
+      h(
+        'div',
+        {},
+        state.files.map((file) => {
+          const at = file.lastIndexOf('/');
+
+          return h('button', { type: 'button', class: 'row is-file', onclick: () => void opfold.call('files.open', { path: file }) }, h('span', { style: 'min-width: 0' }, h('b', { class: 'cut' }, file.slice(at + 1).replace(/\.md$/, '')), h('small', { class: 'cut' }, file.slice(0, at))));
+        })
+      )
+    );
+  }
+
+  // ---------- Reader ----------
+
+  /** One open item: a head with the main facts, the content, and a bar with the actions. */
+  function reader(open, isOverlay) {
+    return h('article', { class: 'reader' }, readerHead(open, isOverlay), h('div', { class: 'reader-body', 'data-scroll': `reader-${open.item.id}` }, state.error !== '' && isOverlay ? h('p', { class: 'notice', role: 'alert' }, state.error) : null, open.kind === 'event' ? eventBody(open.item) : textBody()), readerFoot(open));
+  }
+
+  function readerHead({ kind, item }, isOverlay) {
+    const heads = {
+      event: () => ({ title: getEventTitle(item), meta: describeTime(item) }),
+      mail: () => ({ title: item.subject || t('Mail without a subject'), meta: `${item.sender} · ${formatDateTime(item.receivedAt)}` }),
+      chat: () => ({ title: item.title || t('Chat without a name'), meta: t('Last message: {time}', { time: formatDateTime(item.lastMessageAt) }) }),
+    };
+    const { title, meta } = heads[kind]();
+    const seenLabel = item.isUnread ? t('Mark as seen') : t('Mark as not seen');
+
+    return h(
+      'header',
+      { class: 'reader-head' },
+      headMark(kind, item, title),
+      h('div', { style: 'min-width: 0' }, h('h3', { class: 'reader-title' }, title), h('p', { class: 'reader-meta' }, meta), kind === 'event' ? eventBadges(item) : null),
+      h(
+        'div',
+        { class: 'tools' },
+        kind === 'event' ? null : iconButton(seenLabel, item.isUnread ? 'eye' : 'eye-off', () => setSeen(kind === 'mail' ? 'mail' : 'chats', item.id, item.isUnread), { disabled: state.isBusy }),
+        item.link === '' ? null : iconButton(kind === 'chat' ? t('Open in Teams') : t('Open in Outlook'), 'external', () => openLink(item.link)),
+        isOverlay ? iconButton(t('Close'), 'close', closeItem) : null
+      )
+    );
+  }
+
+  /** The mark of an item: a calendar sheet with the day, the initials of the person, or the symbol of a group. */
+  function headMark(kind, item, title) {
+    if (kind === 'mail') return avatar(item.sender, true);
+    if (kind === 'chat') return item.kind === 'one-on-one' ? avatar(title, true) : h('span', { class: 'avatar is-large', style: 'display: grid; place-items: center', 'aria-hidden': 'true' }, icon('team', 22));
+
+    const date = new Date(item.start);
+
+    return h('span', { class: 'sheet', 'aria-hidden': 'true' }, h('span', {}, date.toLocaleDateString(getLocale(), { month: 'short' }).replace('.', '')), h('b', {}, String(date.getDate())));
+  }
+
+  function eventBadges(event) {
+    const now = Date.now();
+    const isNow = !event.isAllDay && !event.isCancelled && Date.parse(event.start) <= now && Date.parse(event.end) > now;
+    const answers = { accepted: ['success', t('accepted')], tentative: ['warning', t('tentative')], declined: ['danger', t('declined')], open: ['warning', t('no answer')], organizer: ['info', t('organizer')] };
+    const badges = [isNow ? ['info', t('now')] : null, event.isCancelled ? ['danger', t('cancelled')] : answers[event.answer], event.isOnline ? ['', t('online')] : null, event.isPrivate ? ['', t('private')] : null];
+
+    return h('p', { class: 'badges' }, badges.filter(Boolean).map(([tone, label]) => h('span', { class: `badge ${tone}` }, label)));
+  }
+
+  function eventBody(event) {
+    const { options, access } = state.data;
+    const isInvitation = event.answer !== 'none' && event.answer !== 'organizer' && !event.isCancelled;
+    const answerBar = isInvitation && access.canWrite ? invitationBar(event) : null;
+
+    if (event.isPrivate && !options.hasPrivateTitles) return [answerBar, h('p', { class: 'fact' }, icon('lock'), t('The details of a private event are hidden. The options of the page can show them.'))];
+
+    const attendees = event.attendees.filter((name) => name !== event.organizer);
+    const rest = attendees.length - maxPeople;
+
+    return [
+      answerBar,
+      event.location === '' ? null : h('p', { class: 'fact' }, icon(event.isOnline ? 'globe' : 'pin'), event.location),
+      event.organizer === '' && attendees.length === 0
+        ? null
+        : h(
+            'ul',
+            { class: 'people', 'aria-label': t('Persons of the event') },
+            event.organizer === '' ? null : h('li', {}, avatar(event.organizer), event.organizer, h('small', {}, t('organizer'))),
+            attendees.slice(0, maxPeople).map((name) => h('li', {}, avatar(name), h('span', { class: 'cut' }, name))),
+            rest > 0 ? h('li', { class: 'more' }, h('small', {}, t('and {count} more', { count: rest }))) : null
+          ),
+      options.hasPreviews && event.preview !== '' ? h('p', { class: 'text' }, event.preview) : null,
+    ];
+  }
+
+  /** The three answers to an invitation. The current answer is marked, and a click on it sends nothing. */
+  function invitationBar(event) {
+    return h(
+      'div',
+      {},
+      h(
+        'div',
+        { class: 'answers', role: 'group', 'aria-label': t('Answer to the invitation') },
+        Object.entries(invitationAnswers).map(([name, answer]) => {
+          const isCurrent = event.answer === answer.state;
+
+          return h('button', { type: 'button', class: `answer is-${name}`, 'aria-pressed': String(isCurrent), disabled: state.isBusy, onclick: () => (isCurrent ? undefined : answerInvitation(event, answer)) }, icon(answer.icon), t(answer.label));
+        })
+      ),
+      h('p', { class: 'note' }, t('Opfold asks for your approval. Microsoft then sends your answer to the organizer.'))
+    );
+  }
+
+  /** The full text of the open mail, or the last messages of the open chat. */
+  function textBody() {
+    const { status, recipients, text, messages } = state.detail;
+
+    if (status === 'error') return h('p', { class: 'notice' }, state.selection.kind === 'mail' ? t('Opfold cannot read this mail. Try again.') : t('Opfold cannot read this chat. Try again.'));
+    if (status !== 'ready') return h('p', { class: 'state' }, t('Reading the content…'));
+    if (state.selection.kind === 'mail') return [recipients.length > 0 ? h('p', { class: 'note' }, t('To: {names}', { names: recipients.join(', ') })) : null, h('p', { class: 'text' }, text)];
+
+    return h('ol', { class: 'messages' }, messages.map((message) => h('li', {}, avatar(message.sender), h('div', {}, h('p', { class: 'note' }, h('strong', {}, message.sender), ` ${formatDateTime(message.sentAt)}`), h('p', { class: 'text bubble' }, message.text)))));
+  }
+
+  function readerFoot(open) {
+    const { kind, item } = open;
+    const { canWrite } = state.data.access;
+    const project = getProject(open);
+    const isEvent = kind === 'event';
+    const projectOptions = [{ value: '', label: t('Select a project') }, ...state.projects.map((name) => ({ value: name, label: name }))];
+
+    return h(
+      'footer',
+      { class: 'reader-foot' },
+      !isEvent && canWrite ? replyBox(open) : null,
+      h(
+        'div',
+        { class: 'line' },
+        selectField(t('Project'), projectOptions, project, (value) => setState({ project: value })),
+        button(isEvent ? t('Prepare the meeting') : t('Sync into the project'), () => syncItem(open, project), { className: isEvent ? 'primary' : '', iconName: 'folder', disabled: state.isBusy || project === '' })
+      ),
+      canWrite ? null : h('p', { class: 'note' }, t('Without the write access, the page cannot start a reply and cannot answer an invitation.'))
+    );
+  }
+
+  /** The reply to a mail or to a chat. The agent writes the reply from this text. */
+  function replyBox(open) {
+    const { kind, item } = open;
+    const field = h('textarea', {
+      'aria-label': t('What the reply says'),
+      placeholder: t('Write your answer, or only the main points…'),
+      'data-key': `reply-${item.id}`,
+      oninput: (event) => {
+        state.drafts[item.id] = event.target.value;
+      },
+      onkeydown: (event) => {
+        if (event.isComposing || event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
+
+        event.preventDefault();
+        writeReply(open);
+      },
+    });
+
+    field.value = state.drafts[item.id] ?? '';
+
+    return h(
+      'div',
+      { class: `reply is-${kind}` },
+      field,
+      h('div', { class: 'line' }, h('p', { class: 'note' }, t('An agent writes the reply. Opfold sends it only after your approval.')), button(t('Write a reply'), () => writeReply(open), { className: 'primary', iconName: 'send', disabled: state.isBusy }))
+    );
+  }
+
+  // ---------- Options ----------
+
+  function optionsPanel() {
+    const { options, access } = state.data;
+    const { canWrite } = access;
+    const labels = { calendar: t('Calendar'), mail: t('Mail'), chats: t('Chats') };
+    const intervalOptions = refreshIntervals.map((minutes) => ({ value: String(minutes), label: minutes === 0 ? t('No automatic read') : minutes === 1 ? t('Each minute') : t('Each {count} minutes', { count: minutes }) }));
+
+    return [
+      h('header', { class: 'options-head' }, h('h2', { id: 'options-title' }, t('Options of the page')), iconButton(t('Close'), 'close', () => setState({ isOptionsOpen: false }))),
+      h(
+        'div',
+        { class: 'options', 'data-scroll': 'options' },
+        h(
+          'fieldset',
+          {},
+          h('legend', {}, t('Content and refresh')),
+          h('p', { class: 'note' }, t('Microsoft sends no event to a desktop app. Thus Opfold reads each content again after its interval, while the page or the count on the icon shows it.')),
+          Object.entries(labels).map(([source, label]) =>
+            h(
+              'div',
+              { class: 'line' },
+              switchField(label, '', options.sources[source], (isOn) => setOptions({ sources: { ...options.sources, [source]: isOn } })),
+              h('span', {}, selectField(t('Refresh interval: {name}', { name: label }), intervalOptions, String(options.intervals[source]), (value) => setOptions({ intervals: { ...options.intervals, [source]: Number(value) } }), { disabled: !options.sources[source] }))
+            )
+          )
+        ),
+        h(
+          'fieldset',
+          {},
+          h('legend', {}, t('Display')),
+          switchField(t('Titles of private events'), t('Without it, a private event shows only its time.'), options.hasPrivateTitles, (hasPrivateTitles) => setOptions({ hasPrivateTitles })),
+          switchField(t('Text previews'), t('The first lines of a mail and of a chat message in the lists.'), options.hasPreviews, (hasPreviews) => setOptions({ hasPreviews })),
+          switchField(t('Chats without a new message'), '', options.hasReadChats, (hasReadChats) => setOptions({ hasReadChats }))
+        ),
+        h(
+          'fieldset',
+          {},
+          h('legend', {}, t('Seen items and count')),
+          h('span', {}, t('"Mark as seen" stores the state in')),
+          segments(
+            t('"Mark as seen" stores the state in'),
+            [
+              { value: 'opfold', label: t('Opfold only') },
+              { value: 'm365', label: 'Microsoft 365', isDisabled: !canWrite },
+            ],
+            canWrite ? options.seenTarget : 'opfold',
+            (seenTarget) => setOptions({ seenTarget })
+          ),
+          h('p', { class: 'note' }, canWrite ? t('With "Microsoft 365", Opfold also marks the mail as read in your mailbox. A chat always keeps its state in Microsoft Teams.') : t('The option "Microsoft 365" needs the write access.')),
+          h('span', {}, t('Count on the icon of the plugin')),
+          segments(
+            t('Count on the icon of the plugin'),
+            [
+              { value: 'none', label: t('No count') },
+              { value: 'mail', label: t('Unread mails') },
+              { value: 'all', label: t('Mails and chats') },
+            ],
+            options.count,
+            (count) => setOptions({ count })
+          ),
+          h('p', { class: 'note' }, t('With a count, Opfold reads the content also while the page is closed.'))
+        ),
+        rulesPanel(options.rules)
+      ),
+    ];
+  }
+
+  /** The rules that assign an item to a project. The sync of the item then has this project selected. */
+  function rulesPanel(rules) {
+    const text = h('input', { class: 'field', 'aria-label': t('Text of the rule'), placeholder: t('For example a name or a part of an address'), 'data-key': 'rule-text' });
+    const project = selectField(t('Project of the rule'), [{ value: '', label: t('Select a project') }, ...state.projects.map((name) => ({ value: name, label: name }))], '', () => undefined);
+    const addRule = () => {
+      if (text.value.trim() === '' || project.value === '') return;
+
+      const rule = { text: text.value.trim(), project: project.value };
+
+      // An empty field after the new rule.
+      text.value = '';
+      setOptions({ rules: [...rules, rule] });
+    };
+
+    return h(
+      'fieldset',
+      {},
+      h('legend', {}, t('Project rules')),
+      h('p', { class: 'note' }, t('An item fits a rule when its sender, its subject, or its topic contains the text. The sync into a project then has this project selected.')),
+      rules.map((rule) => h('div', { class: 'line' }, h('span', { style: 'min-width: 0' }, rule.text, h('span', { class: 'note' }, ` → ${rule.project}`)), iconButton(t('Remove the rule {text}', { text: rule.text }), 'close', () => setOptions({ rules: rules.filter((other) => other !== rule) })))),
+      h('div', { class: 'line' }, text, project, button(t('Add the rule'), addRule))
+    );
+  }
+
+  // ---------- Render ----------
+
+  /** While a person writes with an input method, a new element would stop the input. */
+  let isComposing = false;
+  /** While a button is down, a new element would lose the click. */
+  let isPointerDown = false;
+  /** `true` when the page does not show the last state. */
+  let isStale = false;
+
+  /** Draws the page now, or after the input that `mustWait` names. */
+  function draw(mustWait) {
+    isStale = mustWait;
+
+    if (!mustWait) render();
+  }
+
+  /** Draws a change that the user did not start. An open list of a select field would close, so the change waits. */
+  function drawUpdate() {
+    draw(isComposing || isPointerDown || document.activeElement?.matches('select') === true);
+  }
+
+  /** Draws the waiting change after the end of an input. The short delay lets a click end first. */
+  function drawLater() {
+    setTimeout(() => {
+      if (isStale) drawUpdate();
+    }, 200);
+  }
+
+  function setState(change) {
+    Object.assign(state, change);
+    draw(isComposing || isPointerDown);
+  }
+
+  function pageContent() {
+    const { data, error } = state;
+    const notice = error === '' ? null : h('p', { class: 'notice', role: 'alert' }, error);
+
+    if (!data) return [notice, error === '' ? h('p', { class: 'state' }, t('Loading the content of Microsoft 365…')) : null];
+    if (!data.access.canRead) return [notice, emptyState(t('No sign-in to Microsoft 365'), t('Open the settings of the plugin with the gear button, and sign in to Microsoft 365. The page then shows your calendar, your unread mails, and your chats.'))];
+
+    const { sources } = data.options;
+    const isReading = Object.values(data.states).some(({ status }) => status === 'loading');
+    const tabs = [
+      { id: 'overview', label: t('Overview'), count: 0, isShown: true },
+      { id: 'mail', label: t('Mail'), count: data.mails.filter((mail) => mail.isUnread).length, isShown: sources.mail },
+      { id: 'chats', label: t('Chats'), count: data.chats.filter((chat) => chat.isUnread).length, isShown: sources.chats },
+      { id: 'files', label: t('Synced files'), count: 0, isShown: true },
+    ];
+    const tab = tabs.some(({ id, isShown }) => isShown && id === state.tab) ? state.tab : 'overview';
+    const open = getOpenItem();
+    let content;
+
+    if (tab === 'overview') {
+      content = h(
+        'div',
+        { class: 'overview' },
+        sources.calendar ? calendarSection() : null,
+        h('div', { class: 'lists' }, sources.mail ? listSection('mail', overviewCounts.mail) : null, sources.chats ? listSection('chats', overviewCounts.chats) : null)
+      );
+    } else if (tab === 'files') {
+      content = filesSection();
+    } else {
+      content = h('div', { class: 'split' }, listSection(tab), open ? reader(open, false) : emptyState(t('Nothing selected'), tab === 'mail' ? t('Select a mail to read its text.') : t('Select a chat to read its last messages.')));
+    }
+
+    return [
+      h(
+        'div',
+        { class: 'bar' },
+        h(
+          'div',
+          { class: 'tabs', role: 'tablist', 'aria-label': t('Areas of the page') },
+          tabs.filter(({ isShown }) => isShown).map(({ id, label, count }) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === tab), class: `btn ghost tab ${id === tab ? 'is-active' : ''}`, 'data-key': `tab-${id}`, onclick: () => setTab(id) }, label, count > 0 ? h('span', { class: 'count' }, String(count)) : null))
+        ),
+        button(t('Find what needs my answer'), () => runAction('needs-answer', { period: 'the last three days' }), { iconName: 'chat', disabled: state.isBusy }),
+        iconButton(t('Read the content again'), 'refresh', () => refreshSources(), { disabled: isReading }),
+        iconButton(t('Options of the page'), 'sliders', () => setState({ isOptionsOpen: true }))
+      ),
+      notice,
+      content,
+    ];
+  }
+
+  /** Draws the page and the two dialogs again. The focus, the text selection, and the scroll positions stay. */
+  function render() {
+    const active = document.activeElement;
+    const focus = active?.dataset?.key ? { key: active.dataset.key, value: active.value, start: active.selectionStart, end: active.selectionEnd } : null;
+    const scrolls = [...document.querySelectorAll('[data-scroll]')].map((element) => [element.dataset.scroll, element.scrollTop]);
+    const open = getOpenItem();
+    const isSignedIn = state.data?.access.canRead === true;
+
+    fill(document.getElementById('page'), pageContent());
+    fillDialog(document.getElementById('reader-dialog'), isSignedIn && state.tab === 'overview' && open ? [reader(open, true)] : null);
+    fillDialog(document.getElementById('options-dialog'), isSignedIn && state.isOptionsOpen ? optionsPanel() : null);
+
+    for (const [key, top] of scrolls) {
+      const element = document.querySelector(`[data-scroll="${CSS.escape(key)}"]`);
+
+      if (element) element.scrollTop = top;
+    }
+
+    if (!focus) return;
+
+    const next = document.querySelector(`[data-key="${CSS.escape(focus.key)}"]`);
+
+    next?.focus({ preventScroll: true });
+
+    // The field of a new rule has no value in the state, so its text comes from the old element.
+    if (next?.matches('input.field')) next.value = focus.value;
+    if (next?.matches('input.field, textarea')) next.setSelectionRange(focus.start, focus.end);
+  }
+
+  function fill(element, children) {
+    element.replaceChildren(...children.flat().filter(Boolean));
+  }
+
+  /** Shows a dialog with its content. `null` closes the dialog. */
+  function fillDialog(dialog, children) {
+    fill(dialog, children ?? []);
+
+    if (children && !dialog.open) dialog.showModal();
+    if (!children && dialog.open) dialog.close();
+  }
+
+  /** The Escape key and a click beside the panel close a dialog. */
+  function connectDialog(id, close) {
+    const dialog = document.getElementById(id);
+
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      close();
+    });
+    dialog.addEventListener('mousedown', (event) => {
+      if (event.target === dialog) close();
+    });
+  }
+
+  // ---------- Start ----------
+
+  /** Tells the service that the page is open. The service starts after the app, so the first message can come too early. */
+  async function openPage(attempts = 10) {
+    try {
+      await tellService({ kind: 'open' });
+    } catch {
+      if (attempts > 1) setTimeout(() => void openPage(attempts - 1), 1000);
+      else if (!state.data) setState({ error: t('The service of the plugin does not run. Open the page of the plugin to see the reason.') });
+    }
+  }
+
+  document.addEventListener('compositionstart', () => (isComposing = true));
+  document.addEventListener('compositionend', () => {
+    isComposing = false;
+    drawLater();
+  });
+  document.addEventListener('pointerdown', () => (isPointerDown = true), true);
+  for (const name of ['pointerup', 'pointercancel']) {
+    document.addEventListener(
+      name,
+      () => {
+        isPointerDown = false;
+        drawLater();
+      },
+      true
+    );
+  }
+  document.addEventListener('focusout', drawLater);
+  connectDialog('reader-dialog', closeItem);
+  connectDialog('options-dialog', () => setState({ isOptionsOpen: false }));
+
+  opfold.onMessage((message) => {
+    if (message.kind !== 'data') return;
+
+    state.data = message.data;
+    drawUpdate();
+  });
+  opfold.call('projects.list', {}).then((projects) => setState({ projects: projects.map(({ name }) => name) }), () => undefined);
+  render();
+  void openPage();
+  setInterval(() => {
+    void tellService({ kind: 'watch' }).catch(() => undefined);
+
+    // The line of the current time moves.
+    drawUpdate();
+  }, 30_000);
+</script>

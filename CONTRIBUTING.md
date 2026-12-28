@@ -22,6 +22,8 @@ The library is public. Each plugin with code runs on the computers of its users.
    node scripts/check.mjs
    ```
 
+   A plugin can have tests in the folder `tests/`, with the test runner of Node.js. `node --test` runs them, and the CI also runs them.
+
 5. Test the plugin in a vault: `opfold plugin install <path to the plugin folder>`.
 6. Open the pull request. Write what the plugin does and why it needs each permission.
 

@@ -28,7 +28,10 @@ const builtinPluginIds = [
 ];
 
 /** The permissions without a value. */
-const simplePermissions = ['notify', 'files.open', 'pages', 'worktrees', 'actions.open', 'actions.start', 'projects', 'commands'];
+const simplePermissions = ['notify', 'files.open', 'pages', 'worktrees', 'actions.open', 'actions.start', 'actions.files', 'projects', 'commands', 'badge'];
+
+/** The services with a sign-in that the app gives to a plugin, with `connector.read:<id>` and `connector.write:<id>`. */
+const connectorIds = ['microsoft-365'];
 
 /** The core events that a plugin can get with the permission `events:<name>`. */
 const eventNames = ['files:changed', 'chat:session-changed', 'inbox:changed', 'pages:changed'];
@@ -274,6 +277,7 @@ function isValidPermission(permission) {
   const value = permission.slice(separator + 1);
 
   if (kind === 'events') return eventNames.includes(value);
+  if (kind === 'connector.read' || kind === 'connector.write') return connectorIds.includes(value);
   if (kind === 'projects.write' || kind === 'notes.write') return /^[a-z0-9][a-z0-9_-]*$/.test(value);
   if (kind !== 'vault.read' && kind !== 'vault.write') return false;
   if (/^\{\{setting\./.test(value)) return settingPermissionPattern.test(permission);
